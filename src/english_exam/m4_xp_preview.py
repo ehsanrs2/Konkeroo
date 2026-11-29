@@ -61,7 +61,7 @@ gap:10px}li{text-align:center}li svg{width:90px;max-width:100%;height:auto}
 """
 
 
-def render_preview(count: int, *, language: str = "fa", show_xp: bool = True) -> str:
+def render_preview(count: int, *, language: str = "en", show_xp: bool = True) -> str:
     """Render one fixed fictional scenario, with or without the candidate XP display."""
     if type(count) is not int or not 0 <= count <= len(MILESTONES):
         raise ValueError("Expected 0–5 hypothetical milestones")
@@ -119,7 +119,7 @@ def render_preview(count: int, *, language: str = "fa", show_xp: bool = True) ->
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", type=int, choices=range(6), default=3)
-    parser.add_argument("--language", choices=("fa", "en"), default="fa")
+    parser.add_argument("--language", choices=("en", "fa"), default="en")
     parser.add_argument("--without-xp", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)

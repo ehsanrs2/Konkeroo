@@ -128,7 +128,8 @@ def test_cli_preserves_input_bytes_and_rejects_overwrite(files, tmp_path):
     before = [hashlib.sha256(path.read_bytes()).digest() for path in inputs]
     output = tmp_path / "gallery.html"
     assert main(_args(files, output)) == 0
-    assert "کسب‌شده" in output.read_text(encoding="utf-8")
+    assert 'lang="en" dir="ltr"' in output.read_text(encoding="utf-8")
+    assert "Earned" in output.read_text(encoding="utf-8")
     saved = output.read_bytes()
     assert main(_args(files, output)) == 1
     assert output.read_bytes() == saved
@@ -183,8 +184,8 @@ def test_pilot_and_gallery_share_retained_plan(files, tmp_path, monkeypatch, cap
     monkeypatch.setattr("builtins.input", lambda _: next(answers, ":quit"))
     assert m4_pilot_v2.main(pilot_args) == 0
     printed = capsys.readouterr().out
-    assert "مأموریت روزانه (اکتشاف اختیاری): 0/2" in printed
-    assert "مأموریت روزانه (اکتشاف اختیاری): 1/2" in printed
+    assert "Daily quest (Optional exploration): 0/2" in printed
+    assert "Daily quest (Optional exploration): 1/2" in printed
     plan_file = next(directory.iterdir())
     before = plan_file.read_bytes(), files[2].read_bytes()
     monkeypatch.setattr(m4_gallery.time, "time", lambda: 100)
@@ -209,3 +210,8 @@ def test_gallery_does_not_start_missing_quest(files, tmp_path, monkeypatch):
     assert main(_args(files, output) + ["--quest-dir", str(directory)]) == 0
     assert 'id="daily-quest"' not in output.read_text(encoding="utf-8")
     assert list(directory.iterdir()) == []
+
+
+def test_gallery_default_language_is_english(files):
+    report, _ = _seed(files)
+    assert render_gallery(report) == render_gallery(report, language="en")

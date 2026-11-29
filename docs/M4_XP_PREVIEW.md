@@ -57,12 +57,14 @@ does not accept a learner store, private files, raw responses or events.
 ## Run paired fictional previews
 
 ```bash
-uv run python -m english_exam.m4_xp_preview --scenario 3 --language fa --output /private/with-xp.html
-uv run python -m english_exam.m4_xp_preview --scenario 3 --language fa --without-xp --output /private/without-xp.html
+uv run python -m english_exam.m4_xp_preview --scenario 3 --language en --output /private/with-xp.html
+uv run python -m english_exam.m4_xp_preview --scenario 3 --language en --without-xp --output /private/without-xp.html
 ```
 
 Choose existing private parent directories and fresh filenames.
 Scenarios 0–5 are fixed fictional badge sets, not real histories.
+English is the default interface language, per the owner's decision.
+Persian remains an explicit optional preview with `--language fa`.
 Use the same scenario and language in both versions. Both are offline,
 use existing Adventure SVGs, system fonts, explicit synthetic labels,
 RTL/LTR and light/dark preference. The only intended variation is

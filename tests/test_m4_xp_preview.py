@@ -49,6 +49,11 @@ def test_cli_exclusive_output(tmp_path):
     output = tmp_path / "preview.html"
     assert main(["--output", str(output), "--scenario", "5"]) == 0
     before = output.read_bytes()
+    assert b'lang="en" dir="ltr"' in before
     assert b"500 / 500 XP" in before
     assert main(["--output", str(output), "--without-xp"]) == 1
     assert output.read_bytes() == before
+
+
+def test_preview_default_language_is_english():
+    assert render_preview(3) == render_preview(3, language="en")

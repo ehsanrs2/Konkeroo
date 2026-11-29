@@ -38,8 +38,8 @@ reduced emphasis; scientific cards are grayscale with a lock and explicit
 prerequisites. Colors are not the only signal. No rarity or tier system.
 
 `m4_gallery.py` renders a responsive, self-contained offline HTML snapshot
-from the actual `ParticipationReport`. Persian RTL and English LTR are
-supported, using system fonts, device light/dark preference, and reduced
+from the actual `ParticipationReport`. English LTR is the default;
+Persian RTL remains an explicit option. Both are supported, using system fonts, device light/dark preference, and reduced
 motion styling. The hero, collection, progress summary and weekly target
 follow the chosen composition. The reference's decorative XP, Level, streak
 and additional navigation mockups are **not implemented**: no corresponding
@@ -67,14 +67,14 @@ uv run python -m english_exam.m4_gallery \
   --catalog /private/rubrics.json --catalog-sha256 CATALOG_SHA256 \
   --learner-db /private/learner-v2.sqlite3 --learner-id local-pilot \
   --review-sha256 REVIEW_SHA256 --audit-sha256 AUDIT_SHA256 \
-  --zone 0=Asia/Tehran --weekly-target 5 --language fa \
+  --zone 0=Asia/Tehran --weekly-target 5 --language en \
   --output /private/gallery.html
 ```
 
 Choose the IANA zone explicitly; preserve existing zone history using repeated
 `--zone UTC_EPOCH=IANA_ZONE` in chronological order. Replace all placeholder
-paths and pins with the actual private values. Use `--language en` for English
-or `--no-weekly-goal` to opt out. Open the resulting file locally in a browser.
+paths and pins with the actual private values. English is the default; use
+`--language fa` for an optional Persian export or `--no-weekly-goal` to opt out. Open the resulting file locally in a browser.
 Use a fresh output filename: exclusive file creation deliberately rejects
 overwrite, including any input file. The exporter checks the existing V2
 schema, opens the original SQLite file read-only, and backs it up into a
