@@ -168,3 +168,28 @@ def load_catalog(
     if len(keys) != len(records):
         raise ValueError("Duplicate unit rubric")
     return RubricCatalog(expected_snapshot_sha256, expected_catalog_sha256, records)
+
+
+def validate_extension(previous: RubricCatalog, expanded: RubricCatalog) -> int:
+    """Check a declared append-only revision of two already validated catalogs.
+
+    Return the number of added records. This is a batch-audit policy, not a
+    requirement for all future catalog revisions or evidence of semantic quality.
+    """
+    if previous.snapshot_sha256 != expanded.snapshot_sha256:
+        raise ValueError("Catalog snapshot mismatch")
+
+    def index(catalog: RubricCatalog) -> dict[tuple[str, str], ReviewedRubric]:
+        records = {
+            (item.rubric.artifact_sha256, item.rubric.unit_id): item for item in catalog.records
+        }
+        if len(records) != len(catalog.records):
+            raise ValueError("Duplicate unit rubric")
+        return records
+
+    before, after = index(previous), index(expanded)
+    if not before.keys() <= after.keys():
+        raise ValueError("Append-only revision removed a rubric")
+    if any(after[key] != record for key, record in before.items()):
+        raise ValueError("Append-only revision changed an existing rubric record")
+    return len(after) - len(before)
