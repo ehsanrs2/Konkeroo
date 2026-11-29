@@ -118,7 +118,7 @@ def test_zone_changes_and_old_days_excluded(history):
 
 def test_historical_corruption_not_silently_discarded(history):
     store, scope, directory = history
-    path = sorted(directory.iterdir())[0]
+    path = min(directory.iterdir())
     path.write_text("invalid", encoding="utf-8")
     with pytest.raises(ValueError):
         evaluate_personal_best(store, scope, POLICY, NOW + 4 * DAY, directory)
