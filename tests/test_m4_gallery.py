@@ -6,7 +6,6 @@ import pytest
 import test_m4_pilot_v2
 
 from english_exam import m4_gallery, m4_pilot_v2
-
 from english_exam.m4_achievements import DayPolicy, ZoneChange, evaluate_participation
 from english_exam.m4_badge_art import badge_svg, mascot_svg
 from english_exam.m4_evidence import EvidenceEventStore

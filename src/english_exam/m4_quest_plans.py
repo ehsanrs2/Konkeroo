@@ -66,7 +66,7 @@ def _read(
         raise ValueError("Quest file too large")
     data = json.loads(raw)
     if not isinstance(data, dict):
-        raise ValueError("Invalid quest file")
+        raise TypeError("Invalid quest file")
     start = data.get("planned_at")
     sequence = data.get("prefix_sequence")
     limit = data.get("limit")
