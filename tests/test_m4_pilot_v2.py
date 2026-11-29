@@ -1,0 +1,411 @@
+import hashlib
+import json
+import sqlite3
+from dataclasses import replace
+from datetime import UTC, datetime
+
+import pytest
+
+from english_exam.m4_assessment import AnswerRubric, Choice
+from english_exam.m4_events import LearnerEventStore
+from english_exam.m4_evidence import EvidenceEventStore
+from english_exam.m4_pilot import SessionConfig
+from english_exam.m4_pilot_v2 import main, run_session
+from english_exam.m4_rubrics import CATALOG_VERSION
+from english_exam.m4_scheduler import replay_state
+
+A = "a" * 64
+K = "b" * 64
+R = "c" * 64
+C = "d" * 64
+CONFIG = SessionConfig("local", R, C, 20, 3)
+
+
+def _sha(blob):
+    return hashlib.sha256(blob).hexdigest()
+
+
+@pytest.fixture
+def files(tmp_path):
+    content = tmp_path / "content.db"
+    con = sqlite3.connect(content)
+    with con:
+        con.executescript("""
+            CREATE TABLE learning_unit (
+                artifact_sha256 TEXT, unit_id TEXT, knowledge_sha256 TEXT,
+                concept_id TEXT, unit_type TEXT, prompt TEXT, review_eligibility TEXT,
+                PRIMARY KEY (artifact_sha256, unit_id)
+            );
+            CREATE VIEW learning_unit_prompt AS SELECT * FROM learning_unit;
+            CREATE TABLE learning_unit_feedback (
+                artifact_sha256 TEXT, unit_id TEXT, expected_answer TEXT, feedback_fa TEXT,
+                grading_guidance_fa TEXT, caveats_json TEXT,
+                PRIMARY KEY (artifact_sha256, unit_id)
+            );
+            CREATE TABLE question_concept (artifact_sha256 TEXT, concept_id TEXT, question_id TEXT);
+            CREATE TABLE concept_cluster_member (
+                audit_sha256 TEXT, cluster_id TEXT, knowledge_sha256 TEXT, concept_id TEXT
+            );
+            CREATE TABLE sense_review_mapping (
+                review_sha256 TEXT, prior_audit_sha256 TEXT, prior_cluster_id TEXT, cluster_id TEXT
+            );
+            CREATE TABLE sense_review_cluster (
+                review_sha256 TEXT, cluster_id TEXT, kind TEXT, source_anchored_question_count INT
+            );
+            """)
+        for unit, count in (("a", 4), ("b", 3), ("c", 2), ("blocked", 10)):
+            gate = "REVIEW_REQUIRED" if unit == "blocked" else "PRIVATE_PILOT_ONLY"
+            con.execute(
+                "INSERT INTO learning_unit VALUES (?, ?, ?, ?, 'MEANING_RECALL', ?, ?)",
+                (A, unit, K, unit, f"Synthetic cue {unit}", gate),
+            )
+            con.execute(
+                "INSERT INTO learning_unit_feedback VALUES (?, ?, ?, ?, 'guide', ?)",
+                (A, unit, "خوش‌قول", "خوش‌قول", json.dumps(["Synthetic caveat"])),
+            )
+            con.execute("INSERT INTO question_concept VALUES (?, ?, ?)", (K, unit, f"q-{unit}"))
+            con.execute(
+                "INSERT INTO sense_review_cluster VALUES (?, ?, 'vocabulary', ?)", (R, unit, count)
+            )
+            con.execute("INSERT INTO sense_review_mapping VALUES (?, ?, ?, ?)", (R, C, unit, unit))
+            con.execute(
+                "INSERT INTO concept_cluster_member VALUES (?, ?, ?, ?)", (C, unit, K, unit)
+            )
+    con.close()
+    snapshot = _sha(content.read_bytes())
+    rubric = AnswerRubric(
+        A,
+        "a",
+        ("خوش‌قول",),
+        ("بدقول", "خاموش", "بی‌نظم"),
+        (
+            Choice("x", "بدقول"),
+            Choice("y", "خوش قول"),
+            Choice("z", "خاموش"),
+            Choice("w", "بی نظم"),
+        ),
+        "y",
+    )
+    entries = []
+    for item in (rubric, replace(rubric, unit_id="b", choices=(), correct_choice_id=None)):
+        entries.append(
+            {
+                "artifact_sha256": A,
+                "unit_id": item.unit_id,
+                "prompt_sha256": _sha(f"Synthetic cue {item.unit_id}".encode()),
+                "source_question_ids": [f"q-{item.unit_id}"],
+                "review_note": "Synthetic provisional rubric",
+                "accepted": list(item.accepted),
+                "known_incorrect": list(item.known_incorrect),
+                "choices": [
+                    {"choice_id": choice.choice_id, "text": choice.text} for choice in item.choices
+                ],
+                "correct_choice_id": item.correct_choice_id,
+                "rubric_sha256": item.sha256,
+            }
+        )
+    catalog = tmp_path / "catalog.json"
+    catalog.write_text(
+        json.dumps(
+            {
+                "version": CATALOG_VERSION,
+                "snapshot_sha256": snapshot,
+                "review_status": "ASSISTANT_PROVISIONAL",
+                "records": entries,
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    return content, snapshot, tmp_path / "learner.db", catalog, _sha(catalog.read_bytes())
+
+
+@pytest.fixture
+def store(files):
+    instance = EvidenceEventStore(*files)
+    try:
+        yield instance
+    finally:
+        instance.close()
+
+
+def _run(store, answers, *, config=CONFIG, now=100):
+    outputs = []
+    inputs = iter(answers)
+
+    def read(_prompt):
+        answer = next(inputs, ":quit")
+        if isinstance(answer, BaseException):
+            raise answer
+        return answer
+
+    completed = run_session(store, config, read=read, write=outputs.append, clock=lambda: now)
+    return completed, outputs
+
+
+def test_unknown_assisted_legacy_and_resume(files):
+    store = EvidenceEventStore(*files)
+    try:
+        count, output = _run(
+            store,
+            [
+                "private response",
+                ":choices",
+                "5",
+                "2",
+                "a",
+                ":mental",
+                ":reveal",
+                "h",
+                ":skip",
+                "g",
+            ],
+        )
+        assert count == 3
+        assert [event.unit_id for event in store.history("local")] == ["a", "b", "c"]
+        assert [event.rating for event in store.history("local")] == ["again", "hard", "good"]
+        first, second = [record.evidence for record in store.evidence_history("local")]
+        assert (first.attempt_mode, first.typed_match, first.choice_outcome) == (
+            "typed",
+            "unknown",
+            "correct",
+        )
+        assert (second.attempt_mode, second.typed_match, second.choice_outcome) == (
+            "mental",
+            None,
+            "not_shown",
+        )
+        assert any("ناشناخته؛ لزوماً نادرست نیست" in line for line in output)
+        assert any("بدون Rubric" in line for line in output)
+        assert "رویداد دارای شواهد: 2 | خودارزیابی بدون شواهد: 1" in output
+        assert "پاسخ تایپی: matched=0, known_incorrect=0, unknown=1" in output
+        assert "گزینه‌ها: correct=1, incorrect=0, abstained=0, not_shown=1" in output
+        assert output.count("پاسخ پیشنهادی: خوش‌قول") == 3
+        assert output.count("ملاحظه: Synthetic caveat") == 3
+        assert not any(line.startswith("توضیح:") for line in output)
+        assert not any(
+            "private response" in line or "Synthetic cue blocked" in line for line in output
+        )
+        assert store.evidence_history("other") == ()
+        assert store.history("other") == ()
+    finally:
+        store.close()
+    assert b"private response" not in files[2].read_bytes()
+    reopened = EvidenceEventStore(*files)
+    try:
+        count, output = _run(
+            reopened,
+            ["خوش قول", ":reveal", "easy"],
+            now=700,
+            config=replace(CONFIG, new_limit=0),
+        )
+        assert count == 1
+        assert "[1/1] مرور" in output
+        assert reopened.evidence_history("local")[-1].evidence.typed_match == "matched"
+        assert replay_state(reopened, "local")[0].due_at == 700 + 4 * 86400
+    finally:
+        reopened.close()
+    assert _sha(files[0].read_bytes()) == files[1]
+    assert _sha(files[3].read_bytes()) == files[4]
+
+
+def test_no_leakage_before_attempt_selection_and_feedback(store):
+    outputs = []
+    inputs = iter([":choices", "...", "خوش قول", ":choices", "9", "2", "e"])
+    seen = []
+
+    def read(_prompt):
+        answer = next(inputs)
+        seen.append(answer)
+        if len(seen) <= 4:
+            assert not any("بدقول" in line or "پاسخ پیشنهادی" in line for line in outputs)
+        if len(seen) in (5, 6):
+            assert "1. بدقول" in outputs
+            assert not any("پاسخ پیشنهادی" in line or "مطابق پاسخ" in line for line in outputs)
+        if len(seen) == 7:
+            assert "پاسخ پیشنهادی: خوش‌قول" in outputs
+        assert store.history("local") == ()
+        return answer
+
+    assert (
+        run_session(
+            store, replace(CONFIG, new_limit=1), read=read, write=outputs.append, clock=lambda: 100
+        )
+        == 1
+    )
+    result = store.evidence_history("local")[0].evidence
+    assert result.typed_match == "matched"
+    assert result.choice_outcome == "correct"
+    assert result.self_rating == "easy"
+
+
+@pytest.mark.parametrize(
+    ("answers", "mode", "match", "choice"),
+    [
+        (["بدقول", ":choices", "1", "again"], "typed", "known_incorrect", "incorrect"),
+        ([":skip", ":choices", ":skip", "hard"], "abstained", None, "abstained"),
+        ([":mental", ":reveal", "good"], "mental", None, "not_shown"),
+        (["q", ":reveal", "easy"], "typed", "unknown", "not_shown"),
+        (["::quit", ":reveal", "a"], "typed", "unknown", "not_shown"),
+    ],
+)
+def test_modes(store, answers, mode, match, choice):
+    count, _ = _run(store, answers, config=replace(CONFIG, new_limit=1))
+    assert count == 1
+    result = store.evidence_history("local")[0].evidence
+    assert (result.attempt_mode, result.typed_match, result.choice_outcome) == (mode, match, choice)
+
+
+@pytest.mark.parametrize("stop", [":quit", EOFError(), KeyboardInterrupt()])
+@pytest.mark.parametrize(
+    "prefix", [[], [":mental"], [":mental", ":choices"], [":mental", ":reveal"]]
+)
+def test_interruption_never_commits_partial_event(store, stop, prefix):
+    count, output = _run(store, [*prefix, stop], config=replace(CONFIG, new_limit=1))
+    assert count == 0
+    assert store.history("local") == store.evidence_history("local") == ()
+    assert "خودارزیابی‌های تکمیل‌شده جلسه: 0/1" in output
+
+
+def test_optional_choices_unavailable(store):
+    _run(store, [":mental", ":reveal", "g"], config=replace(CONFIG, new_limit=1))
+    count, output = _run(
+        store, ["خوش قول", ":choices", ":reveal", "g"], config=replace(CONFIG, new_limit=1)
+    )
+    assert count == 1
+    assert not any(line.startswith("1. ") for line in output)
+    assert store.evidence_history("local")[-1].evidence.choice_outcome == "not_shown"
+
+
+def test_due_backlog_and_zero_limits(store):
+    _run(
+        store,
+        [":mental", ":reveal", "a", ":mental", ":reveal", "a"],
+        config=replace(CONFIG, new_limit=2),
+    )
+    count, output = _run(
+        store, [":mental", ":reveal", "g"], config=replace(CONFIG, due_limit=1), now=700
+    )
+    assert count == 1
+    assert "جلسه: 1 مرور و 0 جدید. خروج: :quit" in output
+    assert [event.unit_id for event in store.history("local")] == ["a", "b", "a"]
+    count, output = _run(store, [], config=replace(CONFIG, due_limit=0, new_limit=0), now=700)
+    assert count == 0
+    assert "خودارزیابی‌های تکمیل‌شده جلسه: 0/0" in output
+    assert "رویداد دارای شواهد: 3 | خودارزیابی بدون شواهد: 0" in output
+
+
+def test_local_due_display_and_utc_persistence(store):
+    count, output = _run(store, [":mental", ":reveal", "a"], config=replace(CONFIG, new_limit=1))
+    assert count == 1
+    local = datetime.fromtimestamp(700, tz=UTC).astimezone().isoformat()
+    assert f"ثبت شد. مرور بعدی (زمان محلی: {local})" in output
+    assert store.history("local")[0].occurred_at == 100
+
+
+def _args(files):
+    return [
+        "--content",
+        str(files[0]),
+        "--content-sha256",
+        files[1],
+        "--learner-db",
+        str(files[2]),
+        "--learner-id",
+        "local",
+        "--review-sha256",
+        R,
+        "--audit-sha256",
+        C,
+        "--catalog",
+        str(files[3]),
+        "--catalog-sha256",
+        files[4],
+        "--due-limit",
+        "0",
+        "--new-limit",
+        "0",
+    ]
+
+
+def test_cli_requires_catalog_and_pin(files):
+    args = _args(files)
+    for flag in ("--catalog", "--catalog-sha256"):
+        index = args.index(flag)
+        with pytest.raises(SystemExit) as exc:
+            main(args[:index] + args[index + 2 :])
+        assert exc.value.code == 2
+    assert not files[2].exists()
+
+
+def test_cli_migration_opt_in_and_bad_catalog(files, capsys):
+    legacy = LearnerEventStore(*files[:3])
+    try:
+        session = legacy.begin("local", "event", A, "a")
+        session.record_attempt()
+        session.reveal()
+        first = session.complete("good", 100)
+    finally:
+        legacy.close()
+    backup = files[2].read_bytes()
+    args = _args(files)
+    assert main(args) == 1
+    assert files[2].read_bytes() == backup
+    bad = args.copy()
+    bad[bad.index("--catalog-sha256") + 1] = "f" * 64
+    assert main([*bad, "--allow-migration"]) == 1
+    assert files[2].read_bytes() == backup
+    bad = args.copy()
+    bad[bad.index("--review-sha256") + 1] = "f" * 64
+    assert main([*bad, "--allow-migration"]) == 1
+    assert files[2].read_bytes() == backup
+    assert main([*args, "--allow-migration"]) == 0
+    assert main(args) == 0
+    assert "خودارزیابی بدون شواهد: 1" in capsys.readouterr().out
+    reopened = EvidenceEventStore(*files)
+    try:
+        assert reopened.history("local") == (first,)
+        assert reopened.evidence_history("local") == ()
+    finally:
+        reopened.close()
+    with pytest.raises(ValueError, match="Unrecognized learner database"):
+        LearnerEventStore(*files[:3])
+
+
+def test_write_failure_does_not_downgrade(store):
+    with store._db:
+        store._db.execute(
+            "CREATE TRIGGER reject_evidence AFTER INSERT ON retrieval_evidence "
+            "BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END"
+        )
+    with pytest.raises(sqlite3.IntegrityError, match="synthetic failure"):
+        _run(store, [":mental", ":reveal", "g"], config=replace(CONFIG, new_limit=1))
+    assert store.history("local") == store.evidence_history("local") == ()
+
+
+@pytest.mark.parametrize("stop", [":quit", EOFError(), KeyboardInterrupt()])
+def test_legacy_quit_after_feedback(store, stop):
+    _run(
+        store,
+        [":mental", ":reveal", "g", ":mental", ":reveal", "g"],
+        config=replace(CONFIG, new_limit=2),
+    )
+    before = store.history("local")
+    count, output = _run(store, [":mental", stop], config=replace(CONFIG, new_limit=1))
+    assert count == 0
+    assert "پاسخ پیشنهادی: خوش‌قول" in output
+    assert store.history("local") == before
+    assert len(store.evidence_history("local")) == 2
+
+
+def test_invalid_cli_limit_and_path_alias(files):
+    args = _args(files)
+    args[args.index("--new-limit") + 1] = "-1"
+    with pytest.raises(SystemExit) as exc:
+        main(args)
+    assert exc.value.code == 2
+    assert not files[2].exists()
+    args = _args(files)
+    args[args.index("--learner-db") + 1] = str(files[3])
+    assert main(args) == 1
+    assert _sha(files[3].read_bytes()) == files[4]

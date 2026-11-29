@@ -100,6 +100,11 @@ class EvidenceEventStore(LearnerEventStore):
     def has_rubric(self, artifact_sha256: str, unit_id: str) -> bool:
         return self._catalog.find(artifact_sha256, unit_id) is not None
 
+    def has_choices(self, artifact_sha256: str, unit_id: str) -> bool:
+        """Report availability without exposing any choice text or answer."""
+        record = self._catalog.find(artifact_sha256, unit_id)
+        return record is not None and bool(record.rubric.choices)
+
     def begin_retrieval(
         self, learner_id: str, event_id: str, artifact_sha256: str, unit_id: str
     ) -> "RecordedRetrievalSession":

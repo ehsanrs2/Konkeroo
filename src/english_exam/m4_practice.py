@@ -1,5 +1,6 @@
 """Local provisional practice cycle; not a release or mastery engine."""
 
+import json
 import sqlite3
 from dataclasses import dataclass
 from typing import Literal
@@ -20,6 +21,7 @@ class Feedback:
     expected_answer: str
     explanation: str
     grading_guidance: str
+    caveats: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -63,8 +65,25 @@ class PracticeSession:
         ).fetchone()
         if row is None or any(not isinstance(value, str) or not value.strip() for value in row):
             raise ValueError("Missing or invalid feedback")
+        caveats = ()
+        # Older synthetic/legacy snapshots can lack this optional metadata column.
+        columns = self._con.execute("PRAGMA table_info(learning_unit_feedback)")
+        if any(column[1] == "caveats_json" for column in columns):
+            value = self._con.execute(
+                "SELECT caveats_json FROM learning_unit_feedback "
+                "WHERE artifact_sha256=? AND unit_id=?",
+                (self._artifact, self.prompt.unit_id),
+            ).fetchone()[0]
+            if not isinstance(value, str):
+                raise TypeError("Expected feedback caveats JSON text")
+            items = json.loads(value)
+            if not isinstance(items, list) or any(
+                not isinstance(item, str) or not item.strip() for item in items
+            ):
+                raise ValueError("Invalid feedback caveats")
+            caveats = tuple(items)
         self._state = "revealed"
-        return Feedback(*row)
+        return Feedback(*row, caveats)
 
     def assess(self, rating: Rating) -> Assessment:
         if self._state != "revealed":
