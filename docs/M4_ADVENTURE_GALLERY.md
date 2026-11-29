@@ -24,6 +24,9 @@ yet reproduce the high-detail painted scenery or 3D mascot. The reference
 raster files are not tracked in this PR. Keep them as a target for later
 art refinement, rather than silently reverting to flat icons.
 
+The owner subsequently accepted this visual implementation as the MVP; retain the
+selected reference for later production art refinement. See #114.
+
 ## Implemented
 
 `m4_badge_art.py` provides eight original decorative SVGs and the explorer
