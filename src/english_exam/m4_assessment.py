@@ -17,7 +17,7 @@ Rating = Literal["again", "hard", "good", "easy"]
 def normalize_fa(text: str) -> str:
     """Normalize orthography, not semantics; keep word boundaries and negation."""
     if not isinstance(text, str):
-        raise ValueError("Expected text")
+        raise TypeError("Expected text")
     text = unicodedata.normalize("NFC", text).translate(
         str.maketrans({"ي": "ی", "ك": "ک", "\u200c": " "})
     )
