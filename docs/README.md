@@ -5,6 +5,7 @@ This directory is the canonical home for product intent, architecture, decisions
 | Document | Purpose |
 | --- | --- |
 | [Product vision](PRODUCT.md) | The problem, audience, learning principles, success criteria, and non-goals |
+| [Learning science and motivation](LEARNING_SCIENCE_AND_MOTIVATION.md) | Research evidence, proposed pedagogy, achievement rules, constructive competition and evaluation plan |
 | [Architecture](ARCHITECTURE.md) | System boundaries, data flow, domain contracts, and planned Android components |
 | [Roadmap](ROADMAP.md) | Dependencies, completed baselines, next work, and acceptance gates |
 | [Answer-key corpus audit](ANSWER_KEY_CORPUS.md) | Source-format families, exceptions, and safe importer sequencing |
