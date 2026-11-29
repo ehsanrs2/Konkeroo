@@ -6,12 +6,13 @@ import json
 import os
 import stat
 from dataclasses import asdict
+from datetime import date, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from english_exam.m4_achievements import AwardScope, DayPolicy, ZoneChange
 from english_exam.m4_events import LearnerEvent, LearnerEventStore, UnitMetadata
-from english_exam.m4_quests import DailyPlan, evaluate_daily_quest, plan_daily_quest
+from english_exam.m4_quests import DailyPlan, QuestProgress, evaluate_daily_quest, plan_daily_quest
 
 _MAX_BYTES = 65536
 
@@ -53,6 +54,8 @@ def _read(
     scope: AwardScope,
     policy: DayPolicy,
     now: int,
+    *,
+    expected_day: date | None = None,
 ) -> DailyPlan | None:
     try:
         mode = path.lstat().st_mode
@@ -76,7 +79,8 @@ def _read(
         raise ValueError("Invalid quest watermark")
     prefix = tuple(event for event in events if event.sequence <= sequence)
     expected = plan_daily_quest(prefix, catalog, scope, policy, start, limit=limit)
-    if expected.local_date != policy.local_day(now) or _encode(expected) != raw:
+    day = expected_day if expected_day is not None else policy.local_day(now)
+    if expected.local_date != day or _encode(expected) != raw:
         raise ValueError("Quest file does not match the retained plan")
     evaluate_daily_quest(expected, events, catalog, now)
     return expected
@@ -122,3 +126,35 @@ def retained_daily_plan(
                 raise ValueError("Quest file disappeared") from None
             return winner
     return plan
+
+
+def retained_review_history(
+    store: LearnerEventStore,
+    scope: AwardScope,
+    policy: DayPolicy,
+    now: int,
+    directory: Path,
+    *,
+    lookback_days: int,
+) -> tuple[QuestProgress, ...]:
+    """Read closed review plans only, with one captured history and no file writes."""
+    if scope.snapshot_sha256 != store.snapshot_sha256:
+        raise ValueError("Quest snapshot mismatch")
+    if type(lookback_days) is not int or not 1 <= lookback_days <= 28:
+        raise ValueError("Expected lookback of 1–28 days")
+    today = policy.local_day(now)
+    current = _path(directory, scope, policy, now)
+    # This first comparison version intentionally excludes zone-history changes.
+    if len(policy.changes) != 1:
+        return ()
+    prefix = current.name.removesuffix(f"{today.isoformat()}.json")
+    catalog = store.adaptive_catalog(scope.review_sha256, scope.audit_sha256)
+    events = store.history(scope.learner_id)
+    reports = []
+    for offset in range(lookback_days, 0, -1):
+        day = today - timedelta(days=offset)
+        path = current.parent / f"{prefix}{day.isoformat()}.json"
+        plan = _read(path, events, catalog, scope, policy, now, expected_day=day)
+        if plan is not None and plan.kind == "review":
+            reports.append(evaluate_daily_quest(plan, events, catalog, now))
+    return tuple(reports)
