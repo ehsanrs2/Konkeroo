@@ -89,8 +89,8 @@ def render_preview(count: int, *, language: str = "fa", show_xp: bool = True) ->
         title = _LEVELS[preview.level - 1][lang_index]
         panel = (
             f'<section class="panel" id="xp-preview"><h2>{label}</h2>'
-            f'<p><strong><bdi>{preview.level} / 6</bdi></strong> — {title}</p>'
-            f'<p><bdi>{preview.xp} / {MAX_XP} XP</bdi></p>'
+            f"<p><strong><bdi>{preview.level} / 6</bdi></strong> — {title}</p>"
+            f"<p><bdi>{preview.xp} / {MAX_XP} XP</bdi></p>"
             f'<progress value="{count}" max="5" aria-label="{progress}"></progress>'
             f"<p>{meaning}</p></section>"
         )
@@ -110,7 +110,7 @@ def render_preview(count: int, *, language: str = "fa", show_xp: bool = True) ->
         f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
         f"<title>Konkeroo — {heading}</title><style>{_CSS}</style></head><body><main>"
         f'<section class="hero"><div class="mascot">{mascot_svg()}</div>'
-        f'<div><h1>{heading}</h1><p>{notice}</p></div></section>{panel}'
+        f"<div><h1>{heading}</h1><p>{notice}</p></div></section>{panel}"
         f'<section class="panel"><h2>{collection}</h2><ul>{"".join(cards)}</ul></section>'
         f'<footer class="muted">{PREVIEW_VERSION}</footer></main></body></html>'
     )
