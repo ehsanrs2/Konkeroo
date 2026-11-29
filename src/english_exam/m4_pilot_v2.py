@@ -12,11 +12,14 @@ from tempfile import TemporaryDirectory
 from typing import cast
 from uuid import uuid4
 
+from english_exam.m4_achievements import AwardScope, DayPolicy
 from english_exam.m4_adaptive import AdaptiveQueue, build_adaptive_queue
 from english_exam.m4_assessment import normalize_fa
 from english_exam.m4_evidence import EvidenceEventStore, RecordedEvidence, RecordedRetrievalSession
 from english_exam.m4_pilot import SessionConfig
 from english_exam.m4_practice import Feedback, Rating
+from english_exam.m4_quest_plans import parse_zone, retained_daily_plan
+from english_exam.m4_quests import DailyPlan, evaluate_from_store
 from english_exam.m4_scheduler import replay_state
 
 Read = Callable[[str], str]
@@ -267,6 +270,20 @@ def _write(message: str) -> None:
     sys.stdout.write(message + "\n")
 
 
+def _quest_summary(store: EvidenceEventStore, plan: DailyPlan, now: int) -> None:
+    result = evaluate_from_store(store, plan, now)
+    label = {
+        "review": "مرور",
+        "explore": "اکتشاف اختیاری",
+        "rest": "استراحت؛ بدون جریمه",
+        "off": "غیرفعال",
+    }[plan.kind]
+    state = " | پایان بازه روزانه؛ بدون جریمه" if result.expired else ""
+    if result.reached:
+        state += " | تکمیل شد"
+    _write(f"مأموریت روزانه ({label}): {result.completed}/{result.target}{state}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--content", type=Path, required=True)
@@ -284,11 +301,19 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Close old clients; back up and verify restore first.",
     )
+    parser.add_argument("--quest-dir", type=Path)
+    parser.add_argument("--zone", type=parse_zone, action="append")
+    parser.add_argument("--quest-limit", type=int, choices=range(11))
     args = parser.parse_args(argv)
+    if args.quest_dir is not None and not args.zone:
+        parser.error("--quest-dir requires explicit --zone")
+    if args.quest_dir is None and (args.zone or args.quest_limit is not None):
+        parser.error("--zone and --quest-limit require --quest-dir")
     config = SessionConfig(
         args.learner_id, args.review_sha256, args.audit_sha256, args.due_limit, args.new_limit
     )
     try:
+        policy = DayPolicy(tuple(args.zone)) if args.zone else None
         if args.learner_db.resolve() == args.catalog.resolve() or (
             args.learner_db.exists()
             and args.catalog.exists()
@@ -318,7 +343,24 @@ def main(argv: list[str] | None = None) -> int:
             allow_migration=args.allow_migration,
         )
         try:
+            plan = None
+            if args.quest_dir is not None and policy is not None:
+                scope = AwardScope(
+                    args.learner_id, store.snapshot_sha256, args.review_sha256, args.audit_sha256
+                )
+                plan = retained_daily_plan(
+                    store,
+                    scope,
+                    policy,
+                    _now(),
+                    args.quest_dir,
+                    start_limit=5 if args.quest_limit is None else args.quest_limit,
+                )
+                if plan is not None:
+                    _quest_summary(store, plan, _now())
             run_session(store, config, read=input, write=_write, clock=_now)
+            if plan is not None:
+                _quest_summary(store, plan, _now())
         finally:
             store.close()
     except (ValueError, TypeError, OSError, sqlite3.Error) as exc:

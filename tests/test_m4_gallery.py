@@ -5,6 +5,7 @@ from xml.etree import ElementTree
 import pytest
 import test_m4_pilot_v2
 
+from english_exam import m4_gallery, m4_pilot_v2
 from english_exam.m4_achievements import DayPolicy, ZoneChange, evaluate_participation
 from english_exam.m4_badge_art import badge_svg, mascot_svg
 from english_exam.m4_evidence import EvidenceEventStore
@@ -168,3 +169,43 @@ def test_adventure_mascot_is_decorative_and_offline():
     root = ElementTree.fromstring(mascot_svg())
     assert root.attrib["aria-hidden"] == "true"
     assert not any("href" in key for node in root.iter() for key in node.attrib)
+
+
+def test_pilot_and_gallery_share_retained_plan(files, tmp_path, monkeypatch, capsys):
+    directory = tmp_path / "quests"
+    directory.mkdir(mode=0o700)
+    output = tmp_path / "gallery.html"
+    common = _args(files, output)
+    pilot_args = common[: common.index("--output")]
+    pilot_args += ["--quest-dir", str(directory), "--quest-limit", "2", "--new-limit", "1"]
+    monkeypatch.setattr(m4_pilot_v2, "_now", lambda: 100)
+    answers = iter([":mental", ":reveal", "again"])
+    monkeypatch.setattr("builtins.input", lambda _: next(answers, ":quit"))
+    assert m4_pilot_v2.main(pilot_args) == 0
+    printed = capsys.readouterr().out
+    assert "مأموریت روزانه (اکتشاف اختیاری): 0/2" in printed
+    assert "مأموریت روزانه (اکتشاف اختیاری): 1/2" in printed
+    plan_file = next(directory.iterdir())
+    before = plan_file.read_bytes(), files[2].read_bytes()
+    monkeypatch.setattr(m4_gallery.time, "time", lambda: 100)
+    assert main(common + ["--quest-dir", str(directory), "--language", "en"]) == 0
+    html = output.read_text(encoding="utf-8")
+    assert 'id="daily-quest"' in html
+    assert "Discovery Quest (optional)" in html
+    assert "<bdi>1 / 2</bdi>" in html
+    assert LEARNER not in html
+    assert (plan_file.read_bytes(), files[2].read_bytes()) == before
+    monkeypatch.setattr("builtins.input", lambda _: ":quit")
+    assert m4_pilot_v2.main(pilot_args) == 0
+    assert plan_file.read_bytes() == before[0]
+
+
+def test_gallery_does_not_start_missing_quest(files, tmp_path, monkeypatch):
+    _seed(files)
+    directory = tmp_path / "quests"
+    directory.mkdir(mode=0o700)
+    output = tmp_path / "gallery.html"
+    monkeypatch.setattr(m4_gallery.time, "time", lambda: 100)
+    assert main(_args(files, output) + ["--quest-dir", str(directory)]) == 0
+    assert 'id="daily-quest"' not in output.read_text(encoding="utf-8")
+    assert list(directory.iterdir()) == []
