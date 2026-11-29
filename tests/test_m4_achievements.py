@@ -249,17 +249,15 @@ def test_real_store_projection_no_mutation_or_legacy_evidence_inference(store):
     session.reveal()
     session.complete("again", MONDAY)
     before = store.history("local"), replay_state(store, "local"), store.evidence_history("local")
-    report = evaluate_participation(
-        store, "local", POLICY, MONDAY, review_sha256=R, audit_sha256=C
-    )
+    report = evaluate_participation(store, "local", POLICY, MONDAY, review_sha256=R, audit_sha256=C)
     assert _by_id(report)["first_step"].award is not None
     assert _by_id(report)["memory_keeper"].locked_reason
     assert (
-        store.history("local"), replay_state(store, "local"), store.evidence_history("local")
+        store.history("local"),
+        replay_state(store, "local"),
+        store.evidence_history("local"),
     ) == before
-    other = evaluate_participation(
-        store, "other", POLICY, MONDAY, review_sha256=R, audit_sha256=C
-    )
+    other = evaluate_participation(store, "other", POLICY, MONDAY, review_sha256=R, audit_sha256=C)
     assert _by_id(other)["first_step"].award is None
     with pytest.raises(ValueError, match="Unknown cluster mapping"):
         evaluate_participation(store, "local", POLICY, MONDAY, review_sha256=S, audit_sha256=C)
