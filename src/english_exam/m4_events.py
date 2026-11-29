@@ -2,6 +2,7 @@
 
 import hashlib
 import sqlite3
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -67,6 +68,8 @@ class LearnerEventStore:
     Input must be an immutable, checkpointed SQLite file. The store is intended
     for one calling thread per connection; SQLite serializes concurrent writers.
     """
+
+    _write_schema_version = _SCHEMA_VERSION
 
     def __init__(self, content_path: Path, expected_sha256: str, learner_path: Path):
         _digest(expected_sha256)
@@ -237,6 +240,16 @@ class LearnerEventStore:
     def _append(
         self, learner_id: str, event_id: str, assessment: Assessment, occurred_at: int
     ) -> LearnerEvent:
+        return self._append_with_callback(learner_id, event_id, assessment, occurred_at)
+
+    def _append_with_callback(
+        self,
+        learner_id: str,
+        event_id: str,
+        assessment: Assessment,
+        occurred_at: int,
+        callback: Callable[[LearnerEvent, bool], None] | None = None,
+    ) -> LearnerEvent:
         _identifier(learner_id)
         _identifier(event_id)
         _identifier(assessment.unit_id)
@@ -255,13 +268,19 @@ class LearnerEventStore:
         )
         with self._db:
             self._db.execute("BEGIN IMMEDIATE")
+            version = self._db.execute("PRAGMA user_version").fetchone()[0]
+            if version != self._write_schema_version:
+                raise ValueError("Learner database schema changed")
             existing = self._db.execute(
                 f"SELECT {_COLUMNS} FROM learner_event WHERE event_id=?", (event_id,)
             ).fetchone()
             if existing is not None:
                 if existing[1:] != payload:
                     raise ValueError("Conflicting event ID")
-                return LearnerEvent(*existing)
+                event = LearnerEvent(*existing)
+                if callback is not None:
+                    callback(event, True)
+                return event
             latest = self._db.execute(
                 "SELECT MAX(occurred_at) FROM learner_event WHERE learner_id=? "
                 "AND snapshot_sha256=? AND artifact_sha256=? AND unit_id=?",
@@ -274,7 +293,10 @@ class LearnerEventStore:
                 "artifact_sha256, unit_id, occurred_at, rating) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 payload,
             )
-            return LearnerEvent(cur.lastrowid, *payload)
+            event = LearnerEvent(cur.lastrowid, *payload)
+            if callback is not None:
+                callback(event, False)
+            return event
 
 
 class _RecordedPracticeSession:
