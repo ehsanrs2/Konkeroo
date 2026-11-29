@@ -1,5 +1,7 @@
 # M3 → M4 handoff (2026-11-25)
 
+**Historical checkpoint:** For current runtime status and the next executable milestone, read [PEDAGOGY_V2_HANDOFF.md](PEDAGOGY_V2_HANDOFF.md). The acquisition evidence and publication gates below remain applicable.
+
 Read ROADMAP.md, DECISIONS.md, Issue #57 and merged PR #58 (merge ed7b13bf011fe236315fba5d69ecd4e74752c885). This checkpoint supersedes older acquisition counts, not publication gates.
 
 ## State

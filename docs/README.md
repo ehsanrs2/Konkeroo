@@ -4,6 +4,7 @@ This directory is the canonical home for product intent, architecture, decisions
 
 | Document | Purpose |
 | --- | --- |
+| [Current Pedagogy v2 handoff](PEDAGOGY_V2_HANDOFF.md) | Latest runtime checkpoint, private transfer pins and executable next task (#105) |
 | [Product vision](PRODUCT.md) | The problem, audience, learning principles, success criteria, and non-goals |
 | [Learning science and motivation](LEARNING_SCIENCE_AND_MOTIVATION.md) | Research evidence, proposed pedagogy, achievement rules, constructive competition and evaluation plan |
 | [Architecture](ARCHITECTURE.md) | System boundaries, data flow, domain contracts, and planned Android components |
@@ -14,7 +15,9 @@ This directory is the canonical home for product intent, architecture, decisions
 | [Review protocol](REVIEW_PROTOCOL.md) | Independent textual/key review workflow, evidence and release blocker |
 | [Development workflow](WORKFLOW.md) | Branch/PR process, quality gates, roles, and handoffs |
 
-## Snapshot — 2026-11-09
+## Historical snapshot — 2026-11-09
+
+For current execution status, read the [Pedagogy v2 handoff](PEDAGOGY_V2_HANDOFF.md) and [roadmap](ROADMAP.md); the snapshot below is retained for historical context.
 
 - GitHub `main` at documentation baseline: `e81f20d9bb59bd6344f10c77756f0411bdaa17a5`.
 - Implemented in `main`: deterministic 1396 English-question staging; independent native 1395 answer-key staging.
