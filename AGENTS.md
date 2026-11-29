@@ -358,3 +358,17 @@ Use concise imperative commit messages, for example:
 
 Never commit sensitive data, credentials, API keys, local environment files, or
 unreviewed generated artifacts.
+
+## Adventure design assets
+
+The owner-supplied Adventure asset library (issue #122) is the authoritative
+visual material for new Konkeroo UI. See
+[docs/ADVENTURE_ASSETS.md](docs/ADVENTURE_ASSETS.md).
+Use the verified, versioned library at `assets/adventure/v1/` once imported;
+do not claim a binary is available before verifying its presence and hash.
+Prefer supplied badge, mascot, branding, environment and UI artwork to
+newly invented placeholders. Keep original bytes and provenance; do not
+replace this version in place. English is the default interface language.
+Use dynamic accessible text and controls for actual learning state.
+Artwork depicting XP, levels or streaks does not authorize new mechanics.
+Do not place exam media or learner data in the design asset directory.
