@@ -171,7 +171,6 @@ def test_adventure_mascot_is_decorative_and_offline():
     assert not any("href" in key for node in root.iter() for key in node.attrib)
 
 
-
 def test_pilot_and_gallery_share_retained_plan(files, tmp_path, monkeypatch, capsys):
     directory = tmp_path / "quests"
     directory.mkdir(mode=0o700)
