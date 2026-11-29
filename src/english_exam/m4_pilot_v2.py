@@ -105,9 +105,7 @@ def _retrieve(
         numbers = {str(i): choice.choice_id for i, choice in enumerate(choices, 1)}
         for i, choice in enumerate(choices, 1):
             write(f"{i}. {choice.text}")
-        selected = _choose(
-            read, write, "انتخاب 1 تا 4، :skip یا :quit: ", (*numbers, ":skip")
-        )
+        selected = _choose(read, write, "انتخاب 1 تا 4، :skip یا :quit: ", (*numbers, ":skip"))
         if selected == ":quit":
             return False
         session.choose(numbers.get(selected))
