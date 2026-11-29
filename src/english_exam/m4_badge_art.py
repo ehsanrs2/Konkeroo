@@ -114,7 +114,7 @@ def badge_svg(rule_id: str) -> str:
         f'<stop offset=".56" stop-color="{metal}"/><stop offset="1" stop-color="{shadow}"/>'
         f'</linearGradient><radialGradient id="{key}-gem" cx=".35" cy=".22" r=".9">'
         f'<stop stop-color="{light}"/><stop offset="1" stop-color="{dark}"/>'
-        '</radialGradient></defs>'
+        "</radialGradient></defs>"
         '<path d="M64 5 113 32 119 92 64 136 9 92 15 32Z" fill="#060D28"/>'
         f'<path d="M64 8 111 35 115 90 64 130 13 90 17 35Z" '
         f'fill="url(#{key}-metal)" stroke="{metal}" stroke-width="1.5"/>'
@@ -130,7 +130,7 @@ def badge_svg(rule_id: str) -> str:
         '<path d="M64 113 77 124 64 139 51 124Z"/></g>'
         '<path d="m64 117 8 7-8 9-8-9z" fill="#FFF0B4"/>'
         '<path d="m22 27 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FFF7D6"/>'
-        '</svg>'
+        "</svg>"
     )
 
 

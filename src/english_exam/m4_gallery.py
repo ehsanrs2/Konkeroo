@@ -166,7 +166,9 @@ def render_gallery(report: ParticipationReport, *, language: str = "fa") -> str:
     if language not in _COPY:
         raise ValueError("Unsupported gallery language")
     fa = language == "fa"
-    title, subtitle, goal, days, off, reached, rest, earned, pending, locked, *tail = _COPY[language]
+    title, subtitle, goal, days, off, reached, rest, earned, pending, locked, *tail = _COPY[
+        language
+    ]
     earned_on, evidence, footer, scientific, as_of, collection = tail
     direction = "rtl" if fa else "ltr"
     motto = "گام‌های کوچک، پیشرفت‌های بزرگ" if fa else "Small steps. Big progress!"
@@ -184,7 +186,7 @@ def render_gallery(report: ParticipationReport, *, language: str = "fa") -> str:
         if state != "locked" and item.target is not None:
             count, target = item.count, item.target
             details = (
-                f'<p><bdi>{count} / {target}</bdi></p>'
+                f"<p><bdi>{count} / {target}</bdi></p>"
                 f'<progress value="{min(count, target)}" max="{target}" '
                 f'aria-label="{escape(name)}"></progress><p class="muted">{evidence}</p>'
             )
@@ -196,13 +198,13 @@ def render_gallery(report: ParticipationReport, *, language: str = "fa") -> str:
             f'<li class="card {state}"><div class="top">{badge_svg(item.rule_id)}'
             f'<span class="tag">{escape(item.tag)}</span></div>'
             f'<span class="state"><span aria-hidden="true">{marker}</span> {status}</span>'
-            f'<h3>{name}</h3><p>{criterion}</p>{details}</li>'
+            f"<h3>{name}</h3><p>{criterion}</p>{details}</li>"
         )
     week = report.weekly
-    goal_details = f'<p>{off}</p>'
+    goal_details = f"<p>{off}</p>"
     if week.target is not None:
         goal_details = (
-            f'<p><strong><bdi>{week.active_days} / {week.target}</bdi></strong> {days}</p>'
+            f"<p><strong><bdi>{week.active_days} / {week.target}</bdi></strong> {days}</p>"
             f'<progress value="{min(week.active_days, week.target)}" max="{week.target}" '
             f'aria-label="{goal}"></progress><p>{reached if week.reached else rest}</p>'
         )
@@ -213,7 +215,7 @@ def render_gallery(report: ParticipationReport, *, language: str = "fa") -> str:
         f'<!doctype html><html lang="{language}" dir="{direction}"><head>'
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
-        f'<title>Konkeroo — {title}</title><style>{_CSS}</style></head><body><main>'
+        f"<title>Konkeroo — {title}</title><style>{_CSS}</style></head><body><main>"
         f'<header><div><div class="brand" dir="ltr"><b>Konke</b>roo</div>'
         f'<p class="muted">{brand_line}</p></div><div class="nav">{title}</div></header>'
         f'<section class="hero"><span class="emblem" aria-hidden="true">🏆</span>'
@@ -227,10 +229,10 @@ def render_gallery(report: ParticipationReport, *, language: str = "fa") -> str:
         f'<p>{collection}</p><p class="muted">{subtitle}</p></section>'
         f'<section class="goal"><h2>{goal}</h2>'
         f'<p class="muted"><bdi>{week.week_start.isoformat()}</bdi> — '
-        f'{as_of}: <bdi>{week.as_of.isoformat()}</bdi></p>{goal_details}</section>'
-        '</aside></div>'
+        f"{as_of}: <bdi>{week.as_of.isoformat()}</bdi></p>{goal_details}</section>"
+        "</aside></div>"
         f'<footer class="muted">{footer} · {escape(report.rule_version)} · '
-        f'{ART_VERSION}</footer></main></body></html>'
+        f"{ART_VERSION}</footer></main></body></html>"
     )
 
 

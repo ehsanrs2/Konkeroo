@@ -105,7 +105,18 @@ def test_all_eight_svg_assets_distinct_and_self_contained(files):
         assert root.attrib["aria-hidden"] == "true"
         assert not any("href" in k for child in root.iter() for k in child.attrib)
         assert all(
-            child.tag.split("}")[-1] in {"svg", "g", "path", "circle", "ellipse", "defs", "linearGradient", "radialGradient", "stop"}
+            child.tag.split("}")[-1]
+            in {
+                "svg",
+                "g",
+                "path",
+                "circle",
+                "ellipse",
+                "defs",
+                "linearGradient",
+                "radialGradient",
+                "stop",
+            }
             for child in root.iter()
         )
 
