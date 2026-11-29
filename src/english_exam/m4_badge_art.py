@@ -5,59 +5,99 @@ ART_VERSION = "konkeroo-adventure-v1"
 # Enamel light/dark, metal light/dark, and original foreground illustration.
 _ART = {
     "first_step": (
-        "#35DF91", "#07543D", "#FFF1A3", "#AD6315",
-        '<path d="M37 96V38" stroke="#FFE49A" stroke-width="6"/>'
-        '<path d="M40 39Q57 30 80 43L80 70Q59 58 40 68Z" fill="#F7FAFF"/>'
-        '<path d="M40 39l13-3v10l-13 3m13-3 13 1v11l-13-2m13-9 14 6v10l-14-5" '
-        'fill="#24304E" stroke="none"/><path d="M27 98h28" stroke="#FFE49A"/>',
+        "#35DF91",
+        "#07543D",
+        "#FFF1A3",
+        "#AD6315",
+        (
+            '<path d="M37 96V38" stroke="#FFE49A" stroke-width="6"/>'
+            '<path d="M40 39Q57 30 80 43L80 70Q59 58 40 68Z" fill="#F7FAFF"/>'
+            '<path d="M40 39l13-3v10l-13 3m13-3 13 1v11l-13-2m13-9 14 6v10l-14-5" '
+            'fill="#24304E" stroke="none"/><path d="M27 98h28" stroke="#FFE49A"/>'
+        ),
     ),
     "steady_learner": (
-        "#BC7AFF", "#482086", "#FFEF9F", "#AC5B1D",
-        '<path d="M31 43h66v54H31z" fill="#FFF0D4"/>'
-        '<path d="M31 43h66v16H31z" fill="#DD8DFF"/>'
-        '<path d="M44 36v15m40-15v15" stroke="#FFDA70" stroke-width="7"/>'
-        '<path d="M43 69h9m11 0h9m-29 12h9" stroke="#75618E"/>'
-        '<path d="m63 82 10 10 20-25" stroke="#50E59A" stroke-width="8"/>',
+        "#BC7AFF",
+        "#482086",
+        "#FFEF9F",
+        "#AC5B1D",
+        (
+            '<path d="M31 43h66v54H31z" fill="#FFF0D4"/>'
+            '<path d="M31 43h66v16H31z" fill="#DD8DFF"/>'
+            '<path d="M44 36v15m40-15v15" stroke="#FFDA70" stroke-width="7"/>'
+            '<path d="M43 69h9m11 0h9m-29 12h9" stroke="#75618E"/>'
+            '<path d="m63 82 10 10 20-25" stroke="#50E59A" stroke-width="8"/>'
+        ),
     ),
     "review_ranger": (
-        "#38C8FF", "#063B9D", "#BBF6FF", "#2364B5",
-        '<path d="M43 42h42v8H43zM43 94h42v8H43z" fill="#FFD171"/>'
-        '<path d="M47 50Q47 67 64 72Q81 78 81 94H47Q47 78 64 72Q81 67 81 50Z" '
-        'fill="#D9F9FF"/><path d="M51 58h26l-13 12zM51 90l13-13 13 13z" '
-        'fill="#FFB843" stroke="none"/>',
+        "#38C8FF",
+        "#063B9D",
+        "#BBF6FF",
+        "#2364B5",
+        (
+            '<path d="M43 42h42v8H43zM43 94h42v8H43z" fill="#FFD171"/>'
+            '<path d="M47 50Q47 67 64 72Q81 78 81 94H47Q47 78 64 72Q81 67 81 50Z" '
+            'fill="#D9F9FF"/><path d="M51 58h26l-13 12zM51 90l13-13 13 13z" '
+            'fill="#FFB843" stroke="none"/>'
+        ),
     ),
     "comeback": (
-        "#8AE752", "#12552D", "#FFF0A1", "#A96812",
-        '<path d="M42 57a25 25 0 0 1 43-7M86 46v16H70M86 80a25 25 0 0 1-43 7'
-        'M42 91V75h16" fill="none" stroke="#FFD96F" stroke-width="9"/>',
+        "#8AE752",
+        "#12552D",
+        "#FFF0A1",
+        "#A96812",
+        (
+            '<path d="M42 57a25 25 0 0 1 43-7M86 46v16H70M86 80a25 25 0 0 1-43 7'
+            'M42 91V75h16" fill="none" stroke="#FFD96F" stroke-width="9"/>'
+        ),
     ),
     "word_explorer": (
-        "#FFB03C", "#9E360E", "#FFF3BA", "#D06A1B",
-        '<circle cx="64" cy="72" r="29" fill="#FFD674"/>'
-        '<circle cx="64" cy="72" r="23" fill="#154D9B"/>'
-        '<path d="m79 52-9 25-21 15 9-25z" fill="#FFF0B0"/>'
-        '<path d="m79 52-9 25-12-10z" fill="#FF7939"/>'
-        '<path d="M64 49v6m0 34v6M41 72h6m34 0h6" stroke="#D7F3FF"/>',
+        "#FFB03C",
+        "#9E360E",
+        "#FFF3BA",
+        "#D06A1B",
+        (
+            '<circle cx="64" cy="72" r="29" fill="#FFD674"/>'
+            '<circle cx="64" cy="72" r="23" fill="#154D9B"/>'
+            '<path d="m79 52-9 25-21 15 9-25z" fill="#FFF0B0"/>'
+            '<path d="m79 52-9 25-12-10z" fill="#FF7939"/>'
+            '<path d="M64 49v6m0 34v6M41 72h6m34 0h6" stroke="#D7F3FF"/>'
+        ),
     ),
     "memory_keeper": (
-        "#8EADFF", "#292E77", "#D6E4FF", "#52668C",
-        '<ellipse cx="64" cy="72" rx="33" ry="14" transform="rotate(40 64 72)" '
-        'fill="none" stroke="#D6F1FF"/><ellipse cx="64" cy="72" rx="33" ry="14" '
-        'transform="rotate(-40 64 72)" fill="none" stroke="#D6F1FF"/>'
-        '<circle cx="64" cy="72" r="9" fill="#D6F1FF"/>',
+        "#8EADFF",
+        "#292E77",
+        "#D6E4FF",
+        "#52668C",
+        (
+            '<ellipse cx="64" cy="72" rx="33" ry="14" transform="rotate(40 64 72)" '
+            'fill="none" stroke="#D6F1FF"/><ellipse cx="64" cy="72" rx="33" ry="14" '
+            'transform="rotate(-40 64 72)" fill="none" stroke="#D6F1FF"/>'
+            '<circle cx="64" cy="72" r="9" fill="#D6F1FF"/>'
+        ),
     ),
     "context_detective": (
-        "#B6A9FF", "#35346D", "#DDE5FF", "#626E99",
-        '<path d="M31 49q16-7 33 4 17-11 33-4v42q-17-7-33 4-17-11-33-4z" '
-        'fill="#E7EBFF"/><path d="M64 53v42M39 61h14m-14 10h14"/>'
-        '<circle cx="81" cy="74" r="13" fill="#8EC8FF"/><path d="m91 84 11 13" '
-        'stroke="#E7EBFF" stroke-width="8"/>',
+        "#B6A9FF",
+        "#35346D",
+        "#DDE5FF",
+        "#626E99",
+        (
+            '<path d="M31 49q16-7 33 4 17-11 33-4v42q-17-7-33 4-17-11-33-4z" '
+            'fill="#E7EBFF"/><path d="M64 53v42M39 61h14m-14 10h14"/>'
+            '<circle cx="81" cy="74" r="13" fill="#8EC8FF"/><path d="m91 84 11 13" '
+            'stroke="#E7EBFF" stroke-width="8"/>'
+        ),
     ),
     "exam_ready": (
-        "#A4B5FF", "#35336F", "#E6E7FF", "#62638F",
-        '<path d="m26 55 38-17 38 17-38 17zM44 67v19q20 13 40 0V67" '
-        'fill="#A8B9EF"/><path d="M96 58v25" stroke="#E6E7FF"/>'
-        '<path d="M43 96h42" stroke="#E6E7FF" stroke-width="7"/>',
+        "#A4B5FF",
+        "#35336F",
+        "#E6E7FF",
+        "#62638F",
+        (
+            '<path d="m26 55 38-17 38 17-38 17zM44 67v19q20 13 40 0V67" '
+            'fill="#A8B9EF"/><path d="M96 58v25" stroke="#E6E7FF"/>'
+            '<path d="M43 96h42" stroke="#E6E7FF" stroke-width="7"/>'
+        ),
     ),
 }
 
