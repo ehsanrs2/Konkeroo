@@ -128,9 +128,7 @@ def test_historical_corruption_not_silently_discarded(history):
 def test_gallery_optional_aggregate_panel(history, language):
     store, scope, directory = history
     now = NOW + 4 * DAY
-    report = evaluate_participation(
-        store, LEARNER, POLICY, now, review_sha256=R, audit_sha256=C
-    )
+    report = evaluate_participation(store, LEARNER, POLICY, now, review_sha256=R, audit_sha256=C)
     personal = evaluate_personal_best(store, scope, POLICY, now, directory)
     assert 'id="personal-best"' not in render_gallery(report, language=language)
     html = render_gallery(report, language=language, personal_best=personal)

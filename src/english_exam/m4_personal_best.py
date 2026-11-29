@@ -63,7 +63,10 @@ def compare_review_days(
             or result.evaluated_at != now
         ):
             raise ValueError("Personal comparison scope or version mismatch")
-        if not result.expired or not today - timedelta(days=LOOKBACK_DAYS) <= plan.local_date < today:
+        if (
+            not result.expired
+            or not today - timedelta(days=LOOKBACK_DAYS) <= plan.local_date < today
+        ):
             continue
         if plan.kind != "review":
             continue

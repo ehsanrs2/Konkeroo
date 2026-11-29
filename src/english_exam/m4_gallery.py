@@ -200,11 +200,7 @@ def _personal_panel(result: PersonalBestReport, fa: bool) -> str:
         if fa
         else "Participation, not mastery; previous 28 days"
     )
-    details = (
-        "هنوز روز قابل‌مقایسه‌ای ثبت نشده است."
-        if fa
-        else "No comparable review day yet."
-    )
+    details = "هنوز روز قابل‌مقایسه‌ای ثبت نشده است." if fa else "No comparable review day yet."
     if len(result.policy.changes) != 1:
         details = (
             "مقایسه با تاریخچه تغییر منطقه زمانی فعلاً پشتیبانی نمی‌شود."
@@ -398,7 +394,9 @@ def main(argv: list[str] | None = None) -> int:
                         )
                 personal = None
                 if args.personal_best and args.quest_dir is not None:
-                    personal = evaluate_personal_best(store, report.scope, policy, now, args.quest_dir)
+                    personal = evaluate_personal_best(
+                        store, report.scope, policy, now, args.quest_dir
+                    )
                 html = render_gallery(
                     report, language=args.language, quest=quest, personal_best=personal
                 )
