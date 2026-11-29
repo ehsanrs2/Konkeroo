@@ -18,6 +18,8 @@ from english_exam.m4_achievements import (
 )
 from english_exam.m4_badge_art import ART_VERSION, badge_svg, mascot_svg
 from english_exam.m4_evidence import EvidenceEventStore
+from english_exam.m4_quest_plans import retained_daily_plan
+from english_exam.m4_quests import QuestProgress, evaluate_from_store
 
 # English title, Persian title, English criterion, Persian criterion.
 _LABELS = {
@@ -161,11 +163,50 @@ footer{border-top:1px solid var(--line);padding-top:16px;margin-top:12px;font-si
 """
 
 
-def render_gallery(report: ParticipationReport, *, language: str = "fa") -> str:
+def _quest_panel(quest: QuestProgress, fa: bool) -> str:
+    title = "مأموریت روزانه" if fa else "Daily quest"
+    labels = {
+        "review": ("Review Expedition", "مأموریت مرور"),
+        "explore": ("Discovery Quest (optional)", "اکتشاف اختیاری"),
+        "rest": ("Rest Camp — no penalty", "اردوگاه استراحت؛ بدون جریمه"),
+        "off": ("Quest off", "مأموریت غیرفعال"),
+    }
+    label = labels[quest.plan.kind][int(fa)]
+    details = ""
+    if quest.target:
+        status = (
+            ("تکمیل شد" if fa else "Completed")
+            if quest.reached
+            else ("در حال پیشرفت" if fa else "In progress")
+        )
+        if quest.expired:
+            status = "پایان بازه روزانه؛ بدون جریمه" if fa else "Day ended — no penalty"
+        details = (
+            f"<p><bdi>{quest.completed} / {quest.target}</bdi></p>"
+            f'<progress value="{quest.completed}" max="{quest.target}" '
+            f'aria-label="{title}"></progress><p>{status}</p>'
+        )
+    return (
+        f'<section class="panel" id="daily-quest"><h2>{title}</h2><p>{label}</p>'
+        f'<p class="muted"><bdi>{quest.plan.local_date.isoformat()}</bdi></p>{details}</section>'
+    )
+
+
+def render_gallery(
+    report: ParticipationReport, *, language: str = "fa", quest: QuestProgress | None = None
+) -> str:
     """Produce self-contained HTML; never include learner IDs or event references."""
     if language not in _COPY:
         raise ValueError("Unsupported gallery language")
     fa = language == "fa"
+    if quest is not None and (
+        quest.plan.scope != report.scope
+        or quest.plan.policy != report.day_policy
+        or quest.evaluated_at != report.evaluated_at
+        or quest.weekly != report.weekly
+    ):
+        raise ValueError("Quest report mismatch")
+    quest_panel = _quest_panel(quest, fa) if quest is not None else ""
     title, subtitle, goal, days, off, reached, rest, earned, pending, locked, *tail = _COPY[
         language
     ]
@@ -230,7 +271,7 @@ def render_gallery(report: ParticipationReport, *, language: str = "fa") -> str:
         f'<section class="goal"><h2>{goal}</h2>'
         f'<p class="muted"><bdi>{week.week_start.isoformat()}</bdi> — '
         f"{as_of}: <bdi>{week.as_of.isoformat()}</bdi></p>{goal_details}</section>"
-        "</aside></div>"
+        f"{quest_panel}</aside></div>"
         f'<footer class="muted">{footer} · {escape(report.rule_version)} · '
         f"{ART_VERSION}</footer></main></body></html>"
     )
@@ -254,6 +295,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--language", choices=("en", "fa"), default="fa")
     parser.add_argument("--weekly-target", type=int, choices=range(1, 8), default=5)
     parser.add_argument("--no-weekly-goal", action="store_true")
+    parser.add_argument("--quest-dir", type=Path)
     args = parser.parse_args(argv)
     try:
         policy = DayPolicy(tuple(args.zone))
@@ -274,16 +316,24 @@ def main(argv: list[str] | None = None) -> int:
                 args.content, args.content_sha256, copy, args.catalog, args.catalog_sha256
             )
             try:
+                now = int(time.time())
                 report = evaluate_participation(
                     store,
                     args.learner_id,
                     policy,
-                    int(time.time()),
+                    now,
                     review_sha256=args.review_sha256,
                     audit_sha256=args.audit_sha256,
                     weekly_target=None if args.no_weekly_goal else args.weekly_target,
                 )
-                html = render_gallery(report, language=args.language)
+                quest = None
+                if args.quest_dir is not None:
+                    plan = retained_daily_plan(store, report.scope, policy, now, args.quest_dir)
+                    if plan is not None:
+                        quest = evaluate_from_store(
+                            store, plan, now, weekly_target=report.weekly.target
+                        )
+                html = render_gallery(report, language=args.language, quest=quest)
             finally:
                 store.close()
         # Exclusive creation protects all existing files, including content and learner inputs.
