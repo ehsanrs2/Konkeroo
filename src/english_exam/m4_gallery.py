@@ -18,6 +18,7 @@ from english_exam.m4_achievements import (
 )
 from english_exam.m4_badge_art import ART_VERSION, badge_svg, mascot_svg
 from english_exam.m4_evidence import EvidenceEventStore
+from english_exam.m4_personal_best import PersonalBestReport, evaluate_personal_best
 from english_exam.m4_quest_plans import retained_daily_plan
 from english_exam.m4_quests import QuestProgress, evaluate_from_store
 
@@ -192,8 +193,60 @@ def _quest_panel(quest: QuestProgress, fa: bool) -> str:
     )
 
 
+def _personal_panel(result: PersonalBestReport, fa: bool) -> str:
+    title = "رکورد شخصی مرور" if fa else "Personal review best"
+    note = (
+        "مشارکت، نه سنجش تسلط؛ بازه ۲۸ روز گذشته"
+        if fa
+        else "Participation, not mastery; previous 28 days"
+    )
+    details = (
+        "هنوز روز قابل‌مقایسه‌ای ثبت نشده است."
+        if fa
+        else "No comparable review day yet."
+    )
+    if len(result.policy.changes) != 1:
+        details = (
+            "مقایسه با تاریخچه تغییر منطقه زمانی فعلاً پشتیبانی نمی‌شود."
+            if fa
+            else "Comparison with zone-history changes is not yet supported."
+        )
+    if result.latest is not None:
+        latest = result.latest
+        current = "آخرین روز مرور" if fa else "Latest review day"
+        sample = "روزهای قبلی هم‌سقف و هم‌تعداد" if fa else "Earlier matching review days"
+        details = (
+            f"<p>{current}: <bdi>{latest.local_date.isoformat()}</bdi></p>"
+            f"<p><strong><bdi>{latest.completed} / {latest.target}</bdi></strong></p>"
+            f"<p>{sample}: <bdi>{result.prior_count}</bdi></p>"
+        )
+        if result.prior_best is None:
+            message = (
+                "حداقل سه روز قبلی قابل‌مقایسه لازم است."
+                if fa
+                else "At least three earlier matching days are needed."
+            )
+        else:
+            best = "بهترین نتیجه قبلی" if fa else "Prior best"
+            details += f"<p>{best}: <bdi>{result.prior_best} / {latest.target}</bdi></p>"
+            message = (
+                ("رکورد شخصی تازه!" if fa else "New personal best!")
+                if result.new_best
+                else ("هر روز متفاوت است؛ استراحت مجاز است." if fa else "Rest days are welcome.")
+            )
+        details += f"<p>{message}</p>"
+    return (
+        f'<section class="panel" id="personal-best"><h2>{title}</h2>'
+        f'<p class="muted">{note}</p>{details}</section>'
+    )
+
+
 def render_gallery(
-    report: ParticipationReport, *, language: str = "fa", quest: QuestProgress | None = None
+    report: ParticipationReport,
+    *,
+    language: str = "fa",
+    quest: QuestProgress | None = None,
+    personal_best: PersonalBestReport | None = None,
 ) -> str:
     """Produce self-contained HTML; never include learner IDs or event references."""
     if language not in _COPY:
@@ -207,6 +260,13 @@ def render_gallery(
     ):
         raise ValueError("Quest report mismatch")
     quest_panel = _quest_panel(quest, fa) if quest is not None else ""
+    if personal_best is not None and (
+        personal_best.scope != report.scope
+        or personal_best.policy != report.day_policy
+        or personal_best.evaluated_at != report.evaluated_at
+    ):
+        raise ValueError("Personal best report mismatch")
+    personal_panel = _personal_panel(personal_best, fa) if personal_best is not None else ""
     title, subtitle, goal, days, off, reached, rest, earned, pending, locked, *tail = _COPY[
         language
     ]
@@ -271,7 +331,7 @@ def render_gallery(
         f'<section class="goal"><h2>{goal}</h2>'
         f'<p class="muted"><bdi>{week.week_start.isoformat()}</bdi> — '
         f"{as_of}: <bdi>{week.as_of.isoformat()}</bdi></p>{goal_details}</section>"
-        f"{quest_panel}</aside></div>"
+        f"{quest_panel}{personal_panel}</aside></div>"
         f'<footer class="muted">{footer} · {escape(report.rule_version)} · '
         f"{ART_VERSION}</footer></main></body></html>"
     )
@@ -296,7 +356,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--weekly-target", type=int, choices=range(1, 8), default=5)
     parser.add_argument("--no-weekly-goal", action="store_true")
     parser.add_argument("--quest-dir", type=Path)
+    parser.add_argument("--personal-best", action="store_true")
     args = parser.parse_args(argv)
+    if args.personal_best and args.quest_dir is None:
+        parser.error("--personal-best requires --quest-dir")
     try:
         policy = DayPolicy(tuple(args.zone))
         # Never initialize or migrate the original learner file. Read a private temporary backup.
@@ -333,7 +396,12 @@ def main(argv: list[str] | None = None) -> int:
                         quest = evaluate_from_store(
                             store, plan, now, weekly_target=report.weekly.target
                         )
-                html = render_gallery(report, language=args.language, quest=quest)
+                personal = None
+                if args.personal_best and args.quest_dir is not None:
+                    personal = evaluate_personal_best(store, report.scope, policy, now, args.quest_dir)
+                html = render_gallery(
+                    report, language=args.language, quest=quest, personal_best=personal
+                )
             finally:
                 store.close()
         # Exclusive creation protects all existing files, including content and learner inputs.
