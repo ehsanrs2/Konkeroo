@@ -1,0 +1,149 @@
+[
+  {
+    "file": "ui-button-gold.png",
+    "width": 304,
+    "height": 109,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-button-inactive.png",
+    "width": 267,
+    "height": 100,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-button-purple.png",
+    "width": 250,
+    "height": 100,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-button-gold-outline.png",
+    "width": 265,
+    "height": 105,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-button-square-purple.png",
+    "width": 101,
+    "height": 101,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-button-square-gold.png",
+    "width": 104,
+    "height": 103,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-button-circle-purple.png",
+    "width": 105,
+    "height": 104,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-panel-profile.png",
+    "width": 311,
+    "height": 500,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-banner-world.png",
+    "width": 1199,
+    "height": 190,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-panel-unlocked.png",
+    "width": 819,
+    "height": 308,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-panel-weekly.png",
+    "width": 399,
+    "height": 315,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-panel-locked.png",
+    "width": 813,
+    "height": 293,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-panel-streak.png",
+    "width": 397,
+    "height": 280,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-progress-gold.png",
+    "width": 470,
+    "height": 78,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-progress-green.png",
+    "width": 496,
+    "height": 79,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-pagination.png",
+    "width": 257,
+    "height": 79,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-arrow-left.png",
+    "width": 95,
+    "height": 90,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-arrow-right.png",
+    "width": 94,
+    "height": 90,
+    "mode": "RGBA",
+    "method": "isolated generated component"
+  },
+  {
+    "file": "ui-card-achievement.png",
+    "width": 161,
+    "height": 218,
+    "mode": "RGBA",
+    "method": "rounded mask from nested card"
+  },
+  {
+    "file": "ui-card-locked.png",
+    "width": 250,
+    "height": 197,
+    "mode": "RGBA",
+    "method": "rounded mask from nested card"
+  },
+  {
+    "file": "ui-panel-success.png",
+    "width": 357,
+    "height": 114,
+    "mode": "RGBA",
+    "method": "rounded mask from nested card"
+  }
+]

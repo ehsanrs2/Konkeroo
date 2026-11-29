@@ -1,0 +1,1886 @@
+{
+  "library": "Konkeroo Design Asset Library",
+  "version": "1.0.0",
+  "asset_count": 98,
+  "primary_asset_count": 93,
+  "legacy_asset_count": 5,
+  "transparent_asset_count": 97,
+  "exact_pixel_duplicates_removed": [],
+  "categories": {
+    "branding": 4,
+    "mascots": 3,
+    "legacy/achievements/unlocked": 5,
+    "achievements/unlocked": 5,
+    "achievements/locked": 3,
+    "rewards": 13,
+    "icons": 12,
+    "decorations": 14,
+    "environment": 16,
+    "backgrounds": 2,
+    "components": 21
+  },
+  "assets": [
+    {
+      "path": "branding/logo-full-fa.png",
+      "width": 349,
+      "height": 94,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 23831,
+        "partial": 1068,
+        "opaque": 7907
+      },
+      "bytes": 30785,
+      "sha256": "5407d7961cb8a5d503a78412c3b7255245e30a7d41031583713676939518c67f",
+      "source": "logo-full-fa.png",
+      "notes": "Direct extraction; limited original resolution."
+    },
+    {
+      "path": "branding/logo-kangaroo.png",
+      "width": 94,
+      "height": 94,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 4912,
+        "partial": 347,
+        "opaque": 3577
+      },
+      "bytes": 13028,
+      "sha256": "f7e993b0ab774c33d3c3e496f17de63fc17908ed47e9cbd4d1e1de3d825860a9",
+      "source": "logo-kangaroo.png",
+      "notes": "Direct extraction; limited original resolution."
+    },
+    {
+      "path": "branding/logo-tagline-fa.png",
+      "width": 246,
+      "height": 27,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 5465,
+        "partial": 345,
+        "opaque": 832
+      },
+      "bytes": 5142,
+      "sha256": "89ed72cd54e83504ddf1fc67d11d8954b581fec568fd335347ddee8196915b40",
+      "source": "logo-tagline-fa.png",
+      "notes": "Direct extraction; limited original resolution."
+    },
+    {
+      "path": "branding/logo-wordmark.png",
+      "width": 212,
+      "height": 45,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 5666,
+        "partial": 376,
+        "opaque": 3498
+      },
+      "bytes": 11747,
+      "sha256": "3e9bf45b50e8b095d8807f7c144dcba080bf480182974898cbdeaf516ab3e783",
+      "source": "logo-wordmark.png",
+      "notes": "Direct extraction; limited original resolution."
+    },
+    {
+      "path": "mascots/mascot-profile.png",
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 615313,
+        "partial": 956913,
+        "opaque": 290
+      },
+      "bytes": 1670322,
+      "sha256": "5bfc81036592f5d315d3830cf171b8499adfb4b120f6b5825f8b3fc4d0939075",
+      "source": "kangaroo_crowned_star_emblem.png",
+      "notes": "Recreated from reference."
+    },
+    {
+      "path": "mascots/mascot-celebration.png",
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 667269,
+        "partial": 904555,
+        "opaque": 692
+      },
+      "bytes": 1620016,
+      "sha256": "e8552c177fcc888a64fdc8fdb7b19db9d380ab7be2fea7745d3ade2dba4f341f",
+      "source": "celebratory_kangaroo_graduation_mascot.png",
+      "notes": "Recreated from reference."
+    },
+    {
+      "path": "mascots/mascot-adventurer.png",
+      "width": 1254,
+      "height": 1254,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 1036097,
+        "partial": 535567,
+        "opaque": 852
+      },
+      "bytes": 1080529,
+      "sha256": "e4ae042cf60a92488f3a13edef5dc65f22365920148cd7376613549dedecf133",
+      "source": "kangaroo_adventurer_with_union_jack_backpack.png",
+      "notes": "Recreated from reference."
+    },
+    {
+      "path": "legacy/achievements/unlocked/badge-comeback.png",
+      "width": 176,
+      "height": 176,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 16200,
+        "partial": 1290,
+        "opaque": 13486
+      },
+      "bytes": 38611,
+      "sha256": "371cf205551972868b6dcc56db97217c48095494dcfae629a69d79250684a0f3",
+      "source": "badge-comeback.png",
+      "notes": "Original direct extraction; 176px legacy version."
+    },
+    {
+      "path": "legacy/achievements/unlocked/badge-first-step.png",
+      "width": 176,
+      "height": 176,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 15081,
+        "partial": 1384,
+        "opaque": 14511
+      },
+      "bytes": 42246,
+      "sha256": "708bad8b8e88a0a25ac91ef717564b4724bf8c88677797b87781b51076b8761d",
+      "source": "badge-first-step.png",
+      "notes": "Original direct extraction; 176px legacy version."
+    },
+    {
+      "path": "legacy/achievements/unlocked/badge-review-ranger.png",
+      "width": 176,
+      "height": 176,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 16669,
+        "partial": 1274,
+        "opaque": 13033
+      },
+      "bytes": 39648,
+      "sha256": "ba81aa05089593d356e9006b87a4972b46f4bcc1a889e57b3756ddd460eb0099",
+      "source": "badge-review-ranger.png",
+      "notes": "Original direct extraction; 176px legacy version."
+    },
+    {
+      "path": "legacy/achievements/unlocked/badge-steady-learner.png",
+      "width": 176,
+      "height": 176,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 15848,
+        "partial": 1380,
+        "opaque": 13748
+      },
+      "bytes": 39375,
+      "sha256": "fca9221f1cc88a9f5e645bd88d9295dea755946c10c9ca4183984e425fa9a7da",
+      "source": "badge-steady-learner.png",
+      "notes": "Original direct extraction; 176px legacy version."
+    },
+    {
+      "path": "legacy/achievements/unlocked/badge-word-explorer.png",
+      "width": 176,
+      "height": 176,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 15840,
+        "partial": 1294,
+        "opaque": 13842
+      },
+      "bytes": 41706,
+      "sha256": "2a8e06dbb472f17872c200455dd682cefdc0e490de5f1fe64a7dc7d7d675bff5",
+      "source": "badge-word-explorer.png",
+      "notes": "Original direct extraction; 176px legacy version."
+    },
+    {
+      "path": "achievements/unlocked/badge-first-step.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 445383,
+        "partial": 602741,
+        "opaque": 452
+      },
+      "bytes": 819269,
+      "sha256": "a4c2dec11bb83ba4b059f0a45d0ec87387b1db5aa628b5e8b5867bb31978d171",
+      "source": "Stage 10 generated badge sheet",
+      "notes": "Recreated; source slice about 430px wide, resampled to standardized 1024px canvas; faint halo retained."
+    },
+    {
+      "path": "achievements/unlocked/badge-steady-learner.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 472278,
+        "partial": 576071,
+        "opaque": 227
+      },
+      "bytes": 805649,
+      "sha256": "66046748a8283b14983fcb93be95967b466944c8ab8d0e61719172b0d73fd5d4",
+      "source": "Stage 10 generated badge sheet",
+      "notes": "Recreated; source slice about 430px wide, resampled to standardized 1024px canvas; faint halo retained."
+    },
+    {
+      "path": "achievements/unlocked/badge-review-ranger.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 453662,
+        "partial": 594667,
+        "opaque": 247
+      },
+      "bytes": 860273,
+      "sha256": "3580fb313a721fe6094f910a1397c0abbd5657d0c80566c931f060e9d3fc0570",
+      "source": "Stage 10 generated badge sheet",
+      "notes": "Recreated; source slice about 430px wide, resampled to standardized 1024px canvas; faint halo retained."
+    },
+    {
+      "path": "achievements/unlocked/badge-comeback.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 440199,
+        "partial": 607605,
+        "opaque": 772
+      },
+      "bytes": 788582,
+      "sha256": "01dd502a0e6a33cdc426911200e595f6be7e2a0fd32dbd6c9737fd19de906aac",
+      "source": "Stage 10 generated badge sheet",
+      "notes": "Recreated; source slice about 430px wide, resampled to standardized 1024px canvas; faint halo retained."
+    },
+    {
+      "path": "achievements/unlocked/badge-word-explorer.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 451663,
+        "partial": 596471,
+        "opaque": 442
+      },
+      "bytes": 879741,
+      "sha256": "84a4bd1fe02e6bd11af805bb48799f667899d496dccab776f3236516f6b76af6",
+      "source": "Stage 10 generated badge sheet",
+      "notes": "Recreated; source slice about 430px wide, resampled to standardized 1024px canvas; faint halo retained."
+    },
+    {
+      "path": "achievements/locked/badge-context-detective-locked.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 504374,
+        "partial": 543530,
+        "opaque": 672
+      },
+      "bytes": 891296,
+      "sha256": "2a04d0fcd0fb34578bfb7a4cc50bd60a7fee824b348f094627fd15f11cb16b72",
+      "source": "badge-context-detective-locked.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "achievements/locked/badge-exam-ready-locked.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 504259,
+        "partial": 543597,
+        "opaque": 720
+      },
+      "bytes": 888020,
+      "sha256": "0fa08cc4b90fa76958ae51594ad1bd3178fdc2b8052c7db574d1bfe2bd012dd6",
+      "source": "badge-exam-ready-locked.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "achievements/locked/badge-memory-keeper-locked.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 502321,
+        "partial": 545644,
+        "opaque": 611
+      },
+      "bytes": 876755,
+      "sha256": "bb8baf03136c45aceb0229776a7dab3038f027ad97c1dea3bc4b95f56d27cf46",
+      "source": "badge-memory-keeper-locked.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "rewards/achievement-gem.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 61283,
+        "partial": 200832,
+        "opaque": 29
+      },
+      "bytes": 242498,
+      "sha256": "803a0130c5a770a2fe0f369b41dbe425a88f9522a87eeb57de4dc95b2ba04724",
+      "source": "achievement-gem.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "rewards/level-badge-5.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 57711,
+        "partial": 204424,
+        "opaque": 9
+      },
+      "bytes": 289122,
+      "sha256": "10b660064e0ba5bd6da79af71a2cc0565ae89cfe7d7a5a7623cf594dcc77c6e3",
+      "source": "level-badge-5.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved. Static value; use CSS for dynamic UI."
+    },
+    {
+      "path": "rewards/progress-bar-gold.png",
+      "width": 1024,
+      "height": 256,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 160904,
+        "partial": 100545,
+        "opaque": 695
+      },
+      "bytes": 115119,
+      "sha256": "404c8376fabd3aaa0c6680f2e8a62ffbab2438ee956f1ad39b96b65eb765726f",
+      "source": "progress-bar-gold.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved. Static value; use CSS for dynamic UI."
+    },
+    {
+      "path": "rewards/progress-bar-green.png",
+      "width": 1024,
+      "height": 256,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 159625,
+        "partial": 101759,
+        "opaque": 760
+      },
+      "bytes": 112291,
+      "sha256": "547b5501809d55e83ea455f5f11bad823a015fcf6037a2b00e2ecab74203602d",
+      "source": "progress-bar-green.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved. Static value; use CSS for dynamic UI."
+    },
+    {
+      "path": "rewards/reward-crown.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 93356,
+        "partial": 168773,
+        "opaque": 15
+      },
+      "bytes": 267606,
+      "sha256": "a95a389ad153ccc4558df60e62a6e9adfc178849a3a0fe4cceea92c7254ba65b",
+      "source": "reward-crown.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "rewards/reward-lock.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 63215,
+        "partial": 198892,
+        "opaque": 37
+      },
+      "bytes": 228624,
+      "sha256": "0408770ba67180a3c67906347d426765b82ad4b38f3ac5936ea18c8a668fadcd",
+      "source": "reward-lock.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "rewards/reward-medal.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 73757,
+        "partial": 188368,
+        "opaque": 19
+      },
+      "bytes": 275272,
+      "sha256": "205b15605c75577a4fa285dbadd42eb1874ae8fb70dd3010659b78b0a9e78166",
+      "source": "reward-medal.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "rewards/reward-sparkles.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 253,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 51381,
+        "partial": 210763,
+        "opaque": 0
+      },
+      "bytes": 235749,
+      "sha256": "6f9bf53ce56e129bab8eae97e1d0335265594e92a37bea4848234d2b41faed48",
+      "source": "reward-sparkles.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "rewards/reward-star.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 75479,
+        "partial": 186660,
+        "opaque": 5
+      },
+      "bytes": 246420,
+      "sha256": "250f1a464b46ee2c9869eb59bb1bcfd40d4464ea5b5362e911c87e501e1400fd",
+      "source": "reward-star.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "rewards/reward-trophy.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 127776,
+        "partial": 134345,
+        "opaque": 23
+      },
+      "bytes": 280887,
+      "sha256": "c2556bf48e32a5c79daeec228f593a396f046e6d0ed720b13f0bed80c5e3034d",
+      "source": "reward-trophy.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "rewards/streak-fire.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 96169,
+        "partial": 165944,
+        "opaque": 31
+      },
+      "bytes": 232658,
+      "sha256": "e1f41b5878b0a00fdc73a1374d138d8d9ce1dabe88704fe59f9112e4b28316fd",
+      "source": "streak-fire.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "rewards/success-check.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 39939,
+        "partial": 222190,
+        "opaque": 15
+      },
+      "bytes": 255282,
+      "sha256": "e1a515e23bd665a6d05d1d48985dd0f22ecec6ff2037dde8716a83e6276d9310",
+      "source": "success-check.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "rewards/xp-icon.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 43974,
+        "partial": 218155,
+        "opaque": 15
+      },
+      "bytes": 257852,
+      "sha256": "9f18a764f5def9731bb0612cb505dbd9cf0d310040d55aa8ebcd23bfde631fd7",
+      "source": "xp-icon.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "icons/ui-analytics.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 130495,
+        "partial": 131239,
+        "opaque": 410
+      },
+      "bytes": 183401,
+      "sha256": "6fa777de6725eb52f92fde9d1f689cd6c8ffc95677a8a2fb89d75767cdf4f25a",
+      "source": "ui-analytics.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "icons/ui-back.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 155995,
+        "partial": 105733,
+        "opaque": 416
+      },
+      "bytes": 146006,
+      "sha256": "d6877181e65eebc52793b5a4fdccc10d895a0edbe3b10dea6f6fe3b6c8dd650e",
+      "source": "ui-back.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "icons/ui-calendar.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 99512,
+        "partial": 161890,
+        "opaque": 742
+      },
+      "bytes": 208820,
+      "sha256": "a68629d5424f483f795b7ba49c9dbdc06ce0667f6629bb709fa15b83d3d9ec4b",
+      "source": "ui-calendar.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "icons/ui-check.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 110578,
+        "partial": 151264,
+        "opaque": 302
+      },
+      "bytes": 223183,
+      "sha256": "215cf860ae997a451ca7938167e84efd1a3f0189caa7504766760b27b5b4ed93",
+      "source": "ui-check.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "icons/ui-home.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 130132,
+        "partial": 131677,
+        "opaque": 335
+      },
+      "bytes": 215902,
+      "sha256": "a1ece34e4801c2aacb3248a65398e577db34e5d07a005839f052f98c995f83f0",
+      "source": "ui-home.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "icons/ui-lessons.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 158925,
+        "partial": 102839,
+        "opaque": 380
+      },
+      "bytes": 179376,
+      "sha256": "7089dc0bbfa9d4e9dc286e3b6a282016137b080824fc061c18184cca0931a02b",
+      "source": "ui-lessons.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "icons/ui-lock.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 123668,
+        "partial": 137839,
+        "opaque": 637
+      },
+      "bytes": 183109,
+      "sha256": "715a3ee14eb42e8560a056eaf1a5f438970c090420c6eb74dda5f0ff923ebd19",
+      "source": "ui-lock.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "icons/ui-notifications.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 150982,
+        "partial": 110868,
+        "opaque": 294
+      },
+      "bytes": 174548,
+      "sha256": "2d2d96ed558f85f6a681f42648b666d2936cf17c775cdaa867bea0c55e192567",
+      "source": "ui-notifications.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "icons/ui-profile.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 107352,
+        "partial": 154447,
+        "opaque": 345
+      },
+      "bytes": 234586,
+      "sha256": "55ed36a458f2a6c231374147f01a749629f3af6ff9551f61fc5b4743b8ea91aa",
+      "source": "ui-profile.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "icons/ui-rocket.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 147909,
+        "partial": 113768,
+        "opaque": 467
+      },
+      "bytes": 202488,
+      "sha256": "ae967ce6e46d6fb962dd11d486b400d78e3ddb74d1a7b7b8d0945cb0aa71cfa9",
+      "source": "ui-rocket.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "icons/ui-settings.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 119712,
+        "partial": 142031,
+        "opaque": 401
+      },
+      "bytes": 241721,
+      "sha256": "0c8603f6c8b772bfc9a102ae8bd99b7f51bee3bc21c5f67731e42580dc993392",
+      "source": "ui-settings.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "icons/ui-trophy.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 155857,
+        "partial": 105879,
+        "opaque": 408
+      },
+      "bytes": 225050,
+      "sha256": "94714ba42c62a2e6f770bdf0345ec4ba6963a86d6663cdcf5d6ab737462dae3c",
+      "source": "ui-trophy.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "decorations/decor-cloud-magic.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 205473,
+        "partial": 21425,
+        "opaque": 35246
+      },
+      "bytes": 98554,
+      "sha256": "48a364969a9033fe4782e934d7f7e0f90d5e1ed2fe502572bc567dbde4aba057",
+      "source": "decor-cloud-magic.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "decorations/decor-confetti.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 219719,
+        "partial": 41763,
+        "opaque": 662
+      },
+      "bytes": 103028,
+      "sha256": "8b69e3b56b22c6998d5fdcac33935bb25827b98a80e59aa0e6b05a4d41c76bf8",
+      "source": "decor-confetti.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "decorations/decor-crystal-blue.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 168645,
+        "partial": 54197,
+        "opaque": 39302
+      },
+      "bytes": 152053,
+      "sha256": "7480601044579ab0caff133ff6aefa9c6524f69dc79530ca7c0019b8a3b662fc",
+      "source": "decor-crystal-blue.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "decorations/decor-crystal-cluster.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 165101,
+        "partial": 35544,
+        "opaque": 61499
+      },
+      "bytes": 202833,
+      "sha256": "e7b64d23ad4fa2439e03199560721d98aae095cad86f0b07a39a46d7532afa30",
+      "source": "decor-crystal-cluster.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "decorations/decor-crystal-purple.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 169721,
+        "partial": 19048,
+        "opaque": 73375
+      },
+      "bytes": 158324,
+      "sha256": "6989a2082ebcc6cf3d4f662ccff4dfb5509519b7e46b175892ddc6c28ade25c4",
+      "source": "decor-crystal-purple.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "decorations/decor-flowers-purple.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 183750,
+        "partial": 48337,
+        "opaque": 30057
+      },
+      "bytes": 172811,
+      "sha256": "80d593b874894fed964f2bd80ea72467b3da41d077794859e2dcdd9f88b9d217",
+      "source": "decor-flowers-purple.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "decorations/decor-foliage.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 173339,
+        "partial": 73520,
+        "opaque": 15285
+      },
+      "bytes": 174249,
+      "sha256": "885a12def288fb73d92f2b28162f1090caf936e28ef0731690ba7e63461c3f00",
+      "source": "decor-foliage.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "decorations/decor-halo-purple.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 161258,
+        "partial": 96142,
+        "opaque": 4744
+      },
+      "bytes": 176771,
+      "sha256": "fa11f68de427bc466eaa3699669e68db30270bbd00538d311914f08ccf46b959",
+      "source": "decor-halo-purple.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "decorations/decor-laurel-gold.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 195172,
+        "partial": 52345,
+        "opaque": 14627
+      },
+      "bytes": 160653,
+      "sha256": "d59d5a14ce64e98085b78b2c96922d1727020e93d5403ab01770ee596b8d6ca9",
+      "source": "decor-laurel-gold.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "decorations/decor-ribbon-purple.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 226613,
+        "partial": 10415,
+        "opaque": 25116
+      },
+      "bytes": 78335,
+      "sha256": "d15a2aff67e50599a046e3cd48f09ce3376711030a13495dff4d1c61aad6b877",
+      "source": "decor-ribbon-purple.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "decorations/decor-rock-flowers.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 201636,
+        "partial": 30729,
+        "opaque": 29779
+      },
+      "bytes": 143730,
+      "sha256": "1c40ce0e0dbc7d96e95b5b054c9b9ce81560b0b18abd6e870ab1177a036b6350",
+      "source": "decor-rock-flowers.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "decorations/decor-rock-purple.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 188750,
+        "partial": 27655,
+        "opaque": 45739
+      },
+      "bytes": 148108,
+      "sha256": "48f0da9f92c2bd88c433763e0f995d3fec0b5faba68f0df630ef2f9ccee4f3c9",
+      "source": "decor-rock-purple.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "decorations/decor-sparkle-trail-gold.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 188022,
+        "partial": 74036,
+        "opaque": 86
+      },
+      "bytes": 146462,
+      "sha256": "3b2273a65d831f533ca520fa2c470e23a0cecc3a83ce14613cf4a887cdaeedc0",
+      "source": "decor-sparkle-trail-gold.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "decorations/decor-starburst-gold.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 139107,
+        "partial": 115190,
+        "opaque": 7847
+      },
+      "bytes": 192357,
+      "sha256": "e25293ae49ad8fee3176775ac7a134f5ce771311f86ee2bd9aeead74fd951d38",
+      "source": "decor-starburst-gold.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-bush-flowers.png",
+      "width": 205,
+      "height": 123,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 12086,
+        "partial": 6766,
+        "opaque": 6363
+      },
+      "bytes": 35856,
+      "sha256": "c8dfbd738d090fac5fc6326170bf5cc8e95e061126d57f59b3c4888ca41dd419",
+      "source": "env-bush-flowers.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-bush-green.png",
+      "width": 215,
+      "height": 128,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 14155,
+        "partial": 7143,
+        "opaque": 6222
+      },
+      "bytes": 35227,
+      "sha256": "ca6f414f7da7eb8e895c6d5b9fbe5888b333fec4919fcc77178543cdc3cd1cb2",
+      "source": "env-bush-green.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-castle.png",
+      "width": 547,
+      "height": 314,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 99265,
+        "partial": 20085,
+        "opaque": 52408
+      },
+      "bytes": 181858,
+      "sha256": "69798bfa63dc3370c197c70415f94b11ea9d3d3209f900555efc19307957b749",
+      "source": "env-castle.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-cloud-purple.png",
+      "width": 352,
+      "height": 142,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 28128,
+        "partial": 9561,
+        "opaque": 12295
+      },
+      "bytes": 41093,
+      "sha256": "b44f5d1390218ad0d4cf284474bf9faf39f5d249e6991b3eb76d0e71d0be75b8",
+      "source": "env-cloud-purple.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-cloud-sunset.png",
+      "width": 599,
+      "height": 154,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 44095,
+        "partial": 19926,
+        "opaque": 28225
+      },
+      "bytes": 83577,
+      "sha256": "422c0a7b6deeebdbf2e03927277e08fe0688da36db9506f4de970deaaad733de",
+      "source": "env-cloud-sunset.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-full-moon.png",
+      "width": 209,
+      "height": 206,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 17417,
+        "partial": 2856,
+        "opaque": 22781
+      },
+      "bytes": 53182,
+      "sha256": "1782fc3ec80e398ad825bb0359f1805e8e29e9e91f7f0d26269456a1fa071e3f",
+      "source": "env-full-moon.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-grass.png",
+      "width": 206,
+      "height": 113,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 12536,
+        "partial": 9705,
+        "opaque": 1037
+      },
+      "bytes": 30094,
+      "sha256": "f7ae7465daf3fea052b029f863b4ecd10da53f89e33a6d58a82b38d5ca44ead1",
+      "source": "env-grass.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-purple-mountains.png",
+      "width": 624,
+      "height": 227,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 72002,
+        "partial": 19793,
+        "opaque": 49853
+      },
+      "bytes": 134251,
+      "sha256": "e8b2777cde028c90a2f4a6f84f6e205353086de967297041874c5864b6307310",
+      "source": "env-purple-mountains.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-rock-cluster.png",
+      "width": 355,
+      "height": 102,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 21574,
+        "partial": 7509,
+        "opaque": 7127
+      },
+      "bytes": 38573,
+      "sha256": "03226dfabd4fa1542cd3b9451048b0a5906326b8bd71d643429a984d154c394a",
+      "source": "env-rock-cluster.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-rock-platform.png",
+      "width": 569,
+      "height": 155,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 39059,
+        "partial": 15875,
+        "opaque": 33261
+      },
+      "bytes": 113892,
+      "sha256": "1828582b65b4732d70ef0d0458ee0e3267c01f2de51a50ae0c626434504419ed",
+      "source": "env-rock-platform.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-sky-nebula.png",
+      "width": 605,
+      "height": 174,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 39798,
+        "partial": 23218,
+        "opaque": 42254
+      },
+      "bytes": 104590,
+      "sha256": "e648f675ee1d32821733987ee07d5dbe3cdfa6999cb7f02fe112fe0433d34b6b",
+      "source": "env-sky-nebula.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-stone-bridge.png",
+      "width": 565,
+      "height": 205,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 50806,
+        "partial": 28601,
+        "opaque": 36418
+      },
+      "bytes": 166415,
+      "sha256": "9f4533b7db6ef84a9a45c3e522089751db326a1ede00c5e58e52e591a6862f1f",
+      "source": "env-stone-bridge.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-tree-green.png",
+      "width": 358,
+      "height": 244,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 43686,
+        "partial": 23143,
+        "opaque": 20523
+      },
+      "bytes": 112987,
+      "sha256": "a558aef67aa05c44f8b364bef08568c495a0e54ceb045a59e585140119905933",
+      "source": "env-tree-green.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-tree-pine.png",
+      "width": 213,
+      "height": 249,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 30990,
+        "partial": 14008,
+        "opaque": 8039
+      },
+      "bytes": 58259,
+      "sha256": "adc847e92cc3c920f126febe3edcda14b38266e2d3e73def070abebe309d4392",
+      "source": "env-tree-pine.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-tree-purple.png",
+      "width": 269,
+      "height": 204,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 29386,
+        "partial": 15663,
+        "opaque": 9827
+      },
+      "bytes": 70101,
+      "sha256": "ddb260b20ae5aa75722efc82a307e9a93f6301d14a2cde7877850d57052462aa",
+      "source": "env-tree-purple.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "environment/env-waterfall.png",
+      "width": 472,
+      "height": 297,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 50491,
+        "partial": 17248,
+        "opaque": 72445
+      },
+      "bytes": 200735,
+      "sha256": "c3f4140160202251de357f0c37737b7a1cfc32a54cc7384de013976bad02f779",
+      "source": "env-waterfall.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "backgrounds/env-world-panorama.png",
+      "width": 1536,
+      "height": 290,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 7625,
+        "partial": 42709,
+        "opaque": 395106
+      },
+      "bytes": 836096,
+      "sha256": "a9cdaf3d5ae820e52a0082633f0265a9292ac45bc3a060f7f1dc4063efba7aa6",
+      "source": "env-world-panorama.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "components/ui-arrow-left.png",
+      "width": 95,
+      "height": 90,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 253,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 3227,
+        "partial": 5323,
+        "opaque": 0
+      },
+      "bytes": 10853,
+      "sha256": "37cc5dc338792a3d482d69eae614b1d2c07250eb1f8ba0dd1b649f4892b90db8",
+      "source": "ui-arrow-left.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "components/ui-arrow-right.png",
+      "width": 94,
+      "height": 90,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 253,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 3145,
+        "partial": 5315,
+        "opaque": 0
+      },
+      "bytes": 10844,
+      "sha256": "a3462e7e9665cb7680f879127fa6bfccfe99c55668fdb66f3bfd1b0ad3bee10b",
+      "source": "ui-arrow-right.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "components/ui-banner-world.png",
+      "width": 1199,
+      "height": 190,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 28707,
+        "partial": 199103,
+        "opaque": 0
+      },
+      "bytes": 328376,
+      "sha256": "f9406c983f8f7a83cb8b3d037ca6cf7d7c82332cb549222b9047cc29170f36f5",
+      "source": "ui-banner-world.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "components/ui-button-circle-purple.png",
+      "width": 105,
+      "height": 104,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 253,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 4968,
+        "partial": 5952,
+        "opaque": 0
+      },
+      "bytes": 14743,
+      "sha256": "5645625bae07ecb7971ab053828b0c3ccfbe2efd83a8bb1627894188c643b0c6",
+      "source": "ui-button-circle-purple.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "components/ui-button-gold-outline.png",
+      "width": 265,
+      "height": 105,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 253,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 8217,
+        "partial": 19608,
+        "opaque": 0
+      },
+      "bytes": 31360,
+      "sha256": "0adb2b7b2a7ad59cff664d072760e75475c63519a95b2ada62a3ab6c1bba584f",
+      "source": "ui-button-gold-outline.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "components/ui-button-gold.png",
+      "width": 304,
+      "height": 109,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 253,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 8581,
+        "partial": 24555,
+        "opaque": 0
+      },
+      "bytes": 36629,
+      "sha256": "8abad5180bb9821fab45ddded5d231cc431b306fafbf1dab4bb28591af460b24",
+      "source": "ui-button-gold.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "components/ui-button-inactive.png",
+      "width": 267,
+      "height": 100,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 253,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 7543,
+        "partial": 19157,
+        "opaque": 0
+      },
+      "bytes": 28942,
+      "sha256": "651ae9d69bb7592a36a512aef2085ffaee11c4243afd06bd7e13f148d313790e",
+      "source": "ui-button-inactive.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "components/ui-button-purple.png",
+      "width": 250,
+      "height": 100,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 253,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 7073,
+        "partial": 17927,
+        "opaque": 0
+      },
+      "bytes": 29606,
+      "sha256": "9ad4949014e5d23e40081bc29b620af90d3d04dbcf53498a9154648ba3352373",
+      "source": "ui-button-purple.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "components/ui-button-square-gold.png",
+      "width": 104,
+      "height": 103,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 253,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 3913,
+        "partial": 6799,
+        "opaque": 0
+      },
+      "bytes": 13613,
+      "sha256": "22580f750b2ef15144fb2bfe52e03a196ceaa6025dfdfab3a08abb23497886e7",
+      "source": "ui-button-square-gold.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "components/ui-button-square-purple.png",
+      "width": 101,
+      "height": 101,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 3557,
+        "partial": 6644,
+        "opaque": 0
+      },
+      "bytes": 12220,
+      "sha256": "b7bce90b2e4d144821b0efdf1fb2941cfbd565247fbe141bdede19aac4627bce",
+      "source": "ui-button-square-purple.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "components/ui-card-achievement.png",
+      "width": 161,
+      "height": 218,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 6156,
+        "partial": 372,
+        "opaque": 28570
+      },
+      "bytes": 29494,
+      "sha256": "d6a8f1d94b08d95601f543e4eb729a26adfc5df22166112a38e7cab09b198318",
+      "source": "ui-card-achievement.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "components/ui-card-locked.png",
+      "width": 250,
+      "height": 197,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 7280,
+        "partial": 380,
+        "opaque": 41590
+      },
+      "bytes": 41367,
+      "sha256": "5ceaba6eab2abe7d80483debe2f188e491e20a28829b2342b7d06fdb66cc7fc4",
+      "source": "ui-card-locked.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "components/ui-pagination.png",
+      "width": 257,
+      "height": 79,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 253,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 6065,
+        "partial": 14238,
+        "opaque": 0
+      },
+      "bytes": 24589,
+      "sha256": "369635f7de93992dd01138b17eab6d608cfbe31da73451a117197581c55b87cc",
+      "source": "ui-pagination.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved."
+    },
+    {
+      "path": "components/ui-panel-locked.png",
+      "width": 813,
+      "height": 293,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 253,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 20927,
+        "partial": 217282,
+        "opaque": 0
+      },
+      "bytes": 220930,
+      "sha256": "afd17d4c00725a0fb0b2763fa1c65fe2b00bb67d4777638bbd65da6eee468d9c",
+      "source": "ui-panel-locked.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved. Some panels contain baked-in controls or icons."
+    },
+    {
+      "path": "components/ui-panel-profile.png",
+      "width": 311,
+      "height": 500,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 14488,
+        "partial": 141012,
+        "opaque": 0
+      },
+      "bytes": 191833,
+      "sha256": "ae64b41bad563a3ec2b01ac054a4e01aa68863eace71562c4e8dc72604c2994d",
+      "source": "ui-panel-profile.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved. Some panels contain baked-in controls or icons."
+    },
+    {
+      "path": "components/ui-panel-streak.png",
+      "width": 397,
+      "height": 280,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 14419,
+        "partial": 96741,
+        "opaque": 0
+      },
+      "bytes": 134595,
+      "sha256": "63875912f829595d06a7fe545470121964cba2b0ca0bb534fa0739ad066a9dbb",
+      "source": "ui-panel-streak.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved. Some panels contain baked-in controls or icons."
+    },
+    {
+      "path": "components/ui-panel-success.png",
+      "width": 357,
+      "height": 114,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 255,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 7628,
+        "partial": 372,
+        "opaque": 32698
+      },
+      "bytes": 47764,
+      "sha256": "510d9f1c35b9c98e5255edd2382c0037b83365de50e952a6ed4a592979f01b67",
+      "source": "ui-panel-success.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved. Some panels contain baked-in controls or icons."
+    },
+    {
+      "path": "components/ui-panel-unlocked.png",
+      "width": 819,
+      "height": 308,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 20577,
+        "partial": 231675,
+        "opaque": 0
+      },
+      "bytes": 223095,
+      "sha256": "2df1f9637b8748275df396207cc88f3b6282f170c1952b0b97d229899be71ac6",
+      "source": "ui-panel-unlocked.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved. Some panels contain baked-in controls or icons."
+    },
+    {
+      "path": "components/ui-panel-weekly.png",
+      "width": 399,
+      "height": 315,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 253,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 14595,
+        "partial": 111090,
+        "opaque": 0
+      },
+      "bytes": 138996,
+      "sha256": "ae9b8179ca8a4f5b6dc846660b2bfb8fe616377a255e929c07f838b20560d9ec",
+      "source": "ui-panel-weekly.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved. Some panels contain baked-in controls or icons."
+    },
+    {
+      "path": "components/ui-progress-gold.png",
+      "width": 470,
+      "height": 78,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 253,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 9660,
+        "partial": 27000,
+        "opaque": 0
+      },
+      "bytes": 35995,
+      "sha256": "70189fe2eb892922d4e571738a3fbafc732d57c889aa20b5dbce868d736751ec",
+      "source": "ui-progress-gold.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved. Static value; use CSS for dynamic UI."
+    },
+    {
+      "path": "components/ui-progress-green.png",
+      "width": 496,
+      "height": 79,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 0,
+      "alpha_max": 254,
+      "has_transparency": true,
+      "alpha_pixels": {
+        "transparent": 10440,
+        "partial": 28744,
+        "opaque": 0
+      },
+      "bytes": 38085,
+      "sha256": "4c6a6e515309bdfaf2e1250c6776a116d706e69e612d23f1dc7eacf95c944db5",
+      "source": "ui-progress-green.png",
+      "notes": "Recreated from reference; prior-stage alpha preserved. Static value; use CSS for dynamic UI."
+    },
+    {
+      "path": "backgrounds/world-background-16x9.png",
+      "width": 1920,
+      "height": 1080,
+      "format": "PNG",
+      "mode": "RGBA",
+      "alpha_min": 255,
+      "alpha_max": 255,
+      "has_transparency": false,
+      "alpha_pixels": {
+        "transparent": 0,
+        "partial": 0,
+        "opaque": 2073600
+      },
+      "bytes": 1604406,
+      "sha256": "3e06797cee79beae2ca39f912f9ad039b3d00baa28a3147f645dd37b13497a2c",
+      "source": "Stage 8 panorama + nebula + clouds",
+      "notes": "Composite 1920x1080; intentionally opaque, landscape in bottom third for UI legibility; existing art resampled."
+    }
+  ]
+}
