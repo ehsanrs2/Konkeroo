@@ -58,7 +58,9 @@ def _choose(read: Read, write: Write, prompt: str, choices: tuple[str, ...]) -> 
 
 def _attempt(session: RecordedRetrievalSession, read: Read, write: Write) -> bool:
     while True:
-        response = read("Type an answer, or enter :mental (mental recall), :skip (unknown), :quit: ")
+        response = read(
+            "Type an answer, or enter :mental (mental recall), :skip (unknown), :quit: "
+        )
         command = response.strip().lower()
         if command == ":quit":
             return False
@@ -154,7 +156,9 @@ def _evidence_summary(write: Write, records: tuple[RecordedEvidence, ...], total
     modes = Counter(item.evidence.attempt_mode for item in records)
     typed = Counter(item.evidence.typed_match for item in records)
     choices = Counter(item.evidence.choice_outcome for item in records)
-    write(f"Evidence-bearing events: {len(records)} | Self-ratings without evidence: {total - len(records)}")
+    write(
+        f"Evidence-bearing events: {len(records)} | Self-ratings without evidence: {total - len(records)}"
+    )
     write(
         f"Attempt mode: typed={modes['typed']}, mental={modes['mental']}, "
         f"abstained={modes['abstained']}"
