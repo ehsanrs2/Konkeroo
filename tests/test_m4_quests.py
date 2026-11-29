@@ -15,7 +15,9 @@ NOW = int(datetime(2026, 11, 23, 12, tzinfo=UTC).timestamp())
 
 
 def unit(name, cluster=None, prompt=None, count=1):
-    return UnitMetadata(A, name, cluster or name, "vocabulary", count, "MEANING_RECALL", prompt or name)
+    return UnitMetadata(
+        A, name, cluster or name, "vocabulary", count, "MEANING_RECALL", prompt or name
+    )
 
 
 def event(seq, name, at, rating="again"):
