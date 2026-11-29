@@ -2,6 +2,7 @@ from dataclasses import replace
 from datetime import UTC, date, datetime
 
 import pytest
+import test_m4_pilot_v2
 
 from english_exam.m4_achievements import (
     RULE_VERSION,
@@ -13,7 +14,9 @@ from english_exam.m4_achievements import (
 )
 from english_exam.m4_events import LearnerEvent, UnitMetadata
 from english_exam.m4_scheduler import DAY_SECONDS, replay_state
-from test_m4_pilot_v2 import files, store  # noqa: F401
+
+files = test_m4_pilot_v2.files
+store = test_m4_pilot_v2.store
 
 A = "a" * 64
 S = "b" * 64
@@ -190,12 +193,16 @@ def test_dst_repeated_hour_is_one_local_date():
         (ZoneChange(0, "Not/AZone"),),
         (ZoneChange(0, "UTC"), ZoneChange(0, "UTC")),
         (ZoneChange(True, "UTC"),),
-        ("UTC",),
     ],
 )
 def test_invalid_zone_history(changes):
     with pytest.raises(ValueError):
         DayPolicy(changes)
+
+
+def test_invalid_zone_change_type():
+    with pytest.raises(TypeError, match="Invalid zone change"):
+        DayPolicy(("UTC",))
 
 
 @pytest.mark.parametrize("target", [0, 8, True, 2.5])

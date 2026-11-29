@@ -35,7 +35,7 @@ class DayPolicy:
         previous = -1
         for change in self.changes:
             if not isinstance(change, ZoneChange):
-                raise ValueError("Invalid zone change")
+                raise TypeError("Invalid zone change")
             _check_time(change.effective_at)
             if change.effective_at <= previous:
                 raise ValueError("Zone changes must be strictly ordered")
