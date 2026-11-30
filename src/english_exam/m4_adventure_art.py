@@ -108,6 +108,8 @@ GALLERY_CSS = """
 gap:16px}
 .profile-art{display:block;width:min(100%,155px);height:auto;margin:0 auto 10px}
 .profile-panel{text-align:center}
+.card bdi,.side bdi{white-space:nowrap}
+.side .goal{margin-bottom:20px}
 .goal h2{display:flex;align-items:center;gap:9px}
 .calendar-art{width:36px;height:auto;flex-shrink:0}
 .card{background:var(--panel)}.card.earned{box-shadow:inset 0 0 24px #dca85515}
@@ -117,6 +119,7 @@ gap:16px}
 .profile-art{width:85px;margin:0}.profile-panel .summary{font-size:1.8rem}}
 @media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}
 .side{grid-row:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+.side .goal{margin:0}
 .profile-panel{grid-column:auto}.hero{min-height:160px}}
 @media(max-width:480px){.side{grid-template-columns:minmax(0,1fr)}
 .profile-panel{gap:12px}.hero{min-height:130px}}
