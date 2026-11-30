@@ -20,41 +20,32 @@ and track it in Git. English is the primary interface language.
 - The original historical manifests and notes are retained in `upstream/`.
   They are provenance, not the current integrity authority.
 
-## Pending binary import
+## Verified binary import
 
-The chat GitHub connection can write text but cannot transfer this local
-39 MB binary collection directly. A complete Git bundle has been prepared
-and independently fetched and checked out into a fresh local repository;
-all 110 file SHA-256 checks passed after checkout. The bundle contains
-one root asset-import commit:
+The owner imported the complete Git bundle and pushed the asset commit
+`50b93a61d919c87dce886eb5dc13eb19667697f3` on 2026-11-30.
+The asset subtree at `assets/adventure/v1/` in GitHub is exactly
+`b0568ea6ec7013a517bda0b3d5bd1b113f6db3c7`, matching the independently
+checked-out original bundle. This recursive Git tree identity verifies
+all paths, file modes and blob identities (112 files, including 106 PNGs,
+110 original files and two generated documentation/manifest files).
+Total blob size is 39,791,171 bytes. The uploaded commit's CI run
+[46382748207](https://github.com/ehsanrs2/Konkeroo/actions/runs/46382748207)
+completed successfully.
 
-`e6ce6863ea77a04207dc2cd0706aaa9d37760581`
-
-Bundle filename: `konkeroo-adventure-assets-v1.bundle` (39,041,461 bytes).
+The original portable bundle contained root asset-import commit
+`e6ce6863ea77a04207dc2cd0706aaa9d37760581`. Bundle filename:
+`konkeroo-adventure-assets-v1.bundle` (39,041,461 bytes).
 Bundle SHA-256:
 `7f42c1a19e88d8f9dc2f6263522d6eba29b18d4714523b9323ee9a00df142a8b`.
 
-**This documentation alone is not the asset import.** Obtain the actual
-bundle from the owner conversation. On a clean local Konkeroo checkout:
-
-```bash
-git fetch origin
-git switch --track origin/feat/adventure-assets-v1
-git bundle verify /path/to/konkeroo-adventure-assets-v1.bundle
-git fetch /path/to/konkeroo-adventure-assets-v1.bundle refs/heads/adventure-assets-v1
-git cherry-pick FETCH_HEAD
-git push origin feat/adventure-assets-v1
-```
-
-If the branch already exists locally, switch to it instead of creating it.
-Replace the bundle path with the actual saved path. Do not merge this draft
-until the binary files and regenerated manifest are present and checked.
-The cherry-picked commit will have a different commit SHA; its asset bytes
-must remain identical. No changes to Git LFS policy for exam sources.
+No additional upload is required. No changes to Git LFS policy for exam
+sources. This import is separate from application integration: existing
+SVG-based screens remain unchanged until a subsequent implementation PR.
 
 ## Library contract
 
-The intended path is `assets/adventure/v1/`, separate from exam source
+The versioned path is `assets/adventure/v1/`, separate from exam source
 material. Categories:
 
 | Category | PNG files |
@@ -99,7 +90,7 @@ Do not assume graphic availability validates a reward rule. No XP
 adoption, scheduler changes, scientific unlocks, learner exports or
 Android implementation are included in this import.
 
-Next: after verified binary import, integrate supplied PNGs into the
+Next: integrate supplied PNGs into the
 existing English-first Adventure gallery and paired preview, preserving
 offline use, data isolation and accessibility. Keep SVG MVP intact
 until the actual replacement is implemented and tested.

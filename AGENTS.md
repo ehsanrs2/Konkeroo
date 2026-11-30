@@ -364,8 +364,8 @@ unreviewed generated artifacts.
 The owner-supplied Adventure asset library (issue #122) is the authoritative
 visual material for new Konkeroo UI. See
 [docs/ADVENTURE_ASSETS.md](docs/ADVENTURE_ASSETS.md).
-Use the verified, versioned library at `assets/adventure/v1/` once imported;
-do not claim a binary is available before verifying its presence and hash.
+Use the verified, versioned library at `assets/adventure/v1/`;
+verify asset identity against its manifest when updating or integrating it.
 Prefer supplied badge, mascot, branding, environment and UI artwork to
 newly invented placeholders. Keep original bytes and provenance; do not
 replace this version in place. English is the default interface language.
