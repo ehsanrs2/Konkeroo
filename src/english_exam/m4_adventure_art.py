@@ -27,7 +27,9 @@ TROPHY = "rewards/reward-trophy.png"
 CALENDAR = "icons/ui-calendar.png"
 BANNER = "components/ui-banner-world.png"
 WORLD = "backgrounds/world-background-16x9.png"
-ALLOWED = frozenset((*BADGES.values(), BRAND, WORDMARK, PROFILE, MASCOT, TROPHY, CALENDAR, BANNER, WORLD))
+ALLOWED = frozenset(
+    (*BADGES.values(), BRAND, WORDMARK, PROFILE, MASCOT, TROPHY, CALENDAR, BANNER, WORLD)
+)
 CSP = (
     "default-src 'none'; img-src data:; style-src 'unsafe-inline'; "
     "base-uri 'none'; form-action 'none'"
@@ -69,7 +71,7 @@ class AdventureArt:
 
     def brand(self) -> str:
         return (
-            '<div class="brand-art" aria-label="Konkeroo" role="img">'
+            '<div class="brand-art" dir="ltr" aria-label="Konkeroo" role="img">'
             f'{self.image(BRAND, css_class="brand-mark")}'
             f'{self.image(WORDMARK, css_class="brand-wordmark")}</div>'
         )

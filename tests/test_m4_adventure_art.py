@@ -72,7 +72,8 @@ def test_real_gallery_uses_all_selected_original_images(files):
     html = render_gallery(report)
     assert _check_embedded(html) == ALLOWED
     assert "Scientific evidence required" in html
-    assert "XP" not in html.split("</style>", 1)[1].split("<main>", 1)[1].split("<img ", 1)[0]
+    assert 'id="xp-preview"' not in html
+    assert "level-badge-5.png" not in html
 
 
 def test_paired_previews_use_same_verified_art():
