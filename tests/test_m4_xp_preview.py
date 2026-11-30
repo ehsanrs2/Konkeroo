@@ -34,7 +34,9 @@ def test_paired_offline_preview_has_same_achievements(language):
     for html in (with_xp, without):
         assert html.count('class="earned"') == 3
         assert html.count('class="pending"') == 2
-        assert html.count("<svg ") == 6
+        assert html.count("<img ") == 10
+        assert "<svg " not in html
+        assert "img-src data:" in html
         assert "default-src 'none'" in html
         assert "<script" not in html and "<link" not in html
 

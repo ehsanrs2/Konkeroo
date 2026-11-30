@@ -27,6 +27,7 @@ jobs:
           sparse-checkout: |
             /.github/
             /src/
+            /assets/adventure/v1/
             /tests/
             /dataset/staged/
             /dataset/review/

@@ -16,7 +16,19 @@ from english_exam.m4_achievements import (
     ZoneChange,
     evaluate_participation,
 )
-from english_exam.m4_badge_art import ART_VERSION, badge_svg, mascot_svg
+from english_exam.m4_adventure_art import (
+    ART_VERSION,
+    BANNER,
+    CALENDAR,
+    CSP,
+    GALLERY_CSS,
+    MASCOT,
+    PROFILE,
+    SHARED_CSS,
+    TROPHY,
+    WORLD,
+    AdventureArt,
+)
 from english_exam.m4_evidence import EvidenceEventStore
 from english_exam.m4_personal_best import PersonalBestReport, evaluate_personal_best
 from english_exam.m4_quest_plans import retained_daily_plan
@@ -243,6 +255,7 @@ def render_gallery(
     language: str = "en",
     quest: QuestProgress | None = None,
     personal_best: PersonalBestReport | None = None,
+    assets_dir: Path | None = None,
 ) -> str:
     """Produce self-contained HTML; never include learner IDs or event references."""
     if language not in _COPY:
@@ -271,6 +284,7 @@ def render_gallery(
     motto = "گام‌های کوچک، پیشرفت‌های بزرگ" if fa else "Small steps. Big progress!"
     profile = "مسیر یادگیری شما" if fa else "Your learning adventure"
     brand_line = "یادگیری · تمرین · رشد" if fa else "Learn · Practice · Grow"
+    art = AdventureArt(assets_dir)
     cards = []
     locked_cards = []
     for item in report.progress:
@@ -292,7 +306,7 @@ def render_gallery(
                 details += f'<p class="muted">{earned_on}: <bdi>{day}</bdi></p>'
         group = locked_cards if state == "locked" else cards
         group.append(
-            f'<li class="card {state}"><div class="top">{badge_svg(item.rule_id)}'
+            f'<li class="card {state}"><div class="top">{art.badge(item.rule_id)}'
             f'<span class="tag">{escape(item.tag)}</span></div>'
             f'<span class="state"><span aria-hidden="true">{marker}</span> {status}</span>'
             f"<h3>{name}</h3><p>{criterion}</p>{details}</li>"
@@ -307,24 +321,28 @@ def render_gallery(
         )
     total = sum(item.award is not None and not item.locked_reason for item in report.progress)
     available = sum(item.locked_reason is None for item in report.progress)
-    policy = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
     return (
         f'<!doctype html><html lang="{language}" dir="{direction}"><head>'
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-        f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
-        f"<title>Konkeroo — {title}</title><style>{_CSS}</style></head><body><main>"
-        f'<header><div><div class="brand" dir="ltr"><b>Konke</b>roo</div>'
-        f'<p class="muted">{brand_line}</p></div><div class="nav">{title}</div></header>'
-        f'<section class="hero"><span class="emblem" aria-hidden="true">🏆</span>'
-        f'<div><h1>{title}</h1><p>{motto}</p></div><div class="mascot">{mascot_svg()}</div></section>'
-        f'<div class="layout"><div><section class="panel"><h2>{collection}</h2>'
+        f'<meta http-equiv="Content-Security-Policy" content="{CSP}">'
+        f"<title>Konkeroo — {title}</title><style>{_CSS}{SHARED_CSS}{GALLERY_CSS}</style></head>"
+        f"<body>{art.image(WORLD, css_class='world-art')}<main>"
+        f'<header><div>{art.brand()}<p class="muted">{brand_line}</p></div>'
+        f'<div class="nav">{title}</div></header>'
+        f'<section class="hero">{art.image(BANNER, css_class="hero-banner")}'
+        f"{art.image(TROPHY, css_class='hero-trophy')}"
+        f'<div class="hero-copy"><h1>{title}</h1><p>{motto}</p></div>'
+        f'<div class="mascot">{art.image(MASCOT)}</div></section>'
+        f'<div class="layout"><section class="panel profile-panel"><div>'
+        f"{art.image(PROFILE, css_class='profile-art')}</div><div><h2>{profile}</h2>"
+        f'<div class="summary"><bdi>{total} / {available}</bdi></div>'
+        f'<p>{collection}</p><p class="muted">{subtitle}</p></div></section>'
+        f'<div><section class="panel"><h2>{collection}</h2>'
         f'<ul class="gallery">{"".join(cards)}</ul></section>'
         f'<section class="panel"><h2>{scientific}</h2>'
         f'<ul class="gallery">{"".join(locked_cards)}</ul></section></div>'
-        f'<aside class="side"><section class="panel"><h2>{profile}</h2>'
-        f'<div class="summary"><bdi>{total} / {available}</bdi></div>'
-        f'<p>{collection}</p><p class="muted">{subtitle}</p></section>'
-        f'<section class="goal"><h2>{goal}</h2>'
+        f'<aside class="side"><section class="goal">'
+        f"<h2>{art.image(CALENDAR, css_class='calendar-art')}{goal}</h2>"
         f'<p class="muted"><bdi>{week.week_start.isoformat()}</bdi> — '
         f"{as_of}: <bdi>{week.as_of.isoformat()}</bdi></p>{goal_details}</section>"
         f"{quest_panel}{personal_panel}</aside></div>"
@@ -353,6 +371,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-weekly-goal", action="store_true")
     parser.add_argument("--quest-dir", type=Path)
     parser.add_argument("--personal-best", action="store_true")
+    parser.add_argument("--assets-dir", type=Path)
     args = parser.parse_args(argv)
     if args.personal_best and args.quest_dir is None:
         parser.error("--personal-best requires --quest-dir")
@@ -398,7 +417,11 @@ def main(argv: list[str] | None = None) -> int:
                         store, report.scope, policy, now, args.quest_dir
                     )
                 html = render_gallery(
-                    report, language=args.language, quest=quest, personal_best=personal
+                    report,
+                    language=args.language,
+                    quest=quest,
+                    personal_best=personal,
+                    assets_dir=args.assets_dir,
                 )
             finally:
                 store.close()
@@ -407,7 +430,9 @@ def main(argv: list[str] | None = None) -> int:
         with os.fdopen(descriptor, "w", encoding="utf-8") as output:
             output.write(html)
     except (ValueError, TypeError, OSError, sqlite3.Error) as exc:
-        sys.stderr.write(f"Konkeroo gallery error ({type(exc).__name__}); check private inputs.\n")
+        sys.stderr.write(
+            f"Konkeroo gallery error ({type(exc).__name__}); check private inputs and Adventure assets.\n"
+        )
         return 1
     return 0
 
