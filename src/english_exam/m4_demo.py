@@ -172,14 +172,22 @@ def _load(root: Path) -> dict[str, str]:
 
 def _common(root: Path, pins: dict[str, str]) -> list[str]:
     return [
-        "--content", str(root / "content.db"),
-        "--content-sha256", pins["content_sha256"],
-        "--catalog", str(root / "catalog.json"),
-        "--catalog-sha256", pins["catalog_sha256"],
-        "--learner-db", str(root / "learner.db"),
-        "--learner-id", LEARNER,
-        "--review-sha256", REVIEW,
-        "--audit-sha256", AUDIT,
+        "--content",
+        str(root / "content.db"),
+        "--content-sha256",
+        pins["content_sha256"],
+        "--catalog",
+        str(root / "catalog.json"),
+        "--catalog-sha256",
+        pins["catalog_sha256"],
+        "--learner-db",
+        str(root / "learner.db"),
+        "--learner-id",
+        LEARNER,
+        "--review-sha256",
+        REVIEW,
+        "--audit-sha256",
+        AUDIT,
     ]
 
 
@@ -192,10 +200,13 @@ def _gallery(
 ) -> int:
     args = [
         *_common(root, pins),
-        "--zone", "0=UTC",
-        "--quest-dir", str(root / "quests"),
+        "--zone",
+        "0=UTC",
+        "--quest-dir",
+        str(root / "quests"),
         "--personal-best",
-        "--output", str(output),
+        "--output",
+        str(output),
         *_art_args(assets_dir),
     ]
     if not goal:
@@ -252,9 +263,12 @@ def main(argv: list[str] | None = None) -> int:
             flags = [*_common(root, pins), "--due-limit", "5", "--new-limit", "2"]
             if not args.without_quest:
                 flags += [
-                    "--quest-dir", str(root / "quests"),
-                    "--zone", "0=UTC",
-                    "--quest-limit", str(args.quest_limit),
+                    "--quest-dir",
+                    str(root / "quests"),
+                    "--zone",
+                    "0=UTC",
+                    "--quest-limit",
+                    str(args.quest_limit),
                 ]
             return m4_pilot_v2.main(flags)
         stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
