@@ -66,7 +66,8 @@ Scenarios 0–5 are fixed fictional badge sets, not real histories.
 English is the default interface language, per the owner's decision.
 Persian remains an explicit optional preview with `--language fa`.
 Use the same scenario and language in both versions. Both are offline,
-use existing Adventure SVGs, system fonts, explicit synthetic labels,
+use verified owner-supplied Adventure PNGs (see [M4_ADVENTURE_PNG_UI.md](M4_ADVENTURE_PNG_UI.md)),
+system fonts, explicit synthetic labels,
 RTL/LTR and light/dark preference. The only intended variation is
 the cosmetic XP/level panel. The demo does not represent every real
 gallery feature and is not an accessibility or browser certification.

@@ -5,7 +5,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-from english_exam.m4_badge_art import badge_svg, mascot_svg
+from english_exam.m4_adventure_art import BANNER, CSP, MASCOT, SHARED_CSS, WORLD, AdventureArt
 
 PREVIEW_VERSION = "milestone-preview-v1"
 MILESTONES = ("first_step", "steady_learner", "review_ranger", "comeback", "word_explorer")
@@ -61,7 +61,9 @@ gap:10px}li{text-align:center}li svg{width:90px;max-width:100%;height:auto}
 """
 
 
-def render_preview(count: int, *, language: str = "en", show_xp: bool = True) -> str:
+def render_preview(
+    count: int, *, language: str = "en", show_xp: bool = True, assets_dir: Path | None = None
+) -> str:
     """Render one fixed fictional scenario, with or without the candidate XP display."""
     if type(count) is not int or not 0 <= count <= len(MILESTONES):
         raise ValueError("Expected 0–5 hypothetical milestones")
@@ -94,23 +96,25 @@ def render_preview(count: int, *, language: str = "en", show_xp: bool = True) ->
             f'<progress value="{count}" max="5" aria-label="{progress}"></progress>'
             f"<p>{meaning}</p></section>"
         )
+    art = AdventureArt(assets_dir)
     cards = []
     for item, labels in zip(MILESTONES, _LABELS, strict=True):
         earned = item in preview.earned
         state = "earned" if earned else "pending"
         status = ("کسب‌شده" if fa else "Earned") if earned else ("در انتظار" if fa else "Pending")
         cards.append(
-            f'<li class="{state}">{badge_svg(item)}<p>{labels[lang_index]}</p><p>{status}</p></li>'
+            f'<li class="{state}">{art.badge(item)}<p>{labels[lang_index]}</p><p>{status}</p></li>'
         )
     collection = "دستاوردها" if fa else "Achievements"
-    policy = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
     return (
         f'<!doctype html><html lang="{language}" dir="{direction}"><head>'
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-        f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
-        f"<title>Konkeroo — {heading}</title><style>{_CSS}</style></head><body><main>"
-        f'<section class="hero"><div class="mascot">{mascot_svg()}</div>'
-        f"<div><h1>{heading}</h1><p>{notice}</p></div></section>{panel}"
+        f'<meta http-equiv="Content-Security-Policy" content="{CSP}">'
+        f"<title>Konkeroo — {heading}</title><style>{_CSS}{SHARED_CSS}</style></head>"
+        f'<body>{art.image(WORLD, css_class="world-art")}<main><header>{art.brand()}</header>'
+        f'<section class="hero">{art.image(BANNER, css_class="hero-banner")}'
+        f'<div class="hero-copy"><h1>{heading}</h1><p>{notice}</p></div>'
+        f'<div class="mascot">{art.image(MASCOT)}</div></section>{panel}'
         f'<section class="panel"><h2>{collection}</h2><ul>{"".join(cards)}</ul></section>'
         f'<footer class="muted">{PREVIEW_VERSION}</footer></main></body></html>'
     )
@@ -122,13 +126,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--language", choices=("en", "fa"), default="en")
     parser.add_argument("--without-xp", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--assets-dir", type=Path)
     args = parser.parse_args(argv)
-    html = render_preview(args.scenario, language=args.language, show_xp=not args.without_xp)
     try:
+        html = render_preview(
+            args.scenario,
+            language=args.language,
+            show_xp=not args.without_xp,
+            assets_dir=args.assets_dir,
+        )
         descriptor = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(descriptor, "w", encoding="utf-8") as output:
             output.write(html)
-    except OSError:
+    except (OSError, ValueError):
         return 1
     return 0
 

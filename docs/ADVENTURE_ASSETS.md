@@ -41,7 +41,7 @@ Bundle SHA-256:
 
 No additional upload is required. No changes to Git LFS policy for exam
 sources. This import is separate from application integration: existing
-SVG-based screens remain unchanged until a subsequent implementation PR.
+The subsequent integration is documented in [M4_ADVENTURE_PNG_UI.md](M4_ADVENTURE_PNG_UI.md).
 
 ## Library contract
 
@@ -90,7 +90,6 @@ Do not assume graphic availability validates a reward rule. No XP
 adoption, scheduler changes, scientific unlocks, learner exports or
 Android implementation are included in this import.
 
-Next: integrate supplied PNGs into the
-existing English-first Adventure gallery and paired preview, preserving
-offline use, data isolation and accessibility. Keep SVG MVP intact
-until the actual replacement is implemented and tested.
+The English-first gallery and paired preview now use the verified PNGs.
+See [M4_ADVENTURE_PNG_UI.md](M4_ADVENTURE_PNG_UI.md) for runtime validation,
+offline export and remaining limits.

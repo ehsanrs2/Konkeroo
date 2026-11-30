@@ -71,7 +71,9 @@ def test_render_actual_report_status_and_privacy(files, language):
     assert html.count('class="card pending"') == 4
     assert html.count('class="card locked"') == 3
     assert html.count("<progress ") == 6
-    assert html.count("<svg ") == 9
+    assert html.count("<img ") == 16
+    assert "<svg " not in html
+    assert "img-src data:" in html
     assert "<bdi>1 / 5</bdi>" in html
     assert "1970-01-01" in html
     for secret in (LEARNER, EVENT, "private raw response", files[1], str(files[2])):

@@ -29,6 +29,10 @@ selected reference for later production art refinement. See #114.
 
 ## Implemented
 
+The SVG implementation below describes the original MVP. The current gallery
+uses the owner-supplied PNG library; see [M4_ADVENTURE_PNG_UI.md](M4_ADVENTURE_PNG_UI.md).
+The participation and privacy contracts still apply.
+
 `m4_badge_art.py` provides eight original decorative SVGs and the explorer
 mascot (`konkeroo-adventure-v1`). The five participation emblems use distinct
 flag, calendar, hourglass, return-arrow and compass motifs. Three scientific
