@@ -18,6 +18,18 @@ The project begins with approximately 15 exam years (1391–1405), with original
 
 These are **target capabilities**, not descriptions of current working product features.
 
+## Interface language
+
+Owner decision (2026-11-29): English is the primary and default product
+interface language, including navigation, practice controls, achievements,
+quests, progression, settings and future Android screens. Preserve Persian
+translations, reviewed accepted answers, explanations, grading guidance and
+source content where educationally appropriate. Interface localization must
+not change assessment semantics, answer normalization, stored evidence or
+content eligibility. Existing optional Persian HTML exports may remain
+available explicitly; do not make them the default. Development discussion
+may be in Persian; repository code and documentation remain English.
+
 ## Content quality contract
 
 - Original exam text, detected OCR/text-layer defects, normalized content, human corrections, and generated explanations must remain distinguishable.

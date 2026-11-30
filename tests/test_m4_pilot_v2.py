@@ -175,14 +175,14 @@ def test_unknown_assisted_legacy_and_resume(files):
             None,
             "not_shown",
         )
-        assert any("ناشناخته؛ لزوماً نادرست نیست" in line for line in output)
-        assert any("بدون Rubric" in line for line in output)
-        assert "رویداد دارای شواهد: 2 | خودارزیابی بدون شواهد: 1" in output
-        assert "پاسخ تایپی: matched=0, known_incorrect=0, unknown=1" in output
-        assert "گزینه‌ها: correct=1, incorrect=0, abstained=0, not_shown=1" in output
-        assert output.count("پاسخ پیشنهادی: خوش‌قول") == 3
-        assert output.count("ملاحظه: Synthetic caveat") == 3
-        assert not any(line.startswith("توضیح:") for line in output)
+        assert any("Unknown; not necessarily incorrect" in line for line in output)
+        assert any("No rubric" in line for line in output)
+        assert "Evidence-bearing events: 2 | Self-ratings without evidence: 1" in output
+        assert "Typed answer: matched=0, known_incorrect=0, unknown=1" in output
+        assert "Choices: correct=1, incorrect=0, abstained=0, not_shown=1" in output
+        assert output.count("Provisional answer: خوش‌قول") == 3
+        assert output.count("Caveat: Synthetic caveat") == 3
+        assert not any(line.startswith("Explanation:") for line in output)
         assert not any(
             "private response" in line or "Synthetic cue blocked" in line for line in output
         )
@@ -200,7 +200,7 @@ def test_unknown_assisted_legacy_and_resume(files):
             config=replace(CONFIG, new_limit=0),
         )
         assert count == 1
-        assert "[1/1] مرور" in output
+        assert "[1/1] Review" in output
         assert reopened.evidence_history("local")[-1].evidence.typed_match == "matched"
         assert replay_state(reopened, "local")[0].due_at == 700 + 4 * 86400
     finally:
@@ -218,12 +218,12 @@ def test_no_leakage_before_attempt_selection_and_feedback(store):
         answer = next(inputs)
         seen.append(answer)
         if len(seen) <= 4:
-            assert not any("بدقول" in line or "پاسخ پیشنهادی" in line for line in outputs)
+            assert not any("بدقول" in line or "Provisional answer" in line for line in outputs)
         if len(seen) in (5, 6):
             assert "1. بدقول" in outputs
-            assert not any("پاسخ پیشنهادی" in line or "مطابق پاسخ" in line for line in outputs)
+            assert not any("Provisional answer" in line or "Matches" in line for line in outputs)
         if len(seen) == 7:
-            assert "پاسخ پیشنهادی: خوش‌قول" in outputs
+            assert "Provisional answer: خوش‌قول" in outputs
         assert store.history("local") == ()
         return answer
 
@@ -264,7 +264,7 @@ def test_interruption_never_commits_partial_event(store, stop, prefix):
     count, output = _run(store, [*prefix, stop], config=replace(CONFIG, new_limit=1))
     assert count == 0
     assert store.history("local") == store.evidence_history("local") == ()
-    assert "خودارزیابی‌های تکمیل‌شده جلسه: 0/1" in output
+    assert "Completed session ratings: 0/1" in output
 
 
 def test_optional_choices_unavailable(store):
@@ -287,19 +287,19 @@ def test_due_backlog_and_zero_limits(store):
         store, [":mental", ":reveal", "g"], config=replace(CONFIG, due_limit=1), now=700
     )
     assert count == 1
-    assert "جلسه: 1 مرور و 0 جدید. خروج: :quit" in output
+    assert "Session: 1 review and 0 new. Exit: :quit" in output
     assert [event.unit_id for event in store.history("local")] == ["a", "b", "a"]
     count, output = _run(store, [], config=replace(CONFIG, due_limit=0, new_limit=0), now=700)
     assert count == 0
-    assert "خودارزیابی‌های تکمیل‌شده جلسه: 0/0" in output
-    assert "رویداد دارای شواهد: 3 | خودارزیابی بدون شواهد: 0" in output
+    assert "Completed session ratings: 0/0" in output
+    assert "Evidence-bearing events: 3 | Self-ratings without evidence: 0" in output
 
 
 def test_local_due_display_and_utc_persistence(store):
     count, output = _run(store, [":mental", ":reveal", "a"], config=replace(CONFIG, new_limit=1))
     assert count == 1
     local = datetime.fromtimestamp(700, tz=UTC).astimezone().isoformat()
-    assert f"ثبت شد. مرور بعدی (زمان محلی: {local})" in output
+    assert f"Saved. Next review (Local time: {local})" in output
     assert store.history("local")[0].occurred_at == 100
 
 
@@ -361,7 +361,7 @@ def test_cli_migration_opt_in_and_bad_catalog(files, capsys):
     assert files[2].read_bytes() == backup
     assert main([*args, "--allow-migration"]) == 0
     assert main(args) == 0
-    assert "خودارزیابی بدون شواهد: 1" in capsys.readouterr().out
+    assert "Self-ratings without evidence: 1" in capsys.readouterr().out
     reopened = EvidenceEventStore(*files)
     try:
         assert reopened.history("local") == (first,)
@@ -393,7 +393,7 @@ def test_legacy_quit_after_feedback(store, stop):
     before = store.history("local")
     count, output = _run(store, [":mental", stop], config=replace(CONFIG, new_limit=1))
     assert count == 0
-    assert "پاسخ پیشنهادی: خوش‌قول" in output
+    assert "Provisional answer: خوش‌قول" in output
     assert store.history("local") == before
     assert len(store.evidence_history("local")) == 2
 

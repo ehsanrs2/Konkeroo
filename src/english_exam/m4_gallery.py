@@ -240,7 +240,7 @@ def _personal_panel(result: PersonalBestReport, fa: bool) -> str:
 def render_gallery(
     report: ParticipationReport,
     *,
-    language: str = "fa",
+    language: str = "en",
     quest: QuestProgress | None = None,
     personal_best: PersonalBestReport | None = None,
 ) -> str:
@@ -348,7 +348,7 @@ def main(argv: list[str] | None = None) -> int:
     for flag in ("content-sha256", "catalog-sha256", "review-sha256", "audit-sha256", "learner-id"):
         parser.add_argument(f"--{flag}", required=True)
     parser.add_argument("--zone", type=_zone, action="append", required=True)
-    parser.add_argument("--language", choices=("en", "fa"), default="fa")
+    parser.add_argument("--language", choices=("en", "fa"), default="en")
     parser.add_argument("--weekly-target", type=int, choices=range(1, 8), default=5)
     parser.add_argument("--no-weekly-goal", action="store_true")
     parser.add_argument("--quest-dir", type=Path)

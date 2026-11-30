@@ -35,16 +35,16 @@ _RATINGS = {
     "easy": "easy",
 }
 _MATCH_LABELS = {
-    "matched": "مطابق پاسخ‌های پذیرفته‌شده موقت",
-    "known_incorrect": "مطابق پاسخ نادرست ثبت‌شده در Rubric",
-    "unknown": "ناشناخته؛ لزوماً نادرست نیست",
-    None: "بدون ارزیابی خودکار پاسخ تایپی",
+    "matched": "Matches provisional accepted answers",
+    "known_incorrect": "Matches a known incorrect rubric answer",
+    "unknown": "Unknown; not necessarily incorrect",
+    None: "No automatic typed assessment",
 }
 _CHOICE_LABELS = {
-    "not_shown": "گزینه‌ها نمایش داده نشدند",
-    "correct": "بازشناسی درست با کمک گزینه‌ها",
-    "incorrect": "انتخاب نادرست با کمک گزینه‌ها",
-    "abstained": "بدون انتخاب پس از نمایش گزینه‌ها",
+    "not_shown": "Choices not shown",
+    "correct": "Correct assisted recognition",
+    "incorrect": "Incorrect assisted choice",
+    "abstained": "Abstained after choices were shown",
 }
 
 
@@ -53,12 +53,14 @@ def _choose(read: Read, write: Write, prompt: str, choices: tuple[str, ...]) -> 
         command = read(prompt).strip().lower()
         if command in choices or command == ":quit":
             return command
-        write("دستور نامعتبر است؛ دوباره تلاش کنید یا :quit را وارد کنید.")
+        write("Invalid command; try again or enter :quit.")
 
 
 def _attempt(session: RecordedRetrievalSession, read: Read, write: Write) -> bool:
     while True:
-        response = read("پاسخ تایپی یا :mental (یادآوری ذهنی)، :skip (نمی‌دانم)، :quit: ")
+        response = read(
+            "Type an answer, or enter :mental (mental recall), :skip (unknown), :quit: "
+        )
         command = response.strip().lower()
         if command == ":quit":
             return False
@@ -71,22 +73,22 @@ def _attempt(session: RecordedRetrievalSession, read: Read, write: Write) -> boo
         if response.lstrip().startswith("::"):
             response = response.lstrip()[1:]
         elif command.startswith(":"):
-            write("دستور نامعتبر است؛ برای متن شروع‌شده با : از :: استفاده کنید.")
+            write("Invalid command; use :: for text starting with a colon.")
             continue
         if not normalize_fa(response):
-            write("پاسخ خالی است؛ پاسخ بنویسید یا :skip را وارد کنید.")
+            write("Empty answer; type an answer or enter :skip.")
             continue
         session.attempt("typed", response)
         return True
 
 
 def _show_feedback(write: Write, feedback: Feedback) -> None:
-    write(f"پاسخ پیشنهادی: {feedback.expected_answer}")
+    write(f"Provisional answer: {feedback.expected_answer}")
     if feedback.explanation.strip() != feedback.expected_answer.strip():
-        write(f"توضیح: {feedback.explanation}")
+        write(f"Explanation: {feedback.explanation}")
     for caveat in feedback.caveats:
-        write(f"ملاحظه: {caveat}")
-    write(f"راهنمای خودارزیابی: {feedback.grading_guidance}")
+        write(f"Caveat: {caveat}")
+    write(f"Self-rating guidance: {feedback.grading_guidance}")
 
 
 def _retrieve(
@@ -96,9 +98,9 @@ def _retrieve(
         return False
     commands = (":reveal", ":choices") if has_choices else (":reveal",)
     prompt = (
-        "تلاش اولیه ثبت شد؛ :reveal (بازخورد)، :choices (گزینه‌ها)، :quit: "
+        "Initial attempt recorded; :reveal (feedback), :choices, :quit: "
         if has_choices
-        else "تلاش اولیه ثبت شد؛ گزینه بازبینی‌شده موجود نیست. :reveal یا :quit: "
+        else "Initial attempt recorded; no reviewed choices. :reveal or :quit: "
     )
     command = _choose(read, write, prompt, commands)
     if command == ":quit":
@@ -108,7 +110,7 @@ def _retrieve(
         numbers = {str(i): choice.choice_id for i, choice in enumerate(choices, 1)}
         for i, choice in enumerate(choices, 1):
             write(f"{i}. {choice.text}")
-        selected = _choose(read, write, "انتخاب 1 تا 4، :skip یا :quit: ", (*numbers, ":skip"))
+        selected = _choose(read, write, "Choose 1–4, :skip or :quit: ", (*numbers, ":skip"))
         if selected == ":quit":
             return False
         session.choose(numbers.get(selected))
@@ -120,9 +122,9 @@ def _retrieve(
         if alias.strip() != result.feedback.expected_answer.strip()
     ]
     if aliases:
-        write("پاسخ‌های پذیرفته‌شده موقت دیگر: " + " | ".join(aliases))
-    write(f"یادآوری اولیه: {_MATCH_LABELS[result.typed_match]}")
-    write(f"نتیجه گزینه‌ها: {_CHOICE_LABELS[result.choice_outcome]}")
+        write("Other provisional accepted answers: " + " | ".join(aliases))
+    write(f"Initial recall: {_MATCH_LABELS[result.typed_match]}")
+    write(f"Choice outcome: {_CHOICE_LABELS[result.choice_outcome]}")
     return True
 
 
@@ -141,11 +143,11 @@ def _queue(store: EvidenceEventStore, config: SessionConfig, now: int) -> Adapti
 def _progress(write: Write, queue: AdaptiveQueue) -> None:
     p = queue.progress
     write(
-        f"واحدهای مرورشده: {p.reviewed}/{p.eligible} | سررسید: {p.due} | "
-        f"جدید: {p.new} | خودارزیابی ثبت‌شده: {p.events}"
+        f"Reviewed units: {p.reviewed}/{p.eligible} | Due: {p.due} | "
+        f"New: {p.new} | Committed self-ratings: {p.events}"
     )
     write(
-        f"آخرین خودارزیابی هر واحد: again={p.latest_again}, hard={p.latest_hard}, "
+        f"Latest self-rating per unit: again={p.latest_again}, hard={p.latest_hard}, "
         f"good={p.latest_good}, easy={p.latest_easy}"
     )
 
@@ -154,17 +156,19 @@ def _evidence_summary(write: Write, records: tuple[RecordedEvidence, ...], total
     modes = Counter(item.evidence.attempt_mode for item in records)
     typed = Counter(item.evidence.typed_match for item in records)
     choices = Counter(item.evidence.choice_outcome for item in records)
-    write(f"رویداد دارای شواهد: {len(records)} | خودارزیابی بدون شواهد: {total - len(records)}")
     write(
-        f"نوع تلاش: typed={modes['typed']}, mental={modes['mental']}, "
+        f"Evidence-bearing events: {len(records)} | Self-ratings without evidence: {total - len(records)}"
+    )
+    write(
+        f"Attempt mode: typed={modes['typed']}, mental={modes['mental']}, "
         f"abstained={modes['abstained']}"
     )
     write(
-        f"پاسخ تایپی: matched={typed['matched']}, known_incorrect={typed['known_incorrect']}, "
+        f"Typed answer: matched={typed['matched']}, known_incorrect={typed['known_incorrect']}, "
         f"unknown={typed['unknown']}"
     )
     write(
-        f"گزینه‌ها: correct={choices['correct']}, incorrect={choices['incorrect']}, "
+        f"Choices: correct={choices['correct']}, incorrect={choices['incorrect']}, "
         f"abstained={choices['abstained']}, not_shown={choices['not_shown']}"
     )
 
@@ -172,9 +176,9 @@ def _evidence_summary(write: Write, records: tuple[RecordedEvidence, ...], total
 def _due_text(timestamp: int) -> str:
     utc = datetime.fromtimestamp(timestamp, tz=UTC)
     try:
-        return f"زمان محلی: {utc.astimezone().isoformat()}"
+        return f"Local time: {utc.astimezone().isoformat()}"
     except (OverflowError, OSError, ValueError):
-        return f"UTC (زمان محلی در دسترس نیست): {utc.isoformat()}"
+        return f"UTC (local time unavailable): {utc.isoformat()}"
 
 
 def run_session(
@@ -188,31 +192,31 @@ def run_session(
     """Use the unchanged fixed adaptive queue; persist only completed assessments."""
     queue = _queue(store, config, clock())
     initial = store.evidence_history(config.learner_id)
-    write("Konkeroo V2 | تمرین خصوصی؛ شواهد موقت، نه تأیید تسلط")
+    write("Konkeroo V2 | Private practice; provisional evidence, not mastery")
     _progress(write, queue)
-    planned = [(item.artifact_sha256, item.unit_id, "مرور") for item in queue.due] + [
-        (item.artifact_sha256, item.unit_id, "جدید") for item in queue.new
+    planned = [(item.artifact_sha256, item.unit_id, "Review") for item in queue.due] + [
+        (item.artifact_sha256, item.unit_id, "New") for item in queue.new
     ]
-    write(f"جلسه: {len(queue.due)} مرور و {len(queue.new)} جدید. خروج: :quit")
+    write(f"Session: {len(queue.due)} review and {len(queue.new)} new. Exit: :quit")
     try:
         for index, (artifact, unit, category) in enumerate(planned, 1):
             event_id = str(uuid4())
             write(f"[{index}/{len(planned)}] {category}")
             if store.has_rubric(artifact, unit):
                 retrieval = store.begin_retrieval(config.learner_id, event_id, artifact, unit)
-                write(f"Rubric موقت | {retrieval.prompt.unit_type}")
+                write(f"Provisional rubric | {retrieval.prompt.unit_type}")
                 write(retrieval.prompt.text)
                 if not _retrieve(retrieval, store.has_choices(artifact, unit), read, write):
                     break
                 session = retrieval
             else:
                 legacy = store.begin(config.learner_id, event_id, artifact, unit)
-                write(f"بدون Rubric؛ فقط خودارزیابی | {legacy.prompt.unit_type}")
+                write(f"No rubric; self-rating only | {legacy.prompt.unit_type}")
                 write(legacy.prompt.text)
                 command = _choose(
                     read,
                     write,
-                    "پس از یادآوری ذهنی :mental، یا :skip (نمی‌دانم)، :quit: ",
+                    "After mental recall, enter :mental, :skip (unknown), or :quit: ",
                     (":mental", ":skip"),
                 )
                 if command == ":quit":
@@ -223,8 +227,8 @@ def run_session(
             command = _choose(
                 read,
                 write,
-                "خودارزیابی یادآوری اولیه، نه نتیجه گزینه‌ها: "
-                "a/again (دوباره)، h/hard (سخت)، g/good (خوب)، e/easy (آسان)، :quit: ",
+                "Rate initial recall, not the choice outcome: "
+                "a/again, h/hard, g/good, e/easy, :quit: ",
                 tuple(_RATINGS),
             )
             if command == ":quit":
@@ -235,23 +239,23 @@ def run_session(
                 for item in replay_state(store, config.learner_id)
                 if (item.artifact_sha256, item.unit_id) == (artifact, unit)
             )
-            write(f"ثبت شد. مرور بعدی ({_due_text(state.due_at)})")
+            write(f"Saved. Next review ({_due_text(state.due_at)})")
     except (EOFError, KeyboardInterrupt):
-        write("جلسه متوقف شد. فقط خودارزیابی‌های ثبت‌شده باقی می‌مانند.")
+        write("Session stopped. Only committed self-ratings are retained.")
     summary_config = SessionConfig(
         config.learner_id, config.review_sha256, config.audit_sha256, 0, 0
     )
     final = _queue(store, summary_config, clock())
     records = store.evidence_history(config.learner_id)
     completed = final.progress.events - queue.progress.events
-    write(f"خودارزیابی‌های تکمیل‌شده جلسه: {completed}/{len(planned)}")
-    write("شواهد ثبت‌شده این جلسه:")
+    write(f"Completed session ratings: {completed}/{len(planned)}")
+    write("Evidence recorded this session:")
     _evidence_summary(write, records[len(initial) :], completed)
-    write("خلاصه کل سابقه این یادگیرنده و نسخه محتوا:")
+    write("Cumulative summary for this learner and content snapshot:")
     _progress(write, final)
     _evidence_summary(write, records, final.progress.events)
     for kind, progress in final.by_kind:
-        write(f"{kind}: مرورشده {progress.reviewed}/{progress.eligible}، سررسید {progress.due}")
+        write(f"{kind}: reviewed {progress.reviewed}/{progress.eligible}, due {progress.due}")
     return completed
 
 
@@ -273,15 +277,15 @@ def _write(message: str) -> None:
 def _quest_summary(store: EvidenceEventStore, plan: DailyPlan, now: int) -> None:
     result = evaluate_from_store(store, plan, now)
     label = {
-        "review": "مرور",
-        "explore": "اکتشاف اختیاری",
-        "rest": "استراحت؛ بدون جریمه",
-        "off": "غیرفعال",
+        "review": "Review",
+        "explore": "Optional exploration",
+        "rest": "Rest; no penalty",
+        "off": "Off",
     }[plan.kind]
-    state = " | پایان بازه روزانه؛ بدون جریمه" if result.expired else ""
+    state = " | Day ended; no penalty" if result.expired else ""
     if result.reached:
-        state += " | تکمیل شد"
-    _write(f"مأموریت روزانه ({label}): {result.completed}/{result.target}{state}")
+        state += " | Completed"
+    _write(f"Daily quest ({label}): {result.completed}/{result.target}{state}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -367,9 +371,9 @@ def main(argv: list[str] | None = None) -> int:
         # Do not echo arbitrary private text, paths or SQLite messages into logs.
         sys.stderr.write(
             f"Konkeroo V2 error ({type(exc).__name__}): "
-            "پیکربندی، هش‌ها، مجوز مهاجرت یا ذخیره‌سازی را بررسی کنید. "
-            "هیچ جایگزینی خودکار با حالت قبلی انجام نشد. "
-            "برای مهاجرت نسخه ۱، ابتدا پشتیبان بگیرید؛ سپس از --allow-migration استفاده کنید.\n"
+            "Check configuration, hashes, migration permission or storage. "
+            "No automatic fallback to the legacy mode. "
+            "For V1 migration, back up first; then use --allow-migration.\n"
         )
         return 1
     return 0

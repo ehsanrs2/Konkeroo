@@ -30,6 +30,10 @@ ID and database across sessions. Both limits set to zero give a summary-only ses
 
 ## Interaction and evidence
 
+The active V2 pilot uses English interface prompts, feedback labels and summaries.
+Stored educational text, including Persian answers, explanations and grading
+notes, is shown unchanged. The legacy V1 entry point remains unchanged.
+
 - Start with an unassisted cue. For a catalog-backed unit, type an answer, use
   `:mental` after mental retrieval, or `:skip` to abstain. A leading literal
   colon is escaped with `::`. Ordinary text such as `q` is a typed response.
