@@ -326,15 +326,15 @@ def render_gallery(
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         f'<meta http-equiv="Content-Security-Policy" content="{CSP}">'
         f"<title>Konkeroo — {title}</title><style>{_CSS}{SHARED_CSS}{GALLERY_CSS}</style></head>"
-        f'<body>{art.image(WORLD, css_class="world-art")}<main>'
+        f"<body>{art.image(WORLD, css_class='world-art')}<main>"
         f'<header><div>{art.brand()}<p class="muted">{brand_line}</p></div>'
         f'<div class="nav">{title}</div></header>'
         f'<section class="hero">{art.image(BANNER, css_class="hero-banner")}'
-        f'{art.image(TROPHY, css_class="hero-trophy")}'
+        f"{art.image(TROPHY, css_class='hero-trophy')}"
         f'<div class="hero-copy"><h1>{title}</h1><p>{motto}</p></div>'
         f'<div class="mascot">{art.image(MASCOT)}</div></section>'
         f'<div class="layout"><section class="panel profile-panel"><div>'
-        f'{art.image(PROFILE, css_class="profile-art")}</div><div><h2>{profile}</h2>'
+        f"{art.image(PROFILE, css_class='profile-art')}</div><div><h2>{profile}</h2>"
         f'<div class="summary"><bdi>{total} / {available}</bdi></div>'
         f'<p>{collection}</p><p class="muted">{subtitle}</p></div></section>'
         f'<div><section class="panel"><h2>{collection}</h2>'
@@ -342,7 +342,7 @@ def render_gallery(
         f'<section class="panel"><h2>{scientific}</h2>'
         f'<ul class="gallery">{"".join(locked_cards)}</ul></section></div>'
         f'<aside class="side"><section class="goal">'
-        f'<h2>{art.image(CALENDAR, css_class="calendar-art")}{goal}</h2>'
+        f"<h2>{art.image(CALENDAR, css_class='calendar-art')}{goal}</h2>"
         f'<p class="muted"><bdi>{week.week_start.isoformat()}</bdi> — '
         f"{as_of}: <bdi>{week.as_of.isoformat()}</bdi></p>{goal_details}</section>"
         f"{quest_panel}{personal_panel}</aside></div>"
@@ -430,7 +430,9 @@ def main(argv: list[str] | None = None) -> int:
         with os.fdopen(descriptor, "w", encoding="utf-8") as output:
             output.write(html)
     except (ValueError, TypeError, OSError, sqlite3.Error) as exc:
-        sys.stderr.write(f"Konkeroo gallery error ({type(exc).__name__}); check private inputs and Adventure assets.\n")
+        sys.stderr.write(
+            f"Konkeroo gallery error ({type(exc).__name__}); check private inputs and Adventure assets.\n"
+        )
         return 1
     return 0
 

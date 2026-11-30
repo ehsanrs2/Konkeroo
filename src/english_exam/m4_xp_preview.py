@@ -111,7 +111,7 @@ def render_preview(
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         f'<meta http-equiv="Content-Security-Policy" content="{CSP}">'
         f"<title>Konkeroo — {heading}</title><style>{_CSS}{SHARED_CSS}</style></head>"
-        f'<body>{art.image(WORLD, css_class="world-art")}<main><header>{art.brand()}</header>'
+        f"<body>{art.image(WORLD, css_class='world-art')}<main><header>{art.brand()}</header>"
         f'<section class="hero">{art.image(BANNER, css_class="hero-banner")}'
         f'<div class="hero-copy"><h1>{heading}</h1><p>{notice}</p></div>'
         f'<div class="mascot">{art.image(MASCOT)}</div></section>{panel}'

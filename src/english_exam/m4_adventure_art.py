@@ -72,8 +72,8 @@ class AdventureArt:
     def brand(self) -> str:
         return (
             '<div class="brand-art" dir="ltr" aria-label="Konkeroo" role="img">'
-            f'{self.image(BRAND, css_class="brand-mark")}'
-            f'{self.image(WORDMARK, css_class="brand-wordmark")}</div>'
+            f"{self.image(BRAND, css_class='brand-mark')}"
+            f"{self.image(WORDMARK, css_class='brand-wordmark')}</div>"
         )
 
 
