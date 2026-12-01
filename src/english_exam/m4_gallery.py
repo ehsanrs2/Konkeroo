@@ -31,6 +31,7 @@ from english_exam.m4_adventure_art import (
 )
 from english_exam.m4_evidence import EvidenceEventStore
 from english_exam.m4_personal_best import PersonalBestReport, evaluate_personal_best
+from english_exam.m4_progression import render_demo_panel
 from english_exam.m4_quest_plans import retained_daily_plan
 from english_exam.m4_quests import QuestProgress, evaluate_from_store
 
@@ -256,11 +257,15 @@ def render_gallery(
     quest: QuestProgress | None = None,
     personal_best: PersonalBestReport | None = None,
     assets_dir: Path | None = None,
+    demo_xp: bool = False,
 ) -> str:
     """Produce self-contained HTML; never include learner IDs or event references."""
     if language not in _COPY:
         raise ValueError("Unsupported gallery language")
     fa = language == "fa"
+    if demo_xp and report.scope.learner_id != "synthetic-demo":
+        raise ValueError("XP pilot is restricted to the disposable demo")
+    xp_panel = render_demo_panel(report, fa=fa) if demo_xp else ""
     if quest is not None and (
         quest.plan.scope != report.scope
         or quest.plan.policy != report.day_policy
@@ -345,7 +350,7 @@ def render_gallery(
         f"<h2>{art.image(CALENDAR, css_class='calendar-art')}{goal}</h2>"
         f'<p class="muted"><bdi>{week.week_start.isoformat()}</bdi> — '
         f"{as_of}: <bdi>{week.as_of.isoformat()}</bdi></p>{goal_details}</section>"
-        f"{quest_panel}{personal_panel}</aside></div>"
+        f"{xp_panel}{quest_panel}{personal_panel}</aside></div>"
         f'<footer class="muted">{footer} · {escape(report.rule_version)} · '
         f"{ART_VERSION}</footer></main></body></html>"
     )
@@ -359,7 +364,7 @@ def _zone(value: str) -> ZoneChange:
         raise argparse.ArgumentTypeError("Expected UTC_EPOCH=IANA_ZONE") from exc
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, demo_xp: bool = False) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ("content", "catalog", "learner-db", "output"):
         parser.add_argument(f"--{flag}", type=Path, required=True)
@@ -422,6 +427,7 @@ def main(argv: list[str] | None = None) -> int:
                     quest=quest,
                     personal_best=personal,
                     assets_dir=args.assets_dir,
+                    demo_xp=demo_xp,
                 )
             finally:
                 store.close()

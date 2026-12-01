@@ -57,6 +57,10 @@ a date without a plan. Use `--no-weekly-goal` on gallery to hide its
 weekly goal. Gallery includes personal review best when there is
 sufficient matching closed-day history; it does not invent a baseline.
 
+For the optional XP panel derived from the demo's recorded practice,
+use the [opt-in progression pilot](M4_OPTIONAL_PROGRESSION.md).
+Existing demo workspaces can be reused without initialization.
+
 ## Owner tasks (record actual observations only)
 
 Use the existing protocol, not the automated test answers as feedback.

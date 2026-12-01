@@ -101,8 +101,9 @@ and optional comments. Ask what XP represents, whether it measures
 language skill, what happens when resting, and what happens after
 the final level. Ask which version is preferred and why. Do not treat
 a preference or a single-user review as evidence of improved learning.
-No app telemetry or survey collection is implemented. No real user
-responses are available yet.
+No app telemetry or survey collection is implemented. The owner reports successful functional testing and prefers optional,
+disableable XP and Level (2026-12-01). No task-by-task ratings,
+pressure or accessibility findings have been reported.
 
 ## Adoption gates
 
@@ -126,7 +127,8 @@ suite and lint/format. The preview has no store or scheduler integration,
 no real award, database change or multiplayer feature. #96 remains
 deferred, D-010 unchanged, and #97 open.
 
-Next: actual private MVP/paired-preview feedback, then decide whether
-to adopt a live opt-in cosmetic level projection or retain badges alone.
+Next: evaluate the [optional demo progression pilot](M4_OPTIONAL_PROGRESSION.md)
+before exposing XP in the ordinary private learner gallery. The
+remaining adoption gates still apply.
 Cooperation remains downstream of consent and fairness design; Android
 and publication remain downstream of their existing gates.
