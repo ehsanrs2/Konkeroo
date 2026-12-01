@@ -89,8 +89,7 @@ def test_saved_preference_and_one_export_override(workspace, monkeypatch, capsys
     monkeypatch.setattr("builtins.input", lambda _: next(answers, ":quit"))
     assert run(root, "practice") == 0
     inputs = [
-        root / name
-        for name in ("learner.db", "content.db", "catalog.json", "demo-workspace.json")
+        root / name for name in ("learner.db", "content.db", "catalog.json", "demo-workspace.json")
     ]
     inputs.extend((root / "quests").iterdir())
     before = [path.read_bytes() for path in inputs]
