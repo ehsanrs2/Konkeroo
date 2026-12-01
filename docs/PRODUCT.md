@@ -55,3 +55,10 @@ In scope over time: corpus ingestion, official-key parsing, review workflows, la
 Out of scope **today**: launching the Android app, AI-correcting source text without review, choosing answers by model consensus alone, publishing full exam-derived datasets by default, or inferring an official key where none exists.
 
 Potential reuse for broader English exams is a future product question, not a reason to hard-code generic assumptions prematurely.
+
+## Optional Adventure progression
+
+Owner decision (2026-12-01): XP and Level are optional and disableable.
+The initial display defaults off, is independent of achievement retention,
+and never represents proficiency. Evaluate the disposable demo pilot first;
+normal private learner XP remains gated. See [the progression contract](M4_OPTIONAL_PROGRESSION.md).

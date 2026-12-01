@@ -196,7 +196,13 @@ def _art_args(assets_dir: Path | None) -> list[str]:
 
 
 def _gallery(
-    root: Path, pins: dict[str, str], output: Path, assets_dir: Path | None, *, goal: bool = True
+    root: Path,
+    pins: dict[str, str],
+    output: Path,
+    assets_dir: Path | None,
+    *,
+    goal: bool = True,
+    show_xp: bool = False,
 ) -> int:
     args = [
         *_common(root, pins),
@@ -211,7 +217,7 @@ def _gallery(
     ]
     if not goal:
         args.append("--no-weekly-goal")
-    result = m4_gallery.main(args)
+    result = m4_gallery.main(args, demo_xp=show_xp)
     if result == 0:
         print(f"Open in your browser: {output}")
     return result
@@ -252,7 +258,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--without-quest", action="store_true")
     parser.add_argument("--quest-limit", type=int, choices=range(11), default=3)
     parser.add_argument("--no-weekly-goal", action="store_true")
+    parser.add_argument("--xp", action="store_true", help="Opt-in demo gallery progression")
     args = parser.parse_args(argv)
+    if args.xp and args.action != "gallery":
+        parser.error("--xp is only supported for demo gallery exports")
     try:
         root = args.workspace.resolve()
         if args.action == "init":
@@ -278,6 +287,7 @@ def main(argv: list[str] | None = None) -> int:
             root / f"gallery-{stamp}.html",
             args.assets_dir,
             goal=not args.no_weekly_goal,
+            show_xp=args.xp,
         )
     except (OSError, ValueError, TypeError, sqlite3.Error) as exc:
         sys.stderr.write(f"Synthetic demo error ({type(exc).__name__}); check local workspace.\n")

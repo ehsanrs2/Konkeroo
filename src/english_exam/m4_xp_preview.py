@@ -2,15 +2,15 @@
 
 import argparse
 import os
-from dataclasses import dataclass
 from pathlib import Path
 
 from english_exam.m4_adventure_art import BANNER, CSP, MASCOT, SHARED_CSS, WORLD, AdventureArt
 
+from english_exam.m4_progression import LEVEL_TITLES, MAX_XP, MILESTONES, from_milestones
+from english_exam.m4_progression import Progression as Preview
+from english_exam.m4_progression import XP_PER_MILESTONE as XP_PER_MILESTONE
+
 PREVIEW_VERSION = "milestone-preview-v1"
-MILESTONES = ("first_step", "steady_learner", "review_ranger", "comeback", "word_explorer")
-XP_PER_MILESTONE = 100
-MAX_XP = len(MILESTONES) * XP_PER_MILESTONE
 _LABELS = (
     ("First Step", "گام نخست"),
     ("Steady Learner", "یادگیرنده پیوسته"),
@@ -18,29 +18,9 @@ _LABELS = (
     ("Comeback", "بازگشت"),
     ("Word Explorer", "کاشف واژه‌ها"),
 )
-_LEVELS = (
-    ("Trailhead", "آغاز مسیر"),
-    ("Scout", "پیشاهنگ"),
-    ("Pathfinder", "راه‌یاب"),
-    ("Voyager", "رهسپار"),
-    ("Adventurer", "ماجراجو"),
-    ("Expedition complete", "پایان سفر نخست"),
-)
-
-
-@dataclass(frozen=True)
-class Preview:
-    earned: tuple[str, ...]
-    xp: int
-    level: int
-
-
 def simulate_milestones(hypothetical_ids: tuple[str, ...]) -> Preview:
     """Map fictional participation milestones to a finite cosmetic progression."""
-    if any(item not in MILESTONES for item in hypothetical_ids):
-        raise ValueError("Unknown preview milestone")
-    earned = tuple(item for item in MILESTONES if item in hypothetical_ids)
-    return Preview(earned, len(earned) * XP_PER_MILESTONE, len(earned) + 1)
+    return from_milestones(hypothetical_ids)
 
 
 _CSS = """
@@ -88,7 +68,7 @@ def render_preview(
     if show_xp:
         label = "سطح ماجراجویی" if fa else "Adventure level"
         progress = "دستاوردهای مشارکتی" if fa else "Participation milestones"
-        title = _LEVELS[preview.level - 1][lang_index]
+        title = LEVEL_TITLES[preview.level - 1][lang_index]
         panel = (
             f'<section class="panel" id="xp-preview"><h2>{label}</h2>'
             f"<p><strong><bdi>{preview.level} / 6</bdi></strong> — {title}</p>"
