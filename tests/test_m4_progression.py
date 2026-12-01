@@ -72,12 +72,17 @@ def test_demo_opt_in_off_on_from_committed_history(workspace, monkeypatch):
     monkeypatch.setattr("builtins.input", lambda _: next(answers, ":quit"))
     run = test_m4_demo._run
     assert run(root, "practice") == 0
-    inputs = (root / "learner.db", root / "content.db", root / "catalog.json", root / "demo-workspace.json")
+    inputs = (
+        root / "learner.db",
+        root / "content.db",
+        root / "catalog.json",
+        root / "demo-workspace.json",
+    )
     before = [path.read_bytes() for path in inputs]
     for extra in (("--xp",), (), ("--xp",)):
         previous = set(root.glob("gallery-*.html"))
         assert run(root, "gallery", *extra) == 0
-        path, = set(root.glob("gallery-*.html")) - previous
+        (path,) = set(root.glob("gallery-*.html")) - previous
         html = path.read_text(encoding="utf-8")
         assert ('id="demo-progression"' in html) == bool(extra)
         assert ("100 / 500 XP" in html) == bool(extra)

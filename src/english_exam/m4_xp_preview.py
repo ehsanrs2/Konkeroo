@@ -5,12 +5,12 @@ import os
 from pathlib import Path
 
 from english_exam.m4_adventure_art import BANNER, CSP, MASCOT, SHARED_CSS, WORLD, AdventureArt
-
 from english_exam.m4_progression import LEVEL_TITLES, MAX_XP, MILESTONES, from_milestones
+from english_exam.m4_progression import XP_PER_MILESTONE as MILESTONE_XP
 from english_exam.m4_progression import Progression as Preview
-from english_exam.m4_progression import XP_PER_MILESTONE as XP_PER_MILESTONE
 
 PREVIEW_VERSION = "milestone-preview-v1"
+XP_PER_MILESTONE = MILESTONE_XP
 _LABELS = (
     ("First Step", "گام نخست"),
     ("Steady Learner", "یادگیرنده پیوسته"),
@@ -18,6 +18,8 @@ _LABELS = (
     ("Comeback", "بازگشت"),
     ("Word Explorer", "کاشف واژه‌ها"),
 )
+
+
 def simulate_milestones(hypothetical_ids: tuple[str, ...]) -> Preview:
     """Map fictional participation milestones to a finite cosmetic progression."""
     return from_milestones(hypothetical_ids)
