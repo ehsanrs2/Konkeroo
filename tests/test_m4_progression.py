@@ -26,7 +26,9 @@ def test_empty_and_full_projection_from_actual_engine():
     report = _report(events, catalog)
     result = project_progression(report)
     assert (result.xp, result.level, result.earned) == (500, 6, MILESTONES)
-    assert project_progression(_report(events, catalog, now=MONDAY + 20 * DAY, target=None)) == result
+    assert (
+        project_progression(_report(events, catalog, now=MONDAY + 20 * DAY, target=None)) == result
+    )
     assert project_progression(replace(report, progress=tuple(reversed(report.progress)))) == result
 
 

@@ -87,10 +87,10 @@ def render_demo_panel(report: ParticipationReport, *, fa: bool) -> str:
     )
     return (
         '<section class="panel" id="demo-progression">'
-        f'<details open><summary>{heading}</summary>'
+        f"<details open><summary>{heading}</summary>"
         f'<p class="muted">{help_text}</p>'
-        f'<p><strong>{level} <bdi>{result.level} / 6</bdi></strong> — {title}</p>'
-        f'<p><bdi>{result.xp} / {MAX_XP} XP</bdi></p>'
+        f"<p><strong>{level} <bdi>{result.level} / 6</bdi></strong> — {title}</p>"
+        f"<p><bdi>{result.xp} / {MAX_XP} XP</bdi></p>"
         f'<progress value="{len(result.earned)}" max="5" aria-label="{label}"></progress>'
-        f'<p>{notice}</p></details></section>'
+        f"<p>{notice}</p></details></section>"
     )
