@@ -74,10 +74,9 @@ def unit_profile(content: Path, pin: str, review: str, audit: str, lexical_pin: 
             status = "non_surface_label"
         elif word not in by_word:
             status = "unobserved_surface"
-        elif (
-            by_word[word]["category"] != "content_candidate"
-            or by_word[word]["candidate_clusters"] != [cluster]
-        ):
+        elif by_word[word]["category"] != "content_candidate" or by_word[word][
+            "candidate_clusters"
+        ] != [cluster]:
             status = "ambiguous_or_unlinked"
         else:
             status = "exact_label_candidate"
