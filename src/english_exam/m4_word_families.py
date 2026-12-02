@@ -110,7 +110,9 @@ def main(argv: list[str] | None = None) -> int:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as output:
             output.write(data)
     except (OSError, ValueError, TypeError, KeyError) as exc:
-        sys.stderr.write(f"Word family profile failed ({type(exc).__name__}); check private inputs.\n")
+        sys.stderr.write(
+            f"Word family profile failed ({type(exc).__name__}); check private inputs.\n"
+        )
         return 1
     print(f"Reviewed family candidates: {result['family_count']}; no identity merge.")
     return 0
