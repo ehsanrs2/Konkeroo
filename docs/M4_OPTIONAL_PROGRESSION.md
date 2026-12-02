@@ -27,15 +27,17 @@ quests, personal best, or weekly goal counts.
 
 ```bash
 uv run python -m english_exam.m4_demo gallery --workspace "$demo" --xp
-uv run python -m english_exam.m4_demo gallery --workspace "$demo"
+uv run python -m english_exam.m4_demo gallery --workspace "$demo" --no-xp
 ```
 
 The first command exports an experimental XP panel calculated from
 the existing demo history, not the fictional three-badge scenario.
 Select its native disclosure heading to hide/show the panel without
 JavaScript. The second command produces a new export with no panel.
-Old exports remain snapshots; no global or persistent preference is
-implemented. Existing demo workspaces need no initialization or migration.
+Old exports remain snapshots. These flags override only the current
+export. The [local preferences contract](M4_DEMO_PREFERENCES.md) (#130)
+provides a separate saved setting; missing preference means off.
+Existing demo workspaces need no initialization or migration.
 The original fictional previews remain unchanged in meaning.
 
 The ordinary private learner gallery CLI has no XP flag; the demo

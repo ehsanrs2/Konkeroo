@@ -60,6 +60,8 @@ sufficient matching closed-day history; it does not invent a baseline.
 For the optional XP panel derived from the demo's recorded practice,
 use the [opt-in progression pilot](M4_OPTIONAL_PROGRESSION.md).
 Existing demo workspaces can be reused without initialization.
+The [local display preferences](M4_DEMO_PREFERENCES.md) remember an
+explicit XP choice per workspace, while export flags remain temporary.
 
 ## Owner tasks (record actual observations only)
 

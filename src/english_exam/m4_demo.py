@@ -11,6 +11,7 @@ from pathlib import Path
 
 from english_exam import m4_gallery, m4_pilot_v2, m4_xp_preview
 from english_exam.m4_assessment import AnswerRubric, Choice
+from english_exam.m4_demo_preferences import read_show_xp, save_show_xp
 from english_exam.m4_evidence import EvidenceEventStore
 from english_exam.m4_rubrics import CATALOG_VERSION
 
@@ -252,21 +253,29 @@ def _init(root: Path, assets_dir: Path | None) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("init", "practice", "gallery"))
+    parser.add_argument("action", choices=("init", "practice", "gallery", "settings"))
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--assets-dir", type=Path)
     parser.add_argument("--without-quest", action="store_true")
     parser.add_argument("--quest-limit", type=int, choices=range(11), default=3)
     parser.add_argument("--no-weekly-goal", action="store_true")
-    parser.add_argument("--xp", action="store_true", help="Opt-in demo gallery progression")
+    xp = parser.add_mutually_exclusive_group()
+    xp.add_argument("--xp", dest="show_xp", action="store_true", help="Show demo progression")
+    xp.add_argument("--no-xp", dest="show_xp", action="store_false", help="Hide demo progression")
+    parser.set_defaults(show_xp=None)
     args = parser.parse_args(argv)
-    if args.xp and args.action != "gallery":
-        parser.error("--xp is only supported for demo gallery exports")
+    if args.show_xp is not None and args.action not in ("gallery", "settings"):
+        parser.error("--xp and --no-xp require gallery or settings")
     try:
         root = args.workspace.resolve()
         if args.action == "init":
             return _init(root, args.assets_dir)
         pins = _load(root)
+        if args.action == "settings":
+            if args.show_xp is not None:
+                save_show_xp(root, args.show_xp)
+            print("XP display: " + ("On" if read_show_xp(root) else "Off"))
+            return 0
         if args.action == "practice":
             print("Synthetic practice only. This is not an exam or mastery assessment.")
             flags = [*_common(root, pins), "--due-limit", "5", "--new-limit", "2"]
@@ -287,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
             root / f"gallery-{stamp}.html",
             args.assets_dir,
             goal=not args.no_weekly_goal,
-            show_xp=args.xp,
+            show_xp=read_show_xp(root) if args.show_xp is None else args.show_xp,
         )
     except (OSError, ValueError, TypeError, sqlite3.Error) as exc:
         sys.stderr.write(f"Synthetic demo error ({type(exc).__name__}); check local workspace.\n")
