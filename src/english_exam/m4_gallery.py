@@ -383,9 +383,7 @@ def main(argv: list[str] | None = None, *, demo_xp: bool = False) -> int:
     parser.add_argument("--personal-best", action="store_true")
     parser.add_argument("--assets-dir", type=Path)
     xp = parser.add_mutually_exclusive_group()
-    xp.add_argument(
-        "--xp", dest="show_xp", action="store_true", help="Opt in to participation XP"
-    )
+    xp.add_argument("--xp", dest="show_xp", action="store_true", help="Opt in to participation XP")
     xp.add_argument("--no-xp", dest="show_xp", action="store_false", help="Omit XP")
     parser.set_defaults(show_xp=False)
     args = parser.parse_args(argv)

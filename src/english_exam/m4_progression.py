@@ -68,9 +68,7 @@ def project_progression(report: ParticipationReport) -> Progression:
     return from_milestones(tuple(earned))
 
 
-def render_progression_panel(
-    report: ParticipationReport, *, fa: bool, demo: bool = False
-) -> str:
+def render_progression_panel(report: ParticipationReport, *, fa: bool, demo: bool = False) -> str:
     """Optional native disclosure from a validated participation report."""
     panel_id = "demo-progression" if demo else "participation-progression"
     result = project_progression(report)
