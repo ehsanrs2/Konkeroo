@@ -183,7 +183,9 @@ def main(argv: list[str] | None = None) -> int:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as output:
             output.write(data)
     except (OSError, ValueError, TypeError, sqlite3.Error) as exc:
-        sys.stderr.write(f"Priority benchmark failed ({type(exc).__name__}); check private inputs.\n")
+        sys.stderr.write(
+            f"Priority benchmark failed ({type(exc).__name__}); check private inputs.\n"
+        )
         return 1
     print("Surface priority benchmark complete; no runtime ranking change.")
     return 0

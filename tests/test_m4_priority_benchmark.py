@@ -57,8 +57,9 @@ def test_future_terms_cannot_enter_any_ranking():
     changed = [*documents, (1402, "reading", "passage", None, "future " * 1000)]
     after = evaluate(changed)
     for key in result["scopes"]:
-        assert after["scopes"][key]["evaluation"]["test"] == (
-            result["scopes"][key]["evaluation"]["test"]
+        assert (
+            after["scopes"][key]["evaluation"]["test"]
+            == (result["scopes"][key]["evaluation"]["test"])
         )
     assert "future" not in json.dumps(result)
 
