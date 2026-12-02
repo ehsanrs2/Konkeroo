@@ -62,7 +62,8 @@ def identity_profile(source: dict, review: dict, source_pin: str, review_pin: st
             or not base.isascii()
             or not base.isalpha()
             or base != base.lower()
-            or plural not in (base + "s", base + "es", base[:-1] + "ies" if base.endswith("y") else "")
+            or plural
+            not in (base + "s", base + "es", base[:-1] + "ies" if base.endswith("y") else "")
         ):
             raise ValueError("Invalid or overlapping reviewed pair")
         seen.update((base, plural))
