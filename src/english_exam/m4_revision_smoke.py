@@ -54,12 +54,8 @@ def _projection(store: EvidenceEventStore, config: SessionConfig) -> tuple:
 
 
 def _smoke(args, learner_path: Path) -> int:
-    previous = load_catalog(
-        args.previous, args.previous_sha256, args.content, args.content_sha256
-    )
-    expanded = load_catalog(
-        args.expanded, args.expanded_sha256, args.content, args.content_sha256
-    )
+    previous = load_catalog(args.previous, args.previous_sha256, args.content, args.content_sha256)
+    expanded = load_catalog(args.expanded, args.expanded_sha256, args.content, args.content_sha256)
     added = validate_extension(previous, expanded)
     _require(added > 0)
     old = previous.records[0].rubric
@@ -119,9 +115,9 @@ def _smoke(args, learner_path: Path) -> int:
                 for item in records[1:]
             )
         )
-        _require(tuple(item.evidence.rubric_sha256 for item in records[1:]) == (
-            old.sha256, new.sha256
-        ))
+        _require(
+            tuple(item.evidence.rubric_sha256 for item in records[1:]) == (old.sha256, new.sha256)
+        )
         _require(store.history("other-disposable-learner") == ())
         _require(store.evidence_history("other-disposable-learner") == ())
     finally:
