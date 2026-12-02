@@ -60,7 +60,8 @@ Potential reuse for broader English exams is a future product question, not a re
 
 Owner decision (2026-12-01): XP and Level are optional and disableable.
 The initial display defaults off, is independent of achievement retention,
-and never represents proficiency. Evaluate the disposable demo pilot first;
-normal private learner XP remains gated. See [the progression contract](M4_OPTIONAL_PROGRESSION.md).
+and never represents proficiency. The owner confirmed all five qualitative acceptance checks on 2026-12-02.
+Ordinary private exports now support explicit opt-in; production adoption
+remains gated. See [private progression](M4_PRIVATE_PROGRESSION.md).
 The [demo preferences](M4_DEMO_PREFERENCES.md) remember an explicit local
 display choice; absence means off, with no learner database changes.

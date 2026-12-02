@@ -97,9 +97,10 @@ Synthetic tests exercise initialization, gated content exclusion,
 nonoverwrite, actual V2 practice/restart, unknown versus assisted
 evidence, read-only gallery export, opt-out, invalid workspace and
 missing artwork. CI uses the normal locked Python 3.12 environment.
-The owner still needs to actually try the workflow; passing automated
-tests is not owner approval. Do not connect real XP or level scoring
-without the explicit feedback and adoption gates in M4_XP_PREVIEW.md.
+The owner reported successful functional checks and subsequently accepted
+all five qualitative XP checks. See M4_PRIVATE_PROGRESSION.md for the
+bounded private-gallery opt-in. Automated tests are not owner feedback,
+learning efficacy evidence or independent accessibility certification.
 No scheduler, eligibility, schema, asset bytes, real reward rules,
 Android, cooperation or publication changes. #96 remains deferred,
 D-010 unchanged, and #97 open.

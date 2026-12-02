@@ -68,8 +68,9 @@ def project_progression(report: ParticipationReport) -> Progression:
     return from_milestones(tuple(earned))
 
 
-def render_demo_panel(report: ParticipationReport, *, fa: bool) -> str:
-    """Optional native disclosure for the disposable demo; no script or stored preference."""
+def render_progression_panel(report: ParticipationReport, *, fa: bool, demo: bool = False) -> str:
+    """Optional native disclosure from a validated participation report."""
+    panel_id = "demo-progression" if demo else "participation-progression"
     result = project_progression(report)
     heading = "پیشرفت ماجراجویی (اختیاری)" if fa else "Adventure progression (optional)"
     title = LEVEL_TITLES[result.level - 1][int(fa)]
@@ -86,7 +87,7 @@ def render_demo_panel(report: ParticipationReport, *, fa: bool) -> str:
         else "Select the heading to hide or show this panel."
     )
     return (
-        '<section class="panel" id="demo-progression">'
+        f'<section class="panel" id="{panel_id}">'
         f"<details open><summary>{heading}</summary>"
         f'<p class="muted">{help_text}</p>'
         f"<p><strong>{level} <bdi>{result.level} / 6</bdi></strong> — {title}</p>"
@@ -94,3 +95,8 @@ def render_demo_panel(report: ParticipationReport, *, fa: bool) -> str:
         f'<progress value="{len(result.earned)}" max="5" aria-label="{label}"></progress>'
         f"<p>{notice}</p></details></section>"
     )
+
+
+def render_demo_panel(report: ParticipationReport, *, fa: bool) -> str:
+    """Retain the existing disposable demo panel contract."""
+    return render_progression_panel(report, fa=fa, demo=True)
