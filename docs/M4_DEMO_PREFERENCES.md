@@ -3,8 +3,8 @@
 Tracking #130, parent #97. Follows merged #129, main
 `91826e5a0dd17de848869cd24bc8372a6e442601`. The owner selected optional,
 disableable XP and Level. This stage remembers only the display choice
-in the disposable synthetic MVP workspace. It does not activate XP in
-the ordinary private learner gallery or change adoption gates.
+in the disposable synthetic MVP workspace. It does not store a preference for the ordinary private learner gallery.
+See [private progression](M4_PRIVATE_PROGRESSION.md) for per-export opt-in.
 
 ## Usage (existing workspace)
 
@@ -58,8 +58,8 @@ Tests cover default-off, explicit changes, canonical validation, links,
 failed replacement, saved and one-export choices, practice independence,
 and unchanged learner/content/catalog/quest bytes. No change to source
 assets, participation awards, XP formula, scheduler, schema, scientific
-locks, Android or publishing. The ordinary private learner gallery
-remains badge-only. Owner evaluation of usefulness, pressure, mastery
-interpretation, opt-out comprehension and accessibility remains required
-before broader adoption. Passing automated tests is not owner feedback.
+locks, Android or publishing. Ordinary private gallery exports have a separate per-export opt-in
+(see M4_PRIVATE_PROGRESSION.md). This sidecar remains demo-only.
+Owner-reported acceptance does not establish learning efficacy or
+independent accessibility certification.
 #96 deferred; D-010 unchanged; #97 remains open.

@@ -31,7 +31,7 @@ from english_exam.m4_adventure_art import (
 )
 from english_exam.m4_evidence import EvidenceEventStore
 from english_exam.m4_personal_best import PersonalBestReport, evaluate_personal_best
-from english_exam.m4_progression import render_demo_panel
+from english_exam.m4_progression import render_demo_panel, render_progression_panel
 from english_exam.m4_quest_plans import retained_daily_plan
 from english_exam.m4_quests import QuestProgress, evaluate_from_store
 
@@ -258,6 +258,7 @@ def render_gallery(
     personal_best: PersonalBestReport | None = None,
     assets_dir: Path | None = None,
     demo_xp: bool = False,
+    show_xp: bool = False,
 ) -> str:
     """Produce self-contained HTML; never include learner IDs or event references."""
     if language not in _COPY:
@@ -265,7 +266,11 @@ def render_gallery(
     fa = language == "fa"
     if demo_xp and report.scope.learner_id != "synthetic-demo":
         raise ValueError("XP pilot is restricted to the disposable demo")
-    xp_panel = render_demo_panel(report, fa=fa) if demo_xp else ""
+    xp_panel = ""
+    if demo_xp:
+        xp_panel = render_demo_panel(report, fa=fa)
+    elif show_xp:
+        xp_panel = render_progression_panel(report, fa=fa)
     if quest is not None and (
         quest.plan.scope != report.scope
         or quest.plan.policy != report.day_policy
@@ -377,7 +382,15 @@ def main(argv: list[str] | None = None, *, demo_xp: bool = False) -> int:
     parser.add_argument("--quest-dir", type=Path)
     parser.add_argument("--personal-best", action="store_true")
     parser.add_argument("--assets-dir", type=Path)
+    xp = parser.add_mutually_exclusive_group()
+    xp.add_argument(
+        "--xp", dest="show_xp", action="store_true", help="Opt in to participation XP"
+    )
+    xp.add_argument("--no-xp", dest="show_xp", action="store_false", help="Omit XP")
+    parser.set_defaults(show_xp=False)
     args = parser.parse_args(argv)
+    if demo_xp and args.show_xp:
+        parser.error("Use a single XP display option")
     if args.personal_best and args.quest_dir is None:
         parser.error("--personal-best requires --quest-dir")
     try:
@@ -428,6 +441,7 @@ def main(argv: list[str] | None = None, *, demo_xp: bool = False) -> int:
                     personal_best=personal,
                     assets_dir=args.assets_dir,
                     demo_xp=demo_xp,
+                    show_xp=args.show_xp,
                 )
             finally:
                 store.close()

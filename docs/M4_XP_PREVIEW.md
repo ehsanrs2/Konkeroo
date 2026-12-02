@@ -102,8 +102,9 @@ language skill, what happens when resting, and what happens after
 the final level. Ask which version is preferred and why. Do not treat
 a preference or a single-user review as evidence of improved learning.
 No app telemetry or survey collection is implemented. The owner reports successful functional testing and prefers optional,
-disableable XP and Level (2026-12-01). No task-by-task ratings,
-pressure or accessibility findings have been reported.
+disableable XP and Level (2026-12-01). On 2026-12-02 the owner confirmed all five qualitative acceptance checks,
+including no perceived inappropriate practice pressure and suitable
+readability. No numeric ratings or independent accessibility audit were supplied.
 
 ## Adoption gates
 
@@ -127,8 +128,9 @@ suite and lint/format. The preview has no store or scheduler integration,
 no real award, database change or multiplayer feature. #96 remains
 deferred, D-010 unchanged, and #97 open.
 
-Next: evaluate the [optional demo progression pilot](M4_OPTIONAL_PROGRESSION.md)
-before exposing XP in the ordinary private learner gallery. The
-remaining adoption gates still apply.
+The owner subsequently accepted the optional display after the demo pilot.
+See [private learner progression](M4_PRIVATE_PROGRESSION.md) for the
+bounded explicit opt-in export. Wider release and learning efficacy
+remain gated.
 Cooperation remains downstream of consent and fairness design; Android
 and publication remain downstream of their existing gates.

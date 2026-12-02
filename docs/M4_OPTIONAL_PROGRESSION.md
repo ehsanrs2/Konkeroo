@@ -40,9 +40,9 @@ provides a separate saved setting; missing preference means off.
 Existing demo workspaces need no initialization or migration.
 The original fictional previews remain unchanged in meaning.
 
-The ordinary private learner gallery CLI has no XP flag; the demo
-launcher is the only supported opt-in entry point. Its synthetic
-workspace is trusted local storage, not a security sandbox. Do not
+The [private learner progression stage](M4_PRIVATE_PROGRESSION.md)
+extends the same projection to ordinary private exports by explicit opt-in.
+The synthetic workspace is trusted local storage, not a security sandbox. Do not
 substitute real learner inputs. No actual learner files are used in
 tests. The panel clearly labels participation, not language proficiency.
 Existing verified PNG art, achievement cards, offline CSP and accessible
@@ -55,7 +55,8 @@ whether XP adds useful information beyond badges, whether the display
 suggests mastery or creates pressure to repeat or practice late, and
 whether mobile/keyboard/assistive use is satisfactory. Owner preference
 and functional success are recorded, not invented task ratings or
-learning outcomes. Do not enable the normal learner gallery or
-persistent rewards before the remaining adoption gates are satisfied.
+learning outcomes. The owner subsequently confirmed all five qualitative checks;
+see M4_PRIVATE_PROGRESSION.md. Persistent rewards and wider release
+remain outside this stage.
 No changes to scheduler, scientific criteria, database, content gates,
 Android or publication. #96 deferred, D-010 unchanged, #97 open.
