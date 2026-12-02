@@ -54,7 +54,9 @@ def _prepare(path):
                 con.execute(
                     "INSERT INTO concept_cluster_member VALUES ('k', ?, ?, ?)", (unit, A, unit)
                 )
-                con.execute("INSERT INTO sense_review_mapping VALUES (?, ?, ?, ?)", (A, unit, R, unit))
+                con.execute(
+                    "INSERT INTO sense_review_mapping VALUES (?, ?, ?, ?)", (A, unit, R, unit)
+                )
                 con.execute(
                     "INSERT INTO sense_review_cluster VALUES (?, ?, ?, ?)", (R, unit, kind, label)
                 )
