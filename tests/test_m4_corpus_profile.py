@@ -135,7 +135,10 @@ def test_cli_exclusive_deterministic_private_output(content, tmp_path, capsys):
     assert "river" not in captured.out
     assert str(content) not in captured.err
     missing = tmp_path / "missing.json"
-    assert main(["--content", str(content), "--content-sha256", "0" * 64, "--output", str(missing)]) == 1
+    assert (
+        main(["--content", str(content), "--content-sha256", "0" * 64, "--output", str(missing)])
+        == 1
+    )
     assert not missing.exists()
 
 
