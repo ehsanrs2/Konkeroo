@@ -30,6 +30,19 @@ content eligibility. Existing optional Persian HTML exports may remain
 available explicitly; do not make them the default. Development discussion
 may be in Persian; repository code and documentation remain English.
 
+## Context-first vocabulary instruction
+
+Owner decision (2026-12-03): a new vocabulary lesson must teach the word
+in a meaningful reviewed sentence, not merely display a word/translation.
+Teach prefixes, roots/bases and suffixes explicitly where valid; reinforce
+through contextual practice, varied examples, retrieval and spaced review.
+Do not force decomposition or infer mastery of related words. Isolated
+retrieval remains a supplemental assessment, not a complete study lesson.
+Preserve English interface and Persian educational support. See
+[context and morphology design](M4_CONTEXT_MORPHOLOGY.md) for staged
+acceptance and evaluation. This is a target requirement, not a claim that
+legacy V1/V2 already implements it.
+
 ## Content quality contract
 
 - Original exam text, detected OCR/text-layer defects, normalized content, human corrections, and generated explanations must remain distinguishable.

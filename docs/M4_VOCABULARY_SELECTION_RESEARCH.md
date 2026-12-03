@@ -137,3 +137,12 @@ asserted corpus hits.
    corpus, learner data, scoring authority, eligibility, scheduler, XP,
    Android or publication. D-010 unchanged; #95 and #97 open.
 
+
+## Owner instruction requirement (2026-12-03)
+
+[Context-first study and morphological instruction](M4_CONTEXT_MORPHOLOGY.md)
+(#156) extends this design: meaningful reviewed sentences are required
+for new vocabulary lessons, with explicit prefix/base/suffix instruction
+where valid and separate evidence for contextual and morphological transfer.
+The existing corpus ranking benchmark remains descriptive; it does not
+establish teaching efficacy.
