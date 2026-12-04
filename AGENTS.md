@@ -372,3 +372,15 @@ replace this version in place. English is the default interface language.
 Use dynamic accessible text and controls for actual learning state.
 Artwork depicting XP, levels or streaks does not authorize new mechanics.
 Do not place exam media or learner data in the design asset directory.
+
+## Vocabulary instruction contract
+
+Owner decision (2026-12-03): new vocabulary study lessons must include a
+meaningful reviewed sentence; a bare word/translation is not a complete
+lesson. Teach valid prefixes, roots/bases and suffixes in context and as
+an explicit curriculum. Distinguish source excerpts and authored examples,
+inflection and derivation, and related senses. Never force segmentation or
+transfer mastery automatically. Supplemental isolated retrieval is allowed
+as assessment. See [docs/M4_CONTEXT_MORPHOLOGY.md](docs/M4_CONTEXT_MORPHOLOGY.md).
+Preserve existing gates, legacy practice and historical evidence until an
+explicitly reviewed opt-in implementation is ready.
