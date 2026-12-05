@@ -328,3 +328,41 @@ def test_transfer_cli_requires_both_pins(tmp_path, transfer_inputs):
     assert not output.exists()
     assert main([*args, "--transfer-sha256", transfer_pin]) == 0
     assert 'data-stage="transfer" hidden' in output.read_text(encoding="utf-8")
+
+
+def test_suffix_transfer(transfer_inputs):
+    bank, review, sidecar = transfer_inputs
+    row = bank["lessons"][0]
+    row.update(
+        target="readable",
+        study="This document is readable without special software.",
+        study_span=[17, 25],
+        practice="The text remains readable on small screens.",
+        practice_span=[17, 25],
+    )
+    row["morphology"].update(
+        id="able-possibility", form="readable", position="suffix", affix="able", base="read"
+    )
+    review["reviews"][0]["target"] = "readable"
+    bank["distinct_targets"] = 2
+    review["unique_sentence_pairs"] = 2
+    sidecar["probes"][0].update(
+        studied_target="readable",
+        pattern_id="able-possibility",
+        position="suffix",
+        affix="able",
+        target="washable",
+        base="wash",
+        sentence="The cover is washable at home.",
+        sentence_span=[13, 21],
+    )
+    assert "<mark>washable</mark>" in render(bank, review, PIN, transfer=sidecar)
+
+
+def test_transfer_target_already_in_study_sentence_rejected(transfer_inputs):
+    bank, review, sidecar = transfer_inputs
+    row = bank["lessons"][0]
+    row["study"] = "Please refill the container and repack the box."
+    review["unique_sentence_pairs"] = 2
+    with pytest.raises(ValueError, match="distinct unexposed target"):
+        render(bank, review, PIN, transfer=sidecar)
