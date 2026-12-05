@@ -188,7 +188,10 @@ def bank(
                 members = _index(pattern["members"], ("form",))
                 member = members[(lesson["target"],)]
                 morphology = {
-                    **{k: pattern[k] for k in ("id", "position", "affix", "meaning_en", "meaning_fa")},
+                    **{
+                        k: pattern[k]
+                        for k in ("id", "position", "affix", "meaning_en", "meaning_fa")
+                    },
                     **member,
                 }
             elif lesson["morphology_status"] != "unresolved" or pattern_id is not None:
