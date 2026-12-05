@@ -50,3 +50,22 @@ revision and expanded lesson coverage. Affix/inference exercises,
 priority shadow comparison, delayed transfer and private V2-to-V3
 continuity smoke remain pending. #96 deferred, D-010 unchanged,
 105 gates preserved; #95 and #97 open.
+
+
+## Separate word-part retrieval (preview v2, #166)
+
+After contextual meaning recall and reveal, lessons with an explicit
+reviewed immediate affix step offer a separate base/affix recall stage
+using the existing practice sentence. The proposed structure and affix
+meaning are hidden until reveal; responses remain transient, ungraded,
+and are cleared by the existing navigation. Unresolved lessons proceed
+directly to the next lesson. Prefix and suffix are the only accepted
+positions. No additional segmentation or source content is inferred.
+For the pinned initial bank, seven lessons have an affix step and three
+remain unresolved. This is same-context practice, not a novel-word or
+delayed transfer assessment. Independent review, a separately authored
+transfer sidecar and real learner adoption remain pending. Existing
+private pins, eligibility, schema, scheduler and XP are unchanged.
+Synthetic regression tests check stage routing, hidden feedback and
+invalid positions. Full locked CI and actual private usability checks
+are required; no local private-run claim for this change.
