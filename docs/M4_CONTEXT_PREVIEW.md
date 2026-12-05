@@ -69,3 +69,36 @@ private pins, eligibility, schema, scheduler and XP are unchanged.
 Synthetic regression tests check stage routing, hidden feedback and
 invalid positions. Full locked CI and actual private usability checks
 are required; no local private-run claim for this change.
+
+
+## Optional contextual inference (preview v3, #168)
+
+A separate private JSON sidecar enables a new-word inference stage after
+word-part retrieval. Supply both `--transfer PATH` and
+`--transfer-sha256 DIGEST` in addition to the v2 inputs. Omit both to
+retain the previous route. The sidecar schema:
+
+- `version`: `context-transfer-probes-v1`; `status`: `ASSISTANT_PROVISIONAL`.
+- `bank_sha256`, `snapshot_sha256`, `probe_count`, `probes`.
+- Each probe: `artifact_sha256`, `unit_id`, `origin` (AUTHORED_PROVISIONAL),
+  `studied_target`, `pattern_id`, `position`, `affix`, `target`,
+  `base`, `sentence`, `sentence_span` (zero-based half-open),
+  `meaning_fa`, `translation_fa`, `explanation_fa`.
+
+Only exact affix-linked unit revisions and their taught pattern are
+accepted. The initial validator permits simple lowercase alphabetic
+prefix/base or base/suffix concatenation, distinct base and target,
+one exact target span, and nonempty provisional feedback. Targets
+must not recur in the bank targets or study/practice sentence tokens,
+or in other probes' sentences. At most one probe per unit and unique
+probe targets. This is a conservative exposure check, not a guarantee
+of novelty: it does not inspect all feedback or the learner's history.
+No automatic segmentation, meaning certification or prior-knowledge
+inference is performed. Word spelling changes are intentionally deferred.
+All feedback is escaped and reveal-gated; the same navigation clears
+responses. No grading, persistence, mastery transfer, runtime scheduling,
+XP, eligibility or schema changes. The optional sidecar contains private
+authored content and must stay outside Git. Only synthetic examples
+are included in regression tests. Authoring and independent semantic
+review of actual probes and real private usability checks are pending.
+No delayed retention or learning efficacy claims.

@@ -12,8 +12,9 @@ from pathlib import Path
 from english_exam.m4_adventure_art import CSP, DEFAULT_ROOT, MASCOT, AdventureArt
 from english_exam.m4_context_bank import _index, _load, _span
 from english_exam.m4_context_demo import CSS, JS, _highlight
+from english_exam.m4_context_transfer import validate_probes
 
-VERSION = "context-bank-preview-v2"
+VERSION = "context-bank-preview-v3"
 PENDING = "ASSISTANT_FOLLOWUP_REVIEW_PENDING_OWNER"
 
 
@@ -81,7 +82,7 @@ def _pairs(bank, review, pin):
         yield row, note, counts[(row["study"], row["practice"])] > 1
 
 
-def _card(row, note, repeated, index):
+def _card(row, note, repeated, index, probe=None):
     e = html.escape
     source = e(row["source_question_id"]) + " · " + e(row["source_span"]["kind"])
     warning = (
@@ -124,6 +125,30 @@ def _card(row, note, repeated, index):
         '<button class="primary" data-next data-requires-reveal hidden>Next lesson</button>'
     )
     practice_next = next_button
+    parts_next = next_button
+    transfer = ""
+    if probe is not None:
+        parts_next = (
+            '<button class="primary" data-go="transfer" data-requires-reveal hidden>'
+            "Infer a new word</button>"
+        )
+        transfer = f"""<section class="stage" data-stage="transfer" hidden>
+        <h2 tabindex="-1">Infer a new word in context</h2>
+        <p class="sub">Use the sentence and the taught affix. This is provisional practice,
+        not a test of whether you have ever seen this word before.</p>
+        <p class="example">{_highlight(probe["sentence"], probe["target"])}</p>
+        <label for="transfer-{index}">What might the highlighted word mean?</label>
+        <textarea id="transfer-{index}" autocomplete="off" spellcheck="false"></textarea>
+        <div class="controls"><button class="primary" data-reveal>Reveal after attempting</button>
+        <button data-reveal>Skip and reveal</button></div>
+        <div class="feedback" hidden><h3 tabindex="-1">Proposed interpretation</h3>
+        <p class="fa" lang="fa">{e(probe["meaning_fa"])}</p>
+        <p class="fa" lang="fa">{e(probe["translation_fa"])}</p>
+        <p class="fa" lang="fa">{e(probe["explanation_fa"])}</p>
+        <p class="sub">Base: {e(probe["base"])}; affix: {e(probe["affix"])}.</p>
+        <p class="sub">Pending review. No grading or mastery transfer.</p></div>
+        <div class="controls"><button data-go="study">Restudy</button>{next_button}</div>
+        </section>"""
     parts_practice = ""
     if morphology:
         practice_next = (
@@ -142,7 +167,7 @@ def _card(row, note, repeated, index):
         <button data-reveal>Skip and reveal</button></div>
         <div class="feedback" hidden><h3 tabindex="-1">Compare with the proposed word parts</h3>
         {parts}<p class="sub">Pending review. No automatic grading or mastery claim.</p></div>
-        <div class="controls"><button data-go="study">Restudy</button>{next_button}</div>
+        <div class="controls"><button data-go="study">Restudy</button>{parts_next}</div>
         </section>"""
 
     return f"""<article class="lesson panel" hidden>
@@ -162,15 +187,19 @@ def _card(row, note, repeated, index):
     <div class="controls"><button class="primary" data-reveal>Reveal after attempting</button>
     <button data-reveal>Skip and reveal</button></div>{feedback("practice")}
     <div class="controls"><button data-go="study">Restudy</button>
-    {practice_next}</div></section>{parts_practice}</article>"""
+    {practice_next}</div></section>{parts_practice}{transfer}</article>"""
 
 
-def render(bank, review, pin, assets_dir=DEFAULT_ROOT):
+def render(bank, review, pin, assets_dir=DEFAULT_ROOT, *, transfer=None):
     pairs = list(_pairs(bank, review, pin))
+    probes = {} if transfer is None else validate_probes(bank, transfer, pin)
     art = AdventureArt(assets_dir)
     digest = base64.b64encode(hashlib.sha256(JS.encode()).digest()).decode("ascii")
     csp = f"{CSP}; script-src 'sha256-{digest}'; connect-src 'none'"
-    cards = "".join(_card(*pair, index) for index, pair in enumerate(pairs))
+    cards = "".join(
+        _card(row, note, repeated, index, probes.get((row["artifact_sha256"], row["unit_id"])))
+        for index, (row, note, repeated) in enumerate(pairs)
+    )
     options = "".join(f'<option value="{i}">Lesson {i + 1}</option>' for i in range(len(pairs)))
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -195,13 +224,23 @@ def main(argv=None):
     for name in ("bank", "review"):
         parser.add_argument(f"--{name}", type=Path, required=True)
         parser.add_argument(f"--{name}-sha256", required=True)
+    parser.add_argument("--transfer", type=Path)
+    parser.add_argument("--transfer-sha256")
     parser.add_argument("--assets-dir", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         bank = _load(args.bank, args.bank_sha256)
         review = _load(args.review, args.review_sha256)
-        data = render(bank, review, args.bank_sha256, args.assets_dir).encode("utf-8")
+        if (args.transfer is None) != (args.transfer_sha256 is None):
+            raise ValueError("Both transfer path and digest are required")
+        transfer = None
+        if args.transfer is not None:
+            transfer = _load(args.transfer, args.transfer_sha256)
+            if not isinstance(transfer, dict):
+                raise ValueError("Expected transfer sidecar object")
+        page = render(bank, review, args.bank_sha256, args.assets_dir, transfer=transfer)
+        data = page.encode("utf-8")
         fd = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "wb") as stream:
             stream.write(data)
