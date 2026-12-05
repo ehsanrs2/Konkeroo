@@ -52,6 +52,8 @@ The contextual preview v2 (#166) adds separate reveal-gated word-part recall for
 
 The optional contextual inference preview v3 (#168) adds a digest-pinned private probe sidecar, exact taught-affix validation and reveal-gated contextual inference; actual probe authoring and independent semantic review remain pending. See [context preview](M4_CONTEXT_PREVIEW.md). No runtime adoption or gate changes.
 
+The [private affix curriculum authoring inventory](M4_AFFIX_CURRICULUM_INVENTORY.md) (#170) links exact lesson affix steps to the pinned profile, exposes missing coverage and orders candidate patterns by selected corpus support. Real private execution and transfer authoring remain pending; not a runtime teaching rank.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.
