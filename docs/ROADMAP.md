@@ -48,6 +48,8 @@ Batch expansion (#67, #69, #71, #73, #75, #77, #79, #81): all 430 questions now 
 
 See [M4.5 learning units](M4_5_LEARNING_UNITS.md). See [M4 pilot protocol](M4_PILOT_PROTOCOL.md) and [Issue #59](https://github.com/ehsanrs2/Konkeroo/issues/59). Public release remains blocked by D-010. No final verified answers or production database integration are claimed. Acquisition details below are historical.
 
+The contextual preview v2 (#166) adds separate reveal-gated word-part recall for explicit affix-linked lessons; novel-word inference remains a separately reviewed follow-up. See [context preview](M4_CONTEXT_PREVIEW.md). No runtime adoption or gate changes.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.
