@@ -146,7 +146,9 @@ def test_cli_pins_and_exclusive_output(tmp_path, inputs):
     assert not missing.exists()
 
 
-@pytest.mark.parametrize("position,affix,base", [("prefix", "re", "fill"), ("suffix", "able", "read")])
+@pytest.mark.parametrize(
+    "position,affix,base", [("prefix", "re", "fill"), ("suffix", "able", "read")]
+)
 def test_word_part_recall_is_separate_and_reveal_gated(inputs, position, affix, base):
     bank, review = inputs
     row = bank["lessons"][0]
@@ -177,7 +179,7 @@ def test_word_part_recall_is_separate_and_reveal_gated(inputs, position, affix, 
     page = render(bank, review, PIN)
     assert page.count('data-stage="word-parts" hidden') == 1
     assert page.count('data-go="word-parts" data-requires-reveal hidden') == 1
-    assert page.count('data-next data-requires-reveal hidden') == 2
+    assert page.count("data-next data-requires-reveal hidden") == 2
     stage = page.split('data-stage="word-parts" hidden>', 1)[1].split("</section>", 1)[0]
     prompt, feedback = stage.split('class="feedback" hidden>', 1)
     assert "What is the base" in prompt
@@ -194,7 +196,7 @@ def test_unresolved_morphology_has_no_word_part_stage(inputs):
     page = render(*inputs, PIN)
     assert 'data-stage="word-parts"' not in page
     assert 'data-go="word-parts"' not in page
-    assert page.count('data-next data-requires-reveal hidden') == 2
+    assert page.count("data-next data-requires-reveal hidden") == 2
 
 
 def test_invalid_affix_position_rejected(inputs):
