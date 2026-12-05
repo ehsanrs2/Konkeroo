@@ -67,3 +67,9 @@ private context lesson and affix curriculum reviews. Preserve all
 105 gates, existing history and due-first scheduling. Priority
 shadow comparison and private V2-to-V3 continuity smoke are separate
 pending tasks. #96 deferred, D-010 unchanged, #95 and #97 open.
+
+## Owner functional smoke
+
+On 2026-12-05 the owner reported successful local execution after
+merging #159. This is functional smoke, not detailed usability feedback,
+independently observed browser behavior or learning efficacy.
