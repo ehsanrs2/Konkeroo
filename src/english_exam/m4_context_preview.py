@@ -13,7 +13,7 @@ from english_exam.m4_adventure_art import CSP, DEFAULT_ROOT, MASCOT, AdventureAr
 from english_exam.m4_context_bank import _index, _load, _span
 from english_exam.m4_context_demo import CSS, JS, _highlight
 
-VERSION = "context-bank-preview-v1"
+VERSION = "context-bank-preview-v2"
 PENDING = "ASSISTANT_FOLLOWUP_REVIEW_PENDING_OWNER"
 
 
@@ -74,6 +74,8 @@ def _pairs(bank, review, pin):
         if row["morphology_status"] == "reviewed_step":
             if row["morphology"]["form"] != row["target"]:
                 raise ValueError("Morphology target mismatch")
+            if row["morphology"]["position"] not in ("prefix", "suffix"):
+                raise ValueError("Invalid affix position")
         elif row["morphology_status"] != "unresolved" or row["morphology"] is not None:
             raise ValueError("Invalid morphology status")
         yield row, note, counts[(row["study"], row["practice"])] > 1
@@ -118,6 +120,31 @@ def _card(row, note, repeated, index):
         <p class="fa" lang="fa">{e(note["note_fa"])}</p>
         <p class="sub">No automatic grading or mastery claim.</p></div>"""
 
+    next_button = (
+        '<button class="primary" data-next data-requires-reveal hidden>Next lesson</button>'
+    )
+    practice_next = next_button
+    parts_practice = ""
+    if morphology:
+        practice_next = (
+            '<button class="primary" data-go="word-parts" data-requires-reveal hidden>'
+            "Recall word parts</button>"
+        )
+        parts_practice = f"""<section class="stage" data-stage="word-parts" hidden>
+        <h2 tabindex="-1">Recall word parts in context</h2>{warning}
+        <p class="example">{_highlight(row["practice"], row["target"])}</p>
+        <p class="sub">Recall the taught immediate word-formation step, not every possible root.
+        This is a separate practice task, not independent transfer.</p>
+        <label for="parts-{index}">What is the base, and what does the taught affix
+        contribute to the meaning here?</label>
+        <textarea id="parts-{index}" autocomplete="off" spellcheck="false"></textarea>
+        <div class="controls"><button class="primary" data-reveal>Reveal after attempting</button>
+        <button data-reveal>Skip and reveal</button></div>
+        <div class="feedback" hidden><h3 tabindex="-1">Compare with the proposed word parts</h3>
+        {parts}<p class="sub">Pending review. No automatic grading or mastery claim.</p></div>
+        <div class="controls"><button data-go="study">Restudy</button>{next_button}</div>
+        </section>"""
+
     return f"""<article class="lesson panel" hidden>
     <section class="stage" data-stage="study" hidden>
     <p class="tag">Study · {e(row["pos"])}</p><h2 tabindex="-1">{e(row["target"])}</h2>
@@ -135,8 +162,7 @@ def _card(row, note, repeated, index):
     <div class="controls"><button class="primary" data-reveal>Reveal after attempting</button>
     <button data-reveal>Skip and reveal</button></div>{feedback("practice")}
     <div class="controls"><button data-go="study">Restudy</button>
-    <button class="primary" data-next data-requires-reveal hidden>Next lesson</button>
-    </div></section></article>"""
+    {practice_next}</div></section>{parts_practice}</article>"""
 
 
 def render(bank, review, pin, assets_dir=DEFAULT_ROOT):
@@ -152,7 +178,7 @@ def render(bank, review, pin, assets_dir=DEFAULT_ROOT):
     <title>Konkeroo — Private Context Review</title><style>{CSS}</style></head>
     <body><main><header>{art.brand()}<span>{VERSION}</span></header>
     <div class="hero"><div><p class="tag">Private review · provisional</p>
-    <h1>Vocabulary in context</h1><p class="sub">Study, recall, and review word parts.</p>
+    <h1>Vocabulary in context</h1><p class="sub">Study, contextual recall, and separate word-part practice.</p>
     </div>{art.image(MASCOT)}</div>
     <p class="sub">Review proposals are not approved replacements. Original sentences are
     authored, not exam excerpts. No answers saved, no grading, XP or schedule changes.</p>
