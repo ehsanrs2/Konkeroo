@@ -50,12 +50,7 @@ def validate_probes(bank, sidecar, bank_pin):
             if part != part.lower():
                 raise ValueError("Expected lowercase word parts")
         composed = affix + base if probe["position"] == "prefix" else base + affix
-        if (
-            target != composed
-            or base == step["base"]
-            or target in exposed
-            or target in seen
-        ):
+        if target != composed or base == step["base"] or target in exposed or target in seen:
             raise ValueError("Probe must use a distinct unexposed target and base")
         if _span(probe["sentence"], target) != probe["sentence_span"]:
             raise ValueError("Probe span mismatch")
