@@ -120,9 +120,7 @@ def _card(row, note, repeated, index):
         <p class="fa" lang="fa">{e(note["note_fa"])}</p>
         <p class="sub">No automatic grading or mastery claim.</p></div>"""
 
-    next_button = (
-        '<button class="primary" data-next data-requires-reveal hidden>Next lesson</button>'
-    )
+    next_button = '<button class="primary" data-next data-requires-reveal hidden>Next lesson</button>'
     practice_next = next_button
     parts_practice = ""
     if morphology:
