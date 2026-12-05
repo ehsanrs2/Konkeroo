@@ -50,6 +50,8 @@ See [M4.5 learning units](M4_5_LEARNING_UNITS.md). See [M4 pilot protocol](M4_PI
 
 The contextual preview v2 (#166) adds separate reveal-gated word-part recall for explicit affix-linked lessons; novel-word inference remains a separately reviewed follow-up. See [context preview](M4_CONTEXT_PREVIEW.md). No runtime adoption or gate changes.
 
+The optional contextual inference preview v3 (#168) adds a digest-pinned private probe sidecar, exact taught-affix validation and reveal-gated contextual inference; actual probe authoring and independent semantic review remain pending. See [context preview](M4_CONTEXT_PREVIEW.md). No runtime adoption or gate changes.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.
