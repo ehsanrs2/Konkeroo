@@ -1,0 +1,146 @@
+import hashlib
+import json
+
+import pytest
+
+from english_exam.m4_context_preview import PENDING, _pairs, main, render
+
+PIN = "a" * 64
+
+
+@pytest.fixture
+def inputs():
+    rows = []
+    notes = []
+    for unit in ("one", "two"):
+        row = {
+            "artifact_sha256": "a",
+            "unit_id": unit,
+            "target": "refill",
+            "pos": "Verb",
+            "origin": "AUTHORED_PROVISIONAL",
+            "study": "Please refill the empty container.",
+            "study_span": [7, 13],
+            "study_fa": "original translation",
+            "practice": "We must refill the tank tomorrow.",
+            "practice_span": [8, 14],
+            "practice_fa": "practice translation",
+            "meaning_fa": "synthetic meaning",
+            "source_question_id": "q",
+            "source_span": {"kind": "option"},
+            "morphology_status": "unresolved",
+            "morphology": None,
+        }
+        rows.append(row)
+        notes.append(
+            {
+                "artifact_sha256": "a",
+                "unit_id": unit,
+                "target": "refill",
+                "status": PENDING,
+                "source_question_id": "q",
+                "source_kind": "option",
+                "note_fa": "<review note>",
+                "proposed_text_changes": {"practice_fa": "proposed translation"},
+            }
+        )
+    return (
+        {
+            "version": "context-lesson-bank-v1",
+            "status": "ASSISTANT_PROVISIONAL",
+            "snapshot_sha256": "b",
+            "lesson_count": 2,
+            "eligible_units": 3,
+            "distinct_targets": 1,
+            "morphology_count": 0,
+            "lessons": rows,
+        },
+        {
+            "version": "context-lesson-followup-review-v1",
+            "status": PENDING,
+            "bank_sha256": PIN,
+            "snapshot_sha256": "b",
+            "not_independent_validation": True,
+            "no_runtime_or_grading_change": True,
+            "lesson_count": 2,
+            "source_anchor_checks_passed": 2,
+            "unique_sentence_pairs": 1,
+            "reviews": notes,
+        },
+    )
+
+
+def test_review_does_not_replace_original(inputs):
+    before = json.dumps(inputs, sort_keys=True)
+    page = render(*inputs, PIN)
+    assert page.count('data-stage="study" hidden') == 2
+    assert page.count('data-stage="practice" hidden') == 2
+    assert page.count('class="feedback" hidden') == 4
+    assert page.count("Repeated sentence pair in another unit") == 4
+    assert "practice translation" in page and "proposed translation" in page
+    assert "&lt;review note&gt;" in page and "<review note>" not in page
+    assert "Morphology unresolved" in page
+    assert "script-src 'sha256-" in page
+    assert "connect-src 'none'" in page
+    assert page == render(*inputs, PIN)
+    assert json.dumps(inputs, sort_keys=True) == before
+
+
+@pytest.mark.parametrize(
+    "case", ["missing", "duplicate", "pin", "span", "field", "status", "count", "source"]
+)
+def test_incompatible_review_rejected(inputs, case):
+    bank, review = inputs
+    if case == "missing":
+        review["reviews"].pop()
+    elif case == "duplicate":
+        review["reviews"].append(review["reviews"][0])
+    elif case == "pin":
+        review["bank_sha256"] = "wrong"
+    elif case == "span":
+        bank["lessons"][0]["study_span"] = [0, 6]
+    elif case == "field":
+        review["reviews"][0]["proposed_text_changes"]["meaning_fa"] = "changed"
+    elif case == "status":
+        review["status"] = "APPROVED"
+    elif case == "count":
+        review["unique_sentence_pairs"] = 2
+    else:
+        review["reviews"][0]["source_kind"] = "stem"
+    with pytest.raises(ValueError):
+        list(_pairs(bank, review, PIN))
+
+
+def _write(path, value):
+    path.write_text(json.dumps(value), encoding="utf-8")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_cli_pins_and_exclusive_output(tmp_path, inputs):
+    bank, review = inputs
+    bp, rp = tmp_path / "bank.json", tmp_path / "review.json"
+    pin = _write(bp, bank)
+    review["bank_sha256"] = pin
+    review_pin = _write(rp, review)
+    args = [
+        "--bank",
+        str(bp),
+        "--bank-sha256",
+        pin,
+        "--review",
+        str(rp),
+        "--review-sha256",
+        review_pin,
+        "--output",
+    ]
+    first, second = tmp_path / "first.html", tmp_path / "second.html"
+    assert main([*args, str(first)]) == 0
+    assert main([*args, str(second)]) == 0
+    assert first.read_bytes() == second.read_bytes()
+    assert main([*args, str(first)]) == 1
+    assert main([*args, str(bp)]) == 1
+    assert hashlib.sha256(bp.read_bytes()).hexdigest() == pin
+    args[args.index("--review-sha256") + 1] = "wrong"
+    missing = tmp_path / "missing.html"
+    assert main([*args, str(missing)]) == 1
+    assert not missing.exists()

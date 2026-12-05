@@ -1,0 +1,52 @@
+# Private contextual lesson review preview
+
+Tracking #164, parent #95. Follows merged #163, main
+`d4d11f4ff851b5a9e90fe64758c3e3b0f4ae3dd4`. This opt-in offline review
+interface uses the existing context demo CSS, navigation script and
+pinned AdventureArt. It does not import content into practice.
+
+Read the exact bank and follow-up review by SHA-256. Require matching
+provisional status, snapshot and bank pin, exact coverage of unit
+revision identities, consistent lesson and pair counts, source identity,
+target and sentence spans, and matching morphology target. This checks
+the retained sidecars, not the original database again; the bank was
+validated separately. Trusted pinned inputs only. Only translation
+proposals are accepted; the original gloss, sentences and translations
+are not replaced. Pending review notes and proposed translations
+are visible only after reveal. Duplicate sentence pairs are explicitly
+marked and retain both unit identities. All private text is escaped.
+No independent semantic approval or owner content acceptance is inferred
+from merging code.
+
+The previous assistant follow-up review inspected all ten stored
+source anchors and proposed translation/teaching clarifications.
+Nine distinct sentence pairs, two revisions sharing one pair.
+The bank and notes are private, not committed. These are not new
+source-derived sentences, grading rubrics or validated transfer probes.
+
+```bash
+uv run python -m english_exam.m4_context_preview \
+  --bank /private/konkeroo_context_lesson_bank_private_v1.json \
+  --bank-sha256 b7bcef69853e01bfcde4bcbb5d91d6afdc121d98de3993a9774f0e2a771b8e55 \
+  --review /private/konkeroo_context_lesson_followup_review_private_v1.json \
+  --review-sha256 e9db5ee0966a6986b3314f4598cf05f96298603087c3e90b7f467fb356b7944c \
+  --output /private/konkeroo-context-review.html
+```
+
+Open the new private HTML in a JavaScript-enabled browser. Use a fresh
+output path and private directory. Exclusive creation, mode 0600 on
+POSIX; discard partial output after I/O errors. CSP pins the existing
+script and permits embedded images/styles only; no network needed.
+Responses are transient, cleared on navigation; no automatic grading,
+learner state, XP, scheduler, schema or gate changes. Answers are in
+the local page; this is not a secure assessment. Synthetic tests
+check pending status, identity/coverage, spans, translation proposals,
+escaping, duplicate warnings, pins and deterministic exclusive export.
+Full locked CI required.
+
+Next: owner review of actual sentence pairs, Persian translations,
+word-part notes and navigation, then a separate explicit reviewed
+revision and expanded lesson coverage. Affix/inference exercises,
+priority shadow comparison, delayed transfer and private V2-to-V3
+continuity smoke remain pending. #96 deferred, D-010 unchanged,
+105 gates preserved; #95 and #97 open.
