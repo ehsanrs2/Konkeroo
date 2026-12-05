@@ -1,4 +1,5 @@
 import hashlib
+import json
 import sqlite3
 
 import pytest
@@ -6,6 +7,7 @@ import pytest
 from english_exam.m4_adaptive import ADAPTIVE_VERSION, build_adaptive_queue
 from english_exam.m4_events import LearnerEventStore
 from english_exam.m4_pilot import SessionConfig, main, run_session
+from english_exam.m4_priority_shadow import compare
 from english_exam.m4_scheduler import DAY_SECONDS, replay_state
 
 A = "a" * 64
@@ -349,3 +351,111 @@ def test_pilot_cli_bad_digest(files, capsys):
     assert main(_cli_args(files, "f" * 64)) == 1
     assert "digest mismatch" in capsys.readouterr().err
     assert not files[2].exists()
+
+
+def _shadow_profile(store):
+    rows = []
+    counts = {}
+    for item in store.adaptive_catalog(R, C):
+        feature = None
+        status = "outside_scope"
+        if item.unit_id in ("a", "c"):
+            status = "exact_label_candidate"
+            years = {"1400": 1, "1401": 1} if item.unit_id == "a" else {"1400": 5}
+            feature = {
+                "category": "content_candidate",
+                "candidate_clusters": [item.cluster_id],
+                "count": sum(years.values()),
+                "year_counts": years,
+            }
+        elif item.kind == "vocabulary":
+            status = "unobserved_surface"
+        counts[status] = counts.get(status, 0) + 1
+        rows.append(
+            {
+                **vars(item),
+                "status": status,
+                "surface_features": feature,
+            }
+        )
+    return {
+        "version": "unit-lexical-candidates-v1",
+        "snapshot_sha256": store.snapshot_sha256,
+        "review_sha256": R,
+        "audit_sha256": C,
+        "eligible_units": len(rows),
+        "status_counts": counts,
+        "units": rows,
+    }
+
+
+def _shadow(store, tmp_path, profile=None, *, now=100, due_limit=10, window=40):
+    if profile is None:
+        profile = _shadow_profile(store)
+    path = tmp_path / "profile.json"
+    path.write_text(json.dumps(profile), encoding="utf-8")
+    return compare(
+        store,
+        "local-1",
+        now,
+        profile_path=path,
+        profile_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+        review_sha256=R,
+        audit_sha256=C,
+        due_limit=due_limit,
+        new_limit=2,
+        window=window,
+    )
+
+
+def test_shadow_prefers_range_with_bounded_fallback(store, tmp_path):
+    result = _shadow(store, tmp_path)
+    assert result["baseline_new"] == [(A, "c"), (A, "a")]
+    assert result["candidate_new"] == [(A, "a"), (A, "c")]
+    assert result["shared_new_count"] == 2
+    assert not result["same_order"]
+    assert _shadow(store, tmp_path, window=0)["same_order"]
+    assert [item.key for item in _queue(store, new_limit=2).new] == result["baseline_new"]
+    assert store.history("local-1") == ()
+
+
+def test_shadow_respects_difficulty_and_due_backlog(store, tmp_path):
+    _review(store, "d", "again", 100, "event-1")
+    assert _shadow(store, tmp_path)["candidate_new"][0] == (A, "c")
+    _review(store, "b", "again", 100, "event-2")
+    before = store.history("local-1")
+    result = _shadow(store, tmp_path, now=700, due_limit=1)
+    assert result["due_count"] == 1
+    assert result["baseline_new"] == result["candidate_new"] == []
+    assert store.history("local-1") == before
+
+
+def test_shadow_uses_one_history_capture(store, tmp_path, monkeypatch):
+    calls = []
+    original = store.history
+
+    def capture(learner):
+        calls.append(learner)
+        return original(learner)
+
+    monkeypatch.setattr(store, "history", capture)
+    _shadow(store, tmp_path)
+    assert calls == ["local-1"]
+
+
+@pytest.mark.parametrize("case", ["missing", "pin", "metadata", "count", "feature"])
+def test_shadow_rejects_mismatched_profile(store, tmp_path, case):
+    profile = _shadow_profile(store)
+    if case == "missing":
+        profile["units"].pop()
+    elif case == "pin":
+        profile["snapshot_sha256"] = "wrong"
+    elif case == "metadata":
+        profile["units"][0]["prompt_sha256"] = "wrong"
+    elif case == "count":
+        profile["status_counts"] = {}
+    else:
+        row = next(row for row in profile["units"] if row["surface_features"])
+        row["surface_features"]["count"] = 100
+    with pytest.raises(ValueError):
+        _shadow(store, tmp_path, profile)
