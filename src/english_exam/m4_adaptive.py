@@ -61,14 +61,44 @@ def build_adaptive_queue(
     new_limit: int,
 ) -> AdaptiveQueue:
     """Keep due ordering; rank unseen units by difficulty signals and source links."""
+    _validate_queue_inputs(now, due_limit, new_limit)
+    catalog = {item.key: item for item in store.adaptive_catalog(review_sha256, audit_sha256)}
+    events = store.history(learner_id)
+    return _queue_from_history(
+        catalog,
+        events,
+        learner_id,
+        store.snapshot_sha256,
+        now,
+        review_sha256=review_sha256,
+        audit_sha256=audit_sha256,
+        due_limit=due_limit,
+        new_limit=new_limit,
+    )
+
+
+def _validate_queue_inputs(now, due_limit, new_limit):
     if type(now) is not int or not 0 <= now <= MAX_EPOCH:
         raise ValueError("Expected UTC integer epoch seconds")
     for limit in (due_limit, new_limit):
         if type(limit) is not int or limit < 0:
             raise ValueError("Expected nonnegative integer limit")
-    catalog = {item.key: item for item in store.adaptive_catalog(review_sha256, audit_sha256)}
-    events = store.history(learner_id)
-    states = project_history(events, set(catalog), learner_id, store.snapshot_sha256)
+
+
+def _queue_from_history(
+    catalog,
+    events,
+    learner_id,
+    snapshot_sha256,
+    now,
+    *,
+    review_sha256,
+    audit_sha256,
+    due_limit,
+    new_limit,
+    candidate_order=None,
+):
+    states = project_history(events, set(catalog), learner_id, snapshot_sha256)
     if any(state.last_reviewed_at > now for state in states):
         raise ValueError("Queue time precedes recorded review")
     latest = {(event.artifact_sha256, event.unit_id): event.rating for event in events}
@@ -89,6 +119,8 @@ def build_adaptive_queue(
         (item for key, item in catalog.items() if key not in latest),
         key=lambda item: (-difficulty.get(item.cluster_id, 0), -item.source_count, item.key),
     )
+    if candidate_order is not None:
+        candidates = candidate_order(candidates, difficulty)
     selected: list[UnitMetadata] = []
     used_clusters: set[str] = set()
     used_prompts: set[tuple[str, str]] = set()

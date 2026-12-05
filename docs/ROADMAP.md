@@ -54,6 +54,8 @@ The optional contextual inference preview v3 (#168) adds a digest-pinned private
 
 The [private affix curriculum authoring inventory](M4_AFFIX_CURRICULUM_INVENTORY.md) (#170) links exact lesson affix steps to the pinned profile, exposes missing coverage and orders candidate patterns by selected corpus support. Real private execution and transfer authoring remain pending; not a runtime teaching rank.
 
+The [lexical priority shadow comparison](M4_PRIORITY_SHADOW.md) (#172) compares adaptive-v1 with bounded mapped-slot year-range/frequency ordering on one captured history. Real private evaluation and context readiness remain pending; no runtime adoption.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.
