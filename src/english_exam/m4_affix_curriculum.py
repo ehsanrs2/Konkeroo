@@ -50,9 +50,8 @@ def inventory(profile, bank, profile_pin, bank_pin):
             raise ValueError("Inconsistent selected affix support")
     if len(seen_forms) != profile["covered_surface_types"]:
         raise ValueError("Inconsistent surface type count")
-    if sum(row["surface_count"] for row in patterns.values()) != profile[
-        "covered_surface_occurrences"
-    ]:
+    total_occurrences = sum(row["surface_count"] for row in patterns.values())
+    if total_occurrences != profile["covered_surface_occurrences"]:
         raise ValueError("Inconsistent surface occurrence count")
 
     unresolved = []
@@ -69,6 +68,8 @@ def inventory(profile, bank, profile_pin, bank_pin):
         }
         step = row["morphology"]
         if row["morphology_status"] == "unresolved" and step is None:
+            if row["affix_pattern"] is not None:
+                raise ValueError("Unexpected unresolved affix link")
             unresolved.append(identity)
             continue
         if row["morphology_status"] != "reviewed_step" or step is None:
@@ -78,10 +79,8 @@ def inventory(profile, bank, profile_pin, bank_pin):
         member = members.get(pattern_key, {}).get((row["target"],))
         if pattern is None or member is None:
             raise ValueError("Unknown affix lesson member")
-        expected = {
-            **{name: pattern[name] for name in ("id", "position", "affix", "meaning_en", "meaning_fa")},
-            **member,
-        }
+        fields = ("id", "position", "affix", "meaning_en", "meaning_fa")
+        expected = {**{name: pattern[name] for name in fields}, **member}
         if step != expected:
             raise ValueError("Affix step revision mismatch")
         groups[pattern_key].append(
@@ -121,9 +120,7 @@ def inventory(profile, bank, profile_pin, bank_pin):
                 **patterns[key],
                 "lesson_units": groups[key],
                 "status": (
-                    "NEEDS_AUTHORED_PROBE_AND_REVIEW"
-                    if groups[key]
-                    else "NO_LINKED_CONTEXT_LESSON"
+                    "NEEDS_AUTHORED_PROBE_AND_REVIEW" if groups[key] else "NO_LINKED_CONTEXT_LESSON"
                 ),
             }
             for key in ordered
