@@ -144,3 +144,64 @@ def test_cli_pins_and_exclusive_output(tmp_path, inputs):
     missing = tmp_path / "missing.html"
     assert main([*args, str(missing)]) == 1
     assert not missing.exists()
+
+
+@pytest.mark.parametrize("position,affix,base", [("prefix", "re", "fill"), ("suffix", "able", "read")])
+def test_word_part_recall_is_separate_and_reveal_gated(inputs, position, affix, base):
+    bank, review = inputs
+    row = bank["lessons"][0]
+    row["morphology_status"] = "reviewed_step"
+    row["morphology"] = {
+        "form": row["target"],
+        "position": position,
+        "affix": affix,
+        "base": base,
+        "meaning_fa": "<affix meaning>",
+        "meaning_en": "synthetic affix explanation",
+        "review_note": "pending word-part review",
+    }
+    # The suffix case uses a matching authored synthetic target and spans.
+    if position == "suffix":
+        row.update(
+            target="readable",
+            study="This document is readable without special software.",
+            study_span=[17, 25],
+            practice="The text remains readable on small screens.",
+            practice_span=[17, 25],
+        )
+        row["morphology"]["form"] = row["target"]
+        review["reviews"][0]["target"] = row["target"]
+        bank["distinct_targets"] = 2
+        review["unique_sentence_pairs"] = 2
+    bank["morphology_count"] = 1
+    page = render(bank, review, PIN)
+    assert page.count('data-stage="word-parts" hidden') == 1
+    assert page.count('data-go="word-parts" data-requires-reveal hidden') == 1
+    assert page.count('data-next data-requires-reveal hidden') == 2
+    stage = page.split('data-stage="word-parts" hidden>', 1)[1].split("</section>", 1)[0]
+    prompt, feedback = stage.split('class="feedback" hidden>', 1)
+    assert "What is the base" in prompt
+    assert 'id="parts-0"' in prompt
+    assert "synthetic affix explanation" not in prompt
+    assert "&lt;affix meaning&gt;" not in prompt
+    assert "synthetic affix explanation" in feedback
+    assert "&lt;affix meaning&gt;" in feedback
+    assert "No automatic grading or mastery claim." in feedback
+    assert "not independent transfer" in prompt
+
+
+def test_unresolved_morphology_has_no_word_part_stage(inputs):
+    page = render(*inputs, PIN)
+    assert 'data-stage="word-parts"' not in page
+    assert 'data-go="word-parts"' not in page
+    assert page.count('data-next data-requires-reveal hidden') == 2
+
+
+def test_invalid_affix_position_rejected(inputs):
+    bank, review = inputs
+    bank["morphology_count"] = 1
+    row = bank["lessons"][0]
+    row["morphology_status"] = "reviewed_step"
+    row["morphology"] = {"form": row["target"], "position": "unknown"}
+    with pytest.raises(ValueError, match="Invalid affix position"):
+        list(_pairs(bank, review, PIN))
