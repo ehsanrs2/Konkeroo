@@ -207,3 +207,124 @@ def test_invalid_affix_position_rejected(inputs):
     row["morphology"] = {"form": row["target"], "position": "unknown"}
     with pytest.raises(ValueError, match="Invalid affix position"):
         list(_pairs(bank, review, PIN))
+
+
+@pytest.fixture
+def transfer_inputs(inputs):
+    bank, review = inputs
+    row = bank["lessons"][0]
+    row["morphology_status"] = "reviewed_step"
+    row["morphology"] = {
+        "id": "re-repeat",
+        "form": "refill",
+        "position": "prefix",
+        "affix": "re",
+        "base": "fill",
+        "meaning_fa": "again",
+        "meaning_en": "repetition",
+        "review_note": "provisional",
+    }
+    bank["morphology_count"] = 1
+    sidecar = {
+        "version": "context-transfer-probes-v1",
+        "status": "ASSISTANT_PROVISIONAL",
+        "bank_sha256": PIN,
+        "snapshot_sha256": "b",
+        "probe_count": 1,
+        "probes": [
+            {
+                "artifact_sha256": "a",
+                "unit_id": "one",
+                "origin": "AUTHORED_PROVISIONAL",
+                "studied_target": "refill",
+                "pattern_id": "re-repeat",
+                "position": "prefix",
+                "affix": "re",
+                "target": "repack",
+                "base": "pack",
+                "sentence": "We must repack the damaged boxes.",
+                "sentence_span": [8, 14],
+                "meaning_fa": "<new meaning>",
+                "translation_fa": "new translation",
+                "explanation_fa": "new explanation",
+            }
+        ],
+    }
+    return bank, review, sidecar
+
+
+def test_transfer_is_optional_and_reveal_gated(transfer_inputs):
+    bank, review, sidecar = transfer_inputs
+    before = json.dumps(transfer_inputs, sort_keys=True)
+    old_page = render(bank, review, PIN)
+    assert 'data-stage="transfer"' not in old_page
+    page = render(bank, review, PIN, transfer=sidecar)
+    assert page.count('data-stage="transfer" hidden') == 1
+    assert page.count('data-go="transfer" data-requires-reveal hidden') == 1
+    stage = page.split('data-stage="transfer" hidden>', 1)[1].split("</section>", 1)[0]
+    prompt, feedback = stage.split('class="feedback" hidden>', 1)
+    assert "<mark>repack</mark>" in prompt
+    assert "new explanation" not in prompt
+    assert "&lt;new meaning&gt;" in feedback
+    assert "No grading or mastery transfer." in feedback
+    assert json.dumps(transfer_inputs, sort_keys=True) == before
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["pin", "snapshot", "unit", "pattern", "span", "exposed", "base", "count", "feedback"],
+)
+def test_invalid_transfer_rejected(transfer_inputs, case):
+    bank, review, sidecar = transfer_inputs
+    probe = sidecar["probes"][0]
+    if case == "pin":
+        sidecar["bank_sha256"] = "wrong"
+    elif case == "snapshot":
+        sidecar["snapshot_sha256"] = "wrong"
+    elif case == "unit":
+        probe["unit_id"] = "two"
+    elif case == "pattern":
+        probe["pattern_id"] = "different"
+    elif case == "span":
+        probe["sentence_span"] = [0, 6]
+    elif case == "exposed":
+        probe.update(target="refill", base="fill")
+    elif case == "base":
+        probe["base"] = "wrong"
+    elif case == "count":
+        sidecar["probe_count"] = 2
+    else:
+        probe["meaning_fa"] = ""
+    with pytest.raises(ValueError):
+        render(bank, review, PIN, transfer=sidecar)
+
+
+def test_transfer_cli_requires_both_pins(tmp_path, transfer_inputs):
+    bank, review, sidecar = transfer_inputs
+    bp, rp, tp = (tmp_path / name for name in ("bank.json", "review.json", "transfer.json"))
+    bank_pin = _write(bp, bank)
+    review["bank_sha256"] = bank_pin
+    sidecar["bank_sha256"] = bank_pin
+    review_pin = _write(rp, review)
+    transfer_pin = _write(tp, sidecar)
+    output = tmp_path / "output.html"
+    args = [
+        "--bank",
+        str(bp),
+        "--bank-sha256",
+        bank_pin,
+        "--review",
+        str(rp),
+        "--review-sha256",
+        review_pin,
+        "--transfer",
+        str(tp),
+        "--output",
+        str(output),
+    ]
+    assert main(args) == 1
+    assert not output.exists()
+    assert main([*args, "--transfer-sha256", "wrong"]) == 1
+    assert not output.exists()
+    assert main([*args, "--transfer-sha256", transfer_pin]) == 0
+    assert 'data-stage="transfer" hidden' in output.read_text(encoding="utf-8")
