@@ -234,10 +234,13 @@ def main(argv=None):
         review = _load(args.review, args.review_sha256)
         if (args.transfer is None) != (args.transfer_sha256 is None):
             raise ValueError("Both transfer path and digest are required")
-        transfer = None if args.transfer is None else _load(args.transfer, args.transfer_sha256)
-        data = render(
-            bank, review, args.bank_sha256, args.assets_dir, transfer=transfer
-        ).encode("utf-8")
+        transfer = None
+        if args.transfer is not None:
+            transfer = _load(args.transfer, args.transfer_sha256)
+            if not isinstance(transfer, dict):
+                raise ValueError("Expected transfer sidecar object")
+        page = render(bank, review, args.bank_sha256, args.assets_dir, transfer=transfer)
+        data = page.encode("utf-8")
         fd = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "wb") as stream:
             stream.write(data)
