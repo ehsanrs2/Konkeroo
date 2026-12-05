@@ -45,7 +45,8 @@ def _pairs(bank, review, pin):
     if (
         len(counts) != review["unique_sentence_pairs"]
         or len({row["target"] for row in lessons.values()}) != bank["distinct_targets"]
-        or sum(row["morphology"] is not None for row in lessons.values()) != bank["morphology_count"]
+        or sum(row["morphology"] is not None for row in lessons.values())
+        != bank["morphology_count"]
     ):
         raise ValueError("Inconsistent lesson totals")
     for key, row in lessons.items():
@@ -94,9 +95,9 @@ def _card(row, note, repeated, index):
         parts = (
             f'<div class="parts"><div class="part"><small>Base</small>'
             f'<b>{e(morphology["base"])}</b></div><div class="part">'
-            f'<small>{e(morphology["position"].title())}</small><b>{e(affix)}</b>'
+            f"<small>{e(morphology['position'].title())}</small><b>{e(affix)}</b>"
             f'<span lang="fa" dir="rtl">{e(morphology["meaning_fa"])}</span></div></div>'
-            f'<p>{e(morphology["meaning_en"])}</p>'
+            f"<p>{e(morphology['meaning_en'])}</p>"
             f'<p class="sub">{e(morphology["review_note"])}</p>'
         )
 
@@ -104,7 +105,7 @@ def _card(row, note, repeated, index):
         field = f"{stage}_fa"
         proposal = note["proposed_text_changes"].get(field)
         change = (
-            f'<h3>Proposed translation — pending review</h3>'
+            f"<h3>Proposed translation — pending review</h3>"
             f'<p class="fa" lang="fa">{e(proposal)}</p>'
             if proposal
             else ""
