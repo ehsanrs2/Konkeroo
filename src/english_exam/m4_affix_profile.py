@@ -85,9 +85,7 @@ def affix_profile(source: dict, review: dict, source_pin: str, review_pin: str) 
                 raise ValueError("Invalid surface count")
             years.update(_counts(row, "year_counts"))
             roles.update(_counts(row, "role_counts"))
-            members.append(
-                {**member, "surface_count": row["count"], "base_observed": base in rows}
-            )
+            members.append({**member, "surface_count": row["count"], "base_observed": base in rows})
         if not members:
             raise ValueError("Empty pattern")
         patterns.append(
