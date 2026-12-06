@@ -197,8 +197,7 @@ def organize(root, downloads, *, apply=False, label=None, backup=False):
         for directory in DIRECTORIES:
             _directory(root / directory)
     entries = [
-        _entry(root, downloads, directory, name, pin, apply)
-        for directory, name, pin in ARTIFACTS
+        _entry(root, downloads, directory, name, pin, apply) for directory, name, pin in ARTIFACTS
     ]
     report = {
         "version": "private-artifact-layout-v1",
