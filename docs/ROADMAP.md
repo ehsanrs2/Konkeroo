@@ -54,7 +54,9 @@ The optional contextual inference preview v3 (#168) adds a digest-pinned private
 
 The [private affix curriculum authoring inventory](M4_AFFIX_CURRICULUM_INVENTORY.md) (#170) links exact lesson affix steps to the pinned profile, exposes missing coverage and orders candidate patterns by selected corpus support. Real private execution and transfer authoring remain pending; not a runtime teaching rank.
 
-The [lexical priority shadow comparison](M4_PRIORITY_SHADOW.md) (#172) compares adaptive-v1 with bounded mapped-slot year-range/frequency ordering on one captured history. Real private evaluation and context readiness remain pending; no runtime adoption.
+The [lexical priority shadow comparison](M4_PRIORITY_SHADOW.md) (#172) compares adaptive-v1 with bounded mapped-slot year-range/frequency ordering on one captured history. The private scripted evaluation and expanded V2 research are owner-reported complete; context readiness remains pending. No runtime adoption.
+
+The [V2 lexical priority research decision](M4_LEXICAL_PRIORITY_V2_DECISION.md) (#175) retains adaptive-v1 after the reported 48-case reproduction and 2,458,080-row synthetic study. Keep experimental variants shadow-only; prioritize contextual lesson readiness, missing-feature access and separate delayed recall/transfer evaluation. No educational efficacy claim or source/gate changes.
 
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
