@@ -62,6 +62,8 @@ The [context lesson expansion authoring packet](M4_CONTEXT_AUTHORING.md) (#177) 
 
 The [append-only context lesson expansion audit](M4_CONTEXT_EXPANSION.md) (#179) checks exact preservation of previous validated rows and packet-bound additions under unchanged content/profile pins. Real authoring, private execution and independent review remain pending; no runtime adoption.
 
+The [private artifact layout](PRIVATE_ARTIFACT_LAYOUT.md) (#181) provides local copy-only organization, known pin checks, missing/conflict inventory and an optional verified registered-artifact backup. Historical flat paths and V2 research remain untouched. Local execution and missing contextual/affix authoring recovery remain pending; #96 deferred.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.

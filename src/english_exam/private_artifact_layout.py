@@ -1,0 +1,240 @@
+"""Copy known private artifacts into a local layout without moving originals."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+DIRECTORIES = (
+    "corpus",
+    "lexical",
+    "morphology",
+    "contextual",
+    "rubrics",
+    "evaluation",
+    "v2-research",
+    "manifests",
+    "backups",
+)
+# None means observed digest only, never a documented pin.
+ARTIFACTS = (
+    (
+        "corpus",
+        "konkeroo_m4_sense_reviewed.sqlite3",
+        "5fc1d3b11135092bc82dec3a9ab0ee14ca048e1105ae6678d05ecad26421aa2a",
+    ),
+    (
+        "lexical",
+        "konkeroo_lexical_candidates_private_v1.json",
+        "7cff06c9a7a32e1a22daec4853b175ec03939ae2a6d0a39f3fdef9d9f28bae50",
+    ),
+    (
+        "lexical",
+        "konkeroo_unit_lexical_candidates_private_v1.json",
+        "f3bfc54682df5bfec29635a7555b48e3f4db320317fe62b0bdf8cb083dca42e7",
+    ),
+    (
+        "morphology",
+        "konkeroo_affix_review_private_v1.json",
+        "88be1a14f04ced4c588b7a0071cc31d12711b89bf3c2951f1acd737c7e5ddda2",
+    ),
+    (
+        "morphology",
+        "konkeroo_affix_candidates_private_v1.json",
+        "21c9111a167a8000cdd6b3016fba2f96450888a084e530c98eaa86b9c4709a80",
+    ),
+    (
+        "contextual",
+        "konkeroo_context_lesson_review_private_v1.json",
+        "5798d598c8fbbf496bb4eeac7c5690bb3b6649934f9d02645a1ce5c863b3ec56",
+    ),
+    (
+        "contextual",
+        "konkeroo_context_lesson_bank_private_v1.json",
+        "b7bcef69853e01bfcde4bcbb5d91d6afdc121d98de3993a9774f0e2a771b8e55",
+    ),
+    (
+        "rubrics",
+        "konkeroo_m4_rubrics_private_v1.json",
+        "01659e4eee7649671420d94a6eeaad2e3386357eae2003791ae1c351a58a0a75",
+    ),
+    (
+        "rubrics",
+        "konkeroo_m4_rubrics_private_v2.json",
+        "62ad5133b401a734e1a5b19f875a35bcc135b09fc136d2d056219fd551872b6c",
+    ),
+    (
+        "rubrics",
+        "konkeroo_m4_rubrics_private_v3.json",
+        "06ac9a59916bb797d9ed04f83db401c6a03ccb2c1c63e14a99f1b30232bb37cb",
+    ),
+    ("evaluation", "konkeroo_shadow_evaluation_v1.json", None),
+    ("backups", "konkeroo_m3_handoff_private.zip", None),
+    (
+        "backups",
+        "konkeroo_m4_sense_review_private.zip",
+        "34e544134827a9d3283760069d44fbe19b7a4183d5ba938c87036b1521f56221",
+    ),
+    (
+        "backups",
+        "konkeroo_pedagogy_v2_handoff_private.zip",
+        "4b78c27cb84d897dcfd7e533e4ce22abc95b29d855afd630feb8de2972f7cb6f",
+    ),
+)
+
+
+def _digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _exclusive(path, data):
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(data)
+
+
+def _directory(path):
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise ValueError("Unsafe layout directory")
+    path.mkdir(mode=0o700, exist_ok=True)
+
+
+def _sources(paths):
+    found = {}
+    for path in dict.fromkeys(paths):
+        if path.is_symlink():
+            raise ValueError("Symlink artifact is unsupported")
+        if path.exists():
+            if not path.is_file():
+                raise ValueError("Artifact is not a regular file")
+            found[path] = path.read_bytes()
+    return found
+
+
+def _entry(root, downloads, directory, name, pin, apply):
+    target = root / directory / name
+    found = _sources((target, root / name, downloads / name))
+    result = {
+        "path": f"{directory}/{name}",
+        "expected_sha256": pin,
+        "observed_sha256": None,
+        "status": "MISSING",
+    }
+    if not found:
+        return result
+    digests = {_digest(data) for data in found.values()}
+    if len(digests) != 1:
+        result["status"] = "CONFLICT"
+        return result
+    digest = next(iter(digests))
+    result["observed_sha256"] = digest
+    if pin is not None and digest != pin:
+        result["status"] = "PIN_MISMATCH"
+        return result
+    if target in found:
+        result["status"] = "PRESENT"
+    elif apply:
+        _exclusive(target, next(iter(found.values())))
+        if _digest(target.read_bytes()) != digest:
+            raise ValueError("Copied artifact verification failed")
+        result["status"] = "COPIED"
+    else:
+        result["status"] = "WOULD_COPY"
+    return result
+
+
+def _backup(root, path, manifest_path, entries):
+    expected = {}
+    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w+b") as stream:
+        with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for entry in entries:
+                if entry["status"] not in ("PRESENT", "COPIED"):
+                    continue
+                name = entry["path"]
+                data = (root / name).read_bytes()
+                if _digest(data) != entry["observed_sha256"]:
+                    raise ValueError("Artifact changed before backup")
+                archive.writestr(name, data)
+                expected[name] = _digest(data)
+            data = manifest_path.read_bytes()
+            name = manifest_path.relative_to(root).as_posix()
+            archive.writestr(name, data)
+            expected[name] = _digest(data)
+        stream.seek(0)
+        with zipfile.ZipFile(stream) as archive:
+            if archive.testzip() is not None or set(archive.namelist()) != set(expected):
+                raise ValueError("Backup integrity failure")
+            if any(_digest(archive.read(name)) != pin for name, pin in expected.items()):
+                raise ValueError("Backup digest mismatch")
+
+
+def organize(root, downloads, *, apply=False, label=None, backup=False):
+    """Inventory only registered artifacts; never read learner or research databases."""
+    if root.is_symlink() or downloads.is_symlink():
+        raise ValueError("Use direct local directories")
+    root, downloads = root.resolve(), downloads.resolve()
+    if any((path / ".git").exists() for path in (root, *root.parents)):
+        raise ValueError("Private root must be outside Git")
+    if backup and not apply:
+        raise ValueError("Backup requires apply")
+    if apply and (not label or re.fullmatch(r"[A-Za-z0-9_-]{1,64}", label) is None):
+        raise ValueError("Apply requires a safe fresh label")
+    for directory in (root, *(root / name for name in DIRECTORIES)):
+        if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
+            raise ValueError("Unsafe layout directory")
+    manifest_path = root / "manifests" / f"layout-{label}.json"
+    backup_path = root / "backups" / f"layout-{label}.zip"
+    if apply:
+        for output in (manifest_path, backup_path):
+            if output.exists() or output.is_symlink():
+                raise FileExistsError("Use a fresh label")
+        _directory(root)
+        for directory in DIRECTORIES:
+            _directory(root / directory)
+    entries = [
+        _entry(root, downloads, directory, name, pin, apply) for directory, name, pin in ARTIFACTS
+    ]
+    report = {
+        "version": "private-artifact-layout-v1",
+        "scope": "REGISTERED_ARTIFACTS_ONLY",
+        "mode": "COPY" if apply else "PLAN",
+        "entries": entries,
+        "excluded": ["learner databases", "v2-research tree", "unregistered files"],
+    }
+    if apply:
+        _exclusive(
+            manifest_path,
+            (json.dumps(report, sort_keys=True, indent=2) + "\n").encode("utf-8"),
+        )
+        if backup:
+            _backup(root, backup_path, manifest_path, entries)
+    return report
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path.home() / "konkeroo-private")
+    parser.add_argument("--downloads", type=Path, default=Path.home() / "Downloads")
+    parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--label")
+    parser.add_argument("--backup", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        report = organize(
+            args.root, args.downloads, apply=args.apply, label=args.label, backup=args.backup
+        )
+    except (OSError, ValueError, zipfile.BadZipFile) as exc:
+        sys.stderr.write(f"Private layout failed ({type(exc).__name__}); inspect local files.\n")
+        return 1
+    for entry in report["entries"]:
+        print(f"{entry['status']}: {entry['path']}")
+    return int(any(e["status"] in ("CONFLICT", "PIN_MISMATCH") for e in report["entries"]))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
