@@ -4,6 +4,7 @@ import sqlite3
 
 import pytest
 
+from english_exam.m4_context_authoring import main as authoring_main
 from english_exam.m4_context_authoring import packet
 from english_exam.m4_context_bank import _index, _source, _span, bank, main
 
@@ -302,3 +303,19 @@ def test_authoring_missing_features_visible(authoring_inputs):
     result = packet(content, pin, up, unit_pin, bp, bank_pin)
     assert result["candidates"] == []
     assert result["dispositions"] == {"ambiguous_or_unlinked": 1, "existing_lesson": 1}
+
+
+def test_authoring_cli_exclusive(authoring_inputs, tmp_path):
+    argv = []
+    for name, path, pin in zip(
+        ("content", "unit-profile", "bank"),
+        authoring_inputs[::2],
+        authoring_inputs[1::2],
+        strict=True,
+    ):
+        argv.extend([f"--{name}", str(path), f"--{name}-sha256", pin])
+    first, second = tmp_path / "packet1.json", tmp_path / "packet2.json"
+    assert authoring_main([*argv, "--output", str(first)]) == 0
+    assert authoring_main([*argv, "--output", str(second)]) == 0
+    assert first.read_bytes() == second.read_bytes()
+    assert authoring_main([*argv, "--output", str(first)]) == 1
