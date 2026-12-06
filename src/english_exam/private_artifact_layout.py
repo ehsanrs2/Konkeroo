@@ -84,6 +84,46 @@ ARTIFACTS = (
         "konkeroo_pedagogy_v2_handoff_private.zip",
         "4b78c27cb84d897dcfd7e533e4ce22abc95b29d855afd630feb8de2972f7cb6f",
     ),
+    (
+        "morphology",
+        "konkeroo_affix_review_private_rebuild_r1.json",
+        "40a8effc67a9765192b6d32310972e300f17d84ac5493fa6e245f034b085b0ba",
+    ),
+    (
+        "morphology",
+        "konkeroo_affix_candidates_private_rebuild_r1.json",
+        "df3dcc26e7180c094e70ff5bfcee431e20482c4622544a37d17619f8d8115f02",
+    ),
+    (
+        "contextual",
+        "konkeroo_context_lesson_review_private_rebuild_r1.json",
+        "888f3421df4c680f805fa106ccb698f17e3281bf9c7429c3956cb724256fa724",
+    ),
+    (
+        "contextual",
+        "konkeroo_context_lesson_bank_private_rebuild_r1.json",
+        "aa7855a83eee4021c99a31f1144603f81c242a7acb874808a56c011d90892808",
+    ),
+    (
+        "contextual",
+        "konkeroo_context_followup_private_rebuild_r1.json",
+        "df3d051b3405acff097953ef315e07150ebf976736ba5d3e14607ee5bdb4c4f5",
+    ),
+    (
+        "contextual",
+        "konkeroo_context_transfer_private_rebuild_r1.json",
+        "b404e9f72254e418ecf5a1c3d9dd55b42f8cb1de370ddf625142ccd227142edb",
+    ),
+    (
+        "manifests",
+        "manifest-rebuild-r1.json",
+        "9c772b34b954bed386902c7d3f2af8dd00893b31f90f2ef4ccb8a191c100a5e4",
+    ),
+    (
+        "backups",
+        "konkeroo_contextual_rebuild_r1_private.zip",
+        "9b5b6f601c4d09aa53c834fff97d3657c585918ce839446e5aa5b3b02ccd3e97",
+    ),
 )
 
 
