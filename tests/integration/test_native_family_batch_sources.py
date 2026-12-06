@@ -37,7 +37,7 @@ def test_native_family_source_run_preserves_1395_gold_and_routes_other_sources()
         observed = by_year[year].key
         assert row.source_status == observed.status
         assert row.source_sha256 == observed.actual_sha256
-        if observed.can_attempt_key:
+        if by_year[year].can_attempt_key:
             assert row.status in (
                 "ASSISTANT_PROVISIONAL_GRID",
                 "NO_UNIQUE_NATIVE_GRID",
