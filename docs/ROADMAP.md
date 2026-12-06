@@ -60,6 +60,8 @@ The [V2 lexical priority research decision](M4_LEXICAL_PRIORITY_V2_DECISION.md) 
 
 The [context lesson expansion authoring packet](M4_CONTEXT_AUTHORING.md) (#177) prepares bounded private source-anchored candidates, excludes prior lesson identities and separates missing-feature reasons. Actual private packet, authored lessons and independent review remain pending; no runtime adoption.
 
+The [append-only context lesson expansion audit](M4_CONTEXT_EXPANSION.md) (#179) checks exact preservation of previous validated rows and packet-bound additions under unchanged content/profile pins. Real authoring, private execution and independent review remain pending; no runtime adoption.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.
