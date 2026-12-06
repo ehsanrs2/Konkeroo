@@ -411,8 +411,8 @@ def _shadow(store, tmp_path, profile=None, *, now=100, due_limit=10, window=40):
 def test_shadow_prefers_range_with_bounded_fallback(store, tmp_path):
     result = _shadow(store, tmp_path)
     assert result["baseline_new"] == [(A, "c"), (A, "a")]
-    assert result["candidate_new"] == [(A, "a"), (A, "c")]
-    assert result["shared_new_count"] == 2
+    assert result["candidate_new"] == [(A, "a"), (A, "d")]
+    assert result["shared_new_count"] == 1
     assert not result["same_order"]
     assert _shadow(store, tmp_path, window=0)["same_order"]
     assert [item.key for item in _queue(store, new_limit=2).new] == result["baseline_new"]
