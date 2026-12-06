@@ -124,6 +124,46 @@ ARTIFACTS = (
         "konkeroo_contextual_rebuild_r1_private.zip",
         "9b5b6f601c4d09aa53c834fff97d3657c585918ce839446e5aa5b3b02ccd3e97",
     ),
+    (
+        "contextual",
+        "konkeroo_context_authoring_packet_private_expansion_r2.json",
+        "5241439b0dc61149f37946ef407bfab3a8ddbdc4468c6e88a523c39a263f3863",
+    ),
+    (
+        "contextual",
+        "konkeroo_context_lesson_review_private_expansion_r2.json",
+        "f4e73d1df86c5a2f298aefcc8cb2b21c54c04a3a2f60aa0f5521353a1fb5df3d",
+    ),
+    (
+        "contextual",
+        "konkeroo_context_lesson_bank_private_expansion_r2.json",
+        "78d1d4571216b8575af9b2c4127915480b1c6762f100f1c45d035ab89681ae73",
+    ),
+    (
+        "contextual",
+        "konkeroo_context_followup_private_expansion_r2.json",
+        "2bd642823d0155470ccc3ea1dd4e255109cc53535a256734ffd7dc339b8d1ee6",
+    ),
+    (
+        "contextual",
+        "konkeroo_context_transfer_private_expansion_r2.json",
+        "8333a84f06da4cbf42027bb2074f61381fe7678077386d53f89182262b721d20",
+    ),
+    (
+        "evaluation",
+        "konkeroo_context_expansion_audit_private_r2.json",
+        "cb5e08dfa389131d4e873548b8c476abbebe3d6a209b2b7fd0fb8d46ba141052",
+    ),
+    (
+        "manifests",
+        "manifest-expansion-r2.json",
+        "7a142e8c16a9e61f79cf76780a3f758ef53fd1ec999d0498b9c5018851aa950d",
+    ),
+    (
+        "backups",
+        "konkeroo_contextual_expansion_r2_private.zip",
+        "a2615180c9f8f53506afecd86fed372d105d3a214432fae18b02d0a39f6ba89a",
+    ),
 )
 
 
