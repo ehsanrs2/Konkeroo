@@ -58,6 +58,8 @@ The [lexical priority shadow comparison](M4_PRIORITY_SHADOW.md) (#172) compares 
 
 The [V2 lexical priority research decision](M4_LEXICAL_PRIORITY_V2_DECISION.md) (#175) retains adaptive-v1 after the reported 48-case reproduction and 2,458,080-row synthetic study. Keep experimental variants shadow-only; prioritize contextual lesson readiness, missing-feature access and separate delayed recall/transfer evaluation. No educational efficacy claim or source/gate changes.
 
+The [context lesson expansion authoring packet](M4_CONTEXT_AUTHORING.md) (#177) prepares bounded private source-anchored candidates, excludes prior lesson identities and separates missing-feature reasons. Actual private packet, authored lessons and independent review remain pending; no runtime adoption.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.
