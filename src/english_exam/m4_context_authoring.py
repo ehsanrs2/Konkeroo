@@ -37,7 +37,9 @@ def _inputs(units, bank, pin, unit_pin):
         or not existing.keys() <= rows.keys()
     ):
         raise ValueError("Invalid authoring coverage")
-    for key, row in rows.items():
+    for row in rows.values():
+        if type(row["source_count"]) is not int or row["source_count"] < 0:
+            raise ValueError("Invalid source count")
         feature = row["surface_features"]
         status = row["status"]
         if status in MISSING and feature is None:
@@ -49,8 +51,6 @@ def _inputs(units, bank, pin, unit_pin):
             or not isinstance(feature, dict)
             or feature["category"] != "content_candidate"
             or feature["candidate_clusters"] != [row["cluster_id"]]
-            or type(row["source_count"]) is not int
-            or row["source_count"] < 0
         ):
             raise ValueError("Invalid lexical candidate")
     counts = Counter(row["status"] for row in rows.values())
