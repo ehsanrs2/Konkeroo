@@ -4,6 +4,8 @@ import sqlite3
 
 import pytest
 
+from english_exam.m4_context_authoring import main as authoring_main
+from english_exam.m4_context_authoring import packet
 from english_exam.m4_context_bank import _index, _source, _span, bank, main
 
 
@@ -218,3 +220,102 @@ def test_cli_exclusive_and_pinned(tmp_path, inputs, capsys):
     output = capsys.readouterr()
     assert "refill" not in output.out
     assert str(tmp_path) not in output.err
+
+
+@pytest.fixture
+def authoring_inputs(tmp_path, inputs):
+    content, unit, affix, review = inputs
+    con = sqlite3.connect(content)
+    try:
+        with con:
+            con.executescript("""
+                INSERT INTO learning_unit VALUES ('a','v','k','d','MEANING_RECALL',
+                    'PRIVATE_PILOT_ONLY');
+                INSERT INTO learning_unit_prompt
+                    SELECT *, 'Meaning of repaint?' FROM learning_unit WHERE unit_id='v';
+                INSERT INTO language_concept VALUES ('k','d','repaint','رنگ کردن دوباره',
+                    'vocabulary');
+                INSERT INTO concept_cluster_member VALUES ('k','d','audit','prior2');
+                INSERT INTO sense_review_mapping VALUES ('audit','prior2','review','cluster2');
+                INSERT INTO question_concept VALUES ('k','d','q','option','q:2',0,7,'repaint',
+                    'SOURCE_ANCHORED_CONCEPT');
+                INSERT INTO exam_option VALUES (1400,1,2,'repaint');
+                """)
+    finally:
+        con.close()
+    pin = _digest(content)
+    for obj in (unit, affix, review):
+        obj["snapshot_sha256"] = pin
+    unit["units"].append(
+        {
+            **unit["units"][0],
+            "unit_id": "v",
+            "cluster_id": "cluster2",
+            "prompt_sha256": hashlib.sha256(b"Meaning of repaint?").hexdigest(),
+            "surface_features": {"token": "repaint"},
+        }
+    )
+    for row in unit["units"]:
+        row.update(kind="vocabulary", unit_type="MEANING_RECALL", source_count=1)
+        row["surface_features"].update(
+            category="content_candidate", candidate_clusters=[row["cluster_id"]]
+        )
+    unit.update(eligible_units=2, status_counts={"exact_label_candidate": 2})
+    args = _args(tmp_path, inputs)
+    existing = bank(*args)
+    bp = tmp_path / "bank.json"
+    return (*args[:4], bp, _write(bp, existing))
+
+
+def test_authoring_packet_preserves_existing_and_links_uncovered(authoring_inputs):
+    args = authoring_inputs
+    result = packet(*args)
+    assert result["dispositions"] == {"existing_lesson": 1, "selected_for_authoring": 1}
+    row = result["candidates"][0]
+    assert row["unit_id"] == "v"
+    assert row["target"] == "repaint"
+    assert row["source_ref"] == "q:2"
+    assert row["source_span"] == {"kind": "option", "start": 0, "end": 7}
+    assert row["meaning_fa"] == "رنگ کردن دوباره"
+    assert "study" not in row
+    assert "pos" not in row
+    assert result == packet(*args)
+    for path, digest in zip(args[::2], args[1::2], strict=True):
+        assert _digest(path) == digest
+
+
+def test_authoring_rejects_bad_pin_and_limit(authoring_inputs):
+    with pytest.raises(ValueError, match="digest"):
+        packet(*authoring_inputs[:-1], "wrong")
+    with pytest.raises(ValueError, match="limit"):
+        packet(*authoring_inputs, limit=21)
+
+
+def test_authoring_missing_features_visible(authoring_inputs):
+    content, pin, up, _, bp, _ = authoring_inputs
+    units = json.loads(up.read_text(encoding="utf-8"))
+    units["units"][1].update(status="ambiguous_or_unlinked", surface_features=None)
+    units["status_counts"] = {"exact_label_candidate": 1, "ambiguous_or_unlinked": 1}
+    unit_pin = _write(up, units)
+    existing = json.loads(bp.read_text(encoding="utf-8"))
+    existing["unit_profile_sha256"] = unit_pin
+    bank_pin = _write(bp, existing)
+    result = packet(content, pin, up, unit_pin, bp, bank_pin)
+    assert result["candidates"] == []
+    assert result["dispositions"] == {"ambiguous_or_unlinked": 1, "existing_lesson": 1}
+
+
+def test_authoring_cli_exclusive(authoring_inputs, tmp_path):
+    argv = []
+    for name, path, pin in zip(
+        ("content", "unit-profile", "bank"),
+        authoring_inputs[::2],
+        authoring_inputs[1::2],
+        strict=True,
+    ):
+        argv.extend([f"--{name}", str(path), f"--{name}-sha256", pin])
+    first, second = tmp_path / "packet1.json", tmp_path / "packet2.json"
+    assert authoring_main([*argv, "--output", str(first)]) == 0
+    assert authoring_main([*argv, "--output", str(second)]) == 0
+    assert first.read_bytes() == second.read_bytes()
+    assert authoring_main([*argv, "--output", str(first)]) == 1
