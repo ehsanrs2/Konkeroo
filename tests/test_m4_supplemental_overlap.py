@@ -104,7 +104,12 @@ def artifacts(tmp_path, monkeypatch):
         "tokens": [
             {"token": "refill", "count": 3, "year_range": 2, "role_counts": {"cloze:option": 3}},
             {"token": "repaint", "count": 2, "year_range": 1, "role_counts": {"reading:stem": 2}},
-            {"token": "rebuild", "count": 1, "year_range": 1, "role_counts": {"reading:passage": 1}},
+            {
+                "token": "rebuild",
+                "count": 1,
+                "year_range": 1,
+                "role_counts": {"reading:passage": 1},
+            },
         ]
     }
     monkeypatch.setattr(overlap, "unit_profile", lambda *args: units)
