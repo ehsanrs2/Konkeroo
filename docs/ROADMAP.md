@@ -66,6 +66,8 @@ The [private artifact layout](PRIVATE_ARTIFACT_LAYOUT.md) (#181) provides local 
 
 The [contextual curriculum rebuild R1](M4_CONTEXT_REBUILD_R1.md) (#183) delivers a fresh private provisional bank (40 lessons, 25 morphology steps, 14 transfer probes) and 17 affix patterns after partial historical artifact recovery. New pins are separate; historical missing files remain missing. Owner reports exact installed-validator byte comparison and successful local installation (2026-12-06); independent semantic review remains pending. No runtime adoption.
 
+The [contextual curriculum expansion R2](M4_CONTEXT_EXPANSION_R2.md) (#185) delivers 20 additional provisional lessons (60 total), preserves all R1 rows, retains the affix profile and revalidates the 14 prior transfer probes plus one new probe. Owner-local R2 installed-validator comparison and independent semantic review pending; no runtime adoption.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.
