@@ -68,6 +68,8 @@ The [contextual curriculum rebuild R1](M4_CONTEXT_REBUILD_R1.md) (#183) delivers
 
 The [contextual curriculum expansion R2](M4_CONTEXT_EXPANSION_R2.md) (#185) delivers 20 additional provisional lessons (60 total), preserves all R1 rows, retains the affix profile and revalidates the 14 prior transfer probes plus one new probe. Owner-local R2 installed-validator comparison and independent semantic review pending; no runtime adoption.
 
+The [supplemental 504 vocabulary source review](M4_SUPPLEMENTAL_504_VOCABULARY.md) (#187) reports 141 exact observed headwords of 504, 41 eligible label matches and six R1 targets from a private descriptive comparison. Source rights and contextual review remain prerequisites; separate supplemental catalog and offline overlap importer proposed. No runtime or ranking change.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.
