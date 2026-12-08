@@ -182,8 +182,21 @@ def extract_candidates(
                 (sentence_id, lang, text, username, date_added, date_modified),
             )
 
+        selected_ids = {row[0] for row in con.execute("SELECT id FROM sentence")}
+        english_ids = {
+            row[0]
+            for row in con.execute("SELECT id FROM sentence WHERE lang=?", (source_language,))
+        }
+        translation_ids = {
+            row[0]
+            for row in con.execute(
+                "SELECT id FROM sentence WHERE lang=?", (translation_language,)
+            )
+        }
         for raw_id, raw_base in _rows(base_path, 2):
             sentence_id = int(raw_id)
+            if sentence_id not in selected_ids:
+                continue
             if raw_base == r"\N":
                 base_id = None
             else:
@@ -219,15 +232,7 @@ def extract_candidates(
         for raw_english_id, raw_translation_id in _rows(links_path, 2):
             english_id = int(raw_english_id)
             translation_id = int(raw_translation_id)
-            pair = con.execute(
-                """
-                SELECT e.lang, t.lang
-                FROM sentence e JOIN sentence t ON t.id=?
-                WHERE e.id=?
-                """,
-                (translation_id, english_id),
-            ).fetchone()
-            if pair == (source_language, translation_language):
+            if english_id in english_ids and translation_id in translation_ids:
                 con.execute(
                     "INSERT OR IGNORE INTO sentence_link VALUES (?, ?)",
                     (english_id, translation_id),
