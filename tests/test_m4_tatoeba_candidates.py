@@ -7,7 +7,7 @@ import tarfile
 
 import pytest
 
-from english_exam.m4_tatoeba_candidates import extract_candidates, main
+from english_exam.m4_tatoeba_candidates import _rows, extract_candidates, main
 from english_exam.m4_unit_lexical_profile import _json_bytes
 
 
@@ -47,10 +47,31 @@ def inputs(tmp_path):
         ["3", "eng", "The readable label is on the package.", "carol", "2020-01-03", "2024-01-03"],
         ["4", "pes", "برچسب خوانا روی بسته است.", "dave", "2020-01-04", "2024-01-04"],
         ["5", "eng", "They repaint the wall every year.", "", "2020-01-05", "2024-01-05"],
-        ["6", "pes", "آنها هر سال دیوار را رنگ‌آمیزی می‌کنند.", "frank", "2020-01-06", "2024-01-06"],
+        [
+            "6",
+            "pes",
+            "آنها هر سال دیوار را رنگ‌آمیزی می‌کنند.",
+            "frank",
+            "2020-01-06",
+            "2024-01-06",
+        ],
         ["7", "eng", "They rework the old design carefully.", "erin", "2020-01-07", "2024-01-07"],
-        ["8", "pes", "آنها طرح قدیمی را با دقت دوباره کار می‌کنند.", "george", "2020-01-08", "2024-01-08"],
-        ["9", "eng", "We rebuild and rebuild the bridge today.", "hannah", "2020-01-09", "2024-01-09"],
+        [
+            "8",
+            "pes",
+            "آنها طرح قدیمی را با دقت دوباره کار می‌کنند.",
+            "george",
+            "2020-01-08",
+            "2024-01-08",
+        ],
+        [
+            "9",
+            "eng",
+            "We rebuild and rebuild the bridge today.",
+            "hannah",
+            "2020-01-09",
+            "2024-01-09",
+        ],
         ["10", "pes", "ما امروز پل را دوباره بازسازی می‌کنیم.", "ian", "2020-01-10", "2024-01-10"],
         ["11", "eng", "Rebuild it now.", "john", "2020-01-11", "2024-01-11"],
         ["12", "pes", "همین حالا آن را بازسازی کن.", "kyle", "2020-01-12", "2024-01-12"],
@@ -204,4 +225,4 @@ def test_archive_requires_single_tsv_member(tmp_path):
             info.size = len(payload)
             archive.addfile(info, io.BytesIO(payload))
     with pytest.raises(ValueError, match="one TSV"):
-        list(__import__("english_exam.m4_tatoeba_candidates", fromlist=["_rows"])._rows(path, 6))
+        list(_rows(path, 6))
