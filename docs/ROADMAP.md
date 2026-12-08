@@ -74,6 +74,9 @@ The [offline supplemental overlap audit](M4_SUPPLEMENTAL_OVERLAP.md) (#187) reco
 
 The [private supplemental sense catalog](M4_SUPPLEMENTAL_CATALOG.md) (#187) validates authored bilingual sentence pairs, multiple source memberships, distinct proposed senses and optional exact-bank-row crosswalks. Local rights declarations and independent semantic review are separate; no imported 504 data or runtime adoption.
 
+
+The [supplemental morphology sidecar](M4_SUPPLEMENTAL_MORPHOLOGY.md) (#187) attaches exact reviewed affix-profile members to every supplemental sense, with explicit base/derived POS, base meaning, spans and unresolved reasons. It does not infer from substrings or create learning units. Real source authoring and independent morphological review remain pending.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.
