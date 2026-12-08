@@ -172,9 +172,7 @@ def test_missing_persian_example_is_rejected(inputs):
     paths["translations_fa"].write_bytes(_json_bytes(translations))
     blobs["translations_fa"] = _git_blob(paths["translations_fa"].read_bytes())
     with pytest.raises(ValueError, match="Incomplete Persian"):
-        importer.build_candidates(
-            paths, openjam_commit="a" * 40, word_list_commit="b" * 40
-        )
+        importer.build_candidates(paths, openjam_commit="a" * 40, word_list_commit="b" * 40)
 
 
 def test_private_pair_output_is_exclusive_and_cleans_partial_file(inputs, tmp_path):
