@@ -32,9 +32,7 @@ def inputs(tmp_path, monkeypatch):
         lesson = index // 12 + 1
         order = index % 12 + 1
         sense_id = f"sense-{index:03d}"
-        book_words.append(
-            {"english": headword, "group": f"lesson-{lesson}", "order": order}
-        )
+        book_words.append({"english": headword, "group": f"lesson-{lesson}", "order": order})
         words_en.append(
             {
                 "id": f"word-{index:03d}",
@@ -72,10 +70,7 @@ def inputs(tmp_path, monkeypatch):
         )
     files = {
         "license": "MIT License\nPermission is hereby granted, free of charge.\n",
-        "attribution": (
-            "v0.1.0 (planned)\n"
-            "Each batch is reviewed by a native speaker before inclusion.\n"
-        ),
+        "attribution": "v0.1.0 (planned)\\nEach batch is reviewed by a native speaker before inclusion.\\n",
         "book_meta": _json_bytes(
             {
                 "slug": "504-essential",
@@ -130,14 +125,8 @@ def test_pinned_504_import_has_full_candidate_coverage(inputs):
     assert pack["status"] == "NEEDS_OWNER_AND_PEDAGOGICAL_REVIEW"
     assert pack["translation_review_status"] == "CONFLICTING_UPSTREAM_DOCUMENTATION"
     assert pack["words"][0]["headword"] == "terma"
-    assert (
-        pack["words"][0]["senses"][0]["english_example_status"]
-        == "NEEDS_FORM_AND_CONTEXT_REVIEW"
-    )
-    assert (
-        pack["words"][1]["senses"][0]["english_example_status"]
-        == "NEEDS_FORM_AND_CONTEXT_REVIEW"
-    )
+    assert pack["words"][0]["senses"][0]["english_example_status"] == "NEEDS_FORM_AND_CONTEXT_REVIEW"
+    assert pack["words"][1]["senses"][0]["english_example_status"] == "NEEDS_FORM_AND_CONTEXT_REVIEW"
     assert pack["words"][2]["senses"][0]["english_example_status"] == "EXACT_HEADWORD_ONCE"
     assert pack["words"][-1]["lesson"] == "lesson-42"
     assert pack["source"]["license_declared"] == "MIT"
@@ -149,9 +138,7 @@ def test_pinned_504_import_has_full_candidate_coverage(inputs):
 def test_source_revision_blob_and_provenance_pins_are_enforced(inputs):
     paths, _ = inputs
     with pytest.raises(ValueError, match="revision"):
-        importer.build_candidates(
-            paths, openjam_commit="0" * 40, word_list_commit="b" * 40
-        )
+        importer.build_candidates(paths, openjam_commit="0" * 40, word_list_commit="b" * 40)
     with pytest.raises(ValueError, match="blob mismatch"):
         importer.build_candidates(
             {**paths, "book_words": paths["words_en"]},
@@ -161,9 +148,7 @@ def test_source_revision_blob_and_provenance_pins_are_enforced(inputs):
     changed = paths["integration"]
     changed.write_text("Translations have been human reviewed.", encoding="utf-8")
     with pytest.raises(ValueError, match="blob mismatch"):
-        importer.build_candidates(
-            paths, openjam_commit="a" * 40, word_list_commit="b" * 40
-        )
+        importer.build_candidates(paths, openjam_commit="a" * 40, word_list_commit="b" * 40)
 
 
 def test_invalid_lesson_order_is_rejected(inputs):
