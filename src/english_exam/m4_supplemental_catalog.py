@@ -69,10 +69,7 @@ def _sources(inputs):
 
 def _bank(path, pin):
     value = _load(path, pin)
-    if (
-        value["version"] != "context-lesson-bank-v1"
-        or value["status"] != "ASSISTANT_PROVISIONAL"
-    ):
+    if value["version"] != "context-lesson-bank-v1" or value["status"] != "ASSISTANT_PROVISIONAL":
         raise ValueError("Expected previously validated provisional bank")
     rows = _index(value["lessons"], KEYS)
     if not rows or len(rows) != value["lesson_count"]:
@@ -182,7 +179,9 @@ def catalog(source_inputs, bank_path, bank_pin, review_path, review_pin):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", nargs=2, action="append", required=True, metavar=("PATH", "SHA"))
+    parser.add_argument(
+        "--source", nargs=2, action="append", required=True, metavar=("PATH", "SHA")
+    )
     for name in ("bank", "review"):
         parser.add_argument(f"--{name}", type=Path, required=True)
         parser.add_argument(f"--{name}-sha256", required=True)
