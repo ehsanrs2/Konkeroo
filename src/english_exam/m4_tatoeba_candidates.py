@@ -275,7 +275,9 @@ def extract_candidates(
             if not translation_text or translation_text != translation_text.strip():
                 continue
             eligible_pairs += 1
-            words = {match.group().lower() for match in TOKEN.finditer(english_text)} & headwords.keys()
+            words = {
+                match.group().lower() for match in TOKEN.finditer(english_text)
+            } & headwords.keys()
             for word in sorted(words):
                 try:
                     span = _span(english_text, word)
