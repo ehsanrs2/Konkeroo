@@ -35,11 +35,23 @@ PINNED_BLOBS = {
 }
 PROVENANCE_WARNINGS = [
     "The 504 book metadata attributes its headword list to shahsuvarli/504-essential-words.",
-    "The upstream word-list repository README declares MIT, but no separate LICENSE file was present at the pinned commit.",
+    (
+        "The upstream word-list repository README declares MIT, but no separate LICENSE file "
+        "was present at the pinned commit."
+    ),
     "Openjam ATTRIBUTION.md is labeled v0.1.0 (planned) and does not document the 504 book layer.",
-    "Openjam ATTRIBUTION.md claims native-speaker review, while INTEGRATION.md says Persian translations are not yet human-reviewed.",
-    "The examples are described as original generated examples; they are not the 504 textbook's original sentences.",
-    "All meanings, examples and translations require independent educational and bilingual review before use.",
+    (
+        "Openjam ATTRIBUTION.md claims native-speaker review, while INTEGRATION.md says "
+        "Persian translations are not yet human-reviewed."
+    ),
+    (
+        "The examples are described as original generated examples; they are not the "
+        "504 textbook's original sentences."
+    ),
+    (
+        "All meanings, examples and translations require independent educational and "
+        "bilingual review before use."
+    ),
 ]
 
 
@@ -230,7 +242,9 @@ def build_candidates(paths, openjam_commit=OPENJAM_COMMIT, word_list_commit=WORD
             word["senses"], key=lambda row: (row["sense_order"], row["part_of_speech"])
         ):
             translation = translations_by_sense[sense["id"]]
-            example_tokens = [match.group().lower() for match in TOKEN.finditer(sense["example_en"])]
+            example_tokens = [
+                match.group().lower() for match in TOKEN.finditer(sense["example_en"])
+            ]
             exact_count = example_tokens.count(book_row["english"])
             exact_example_count += exact_count == 1
             zero_occurrence_count += exact_count == 0
@@ -247,7 +261,9 @@ def build_candidates(paths, openjam_commit=OPENJAM_COMMIT, word_list_commit=WORD
                     "example_fa": translation["example"],
                     "english_example_target_occurrences": exact_count,
                     "english_example_status": (
-                        "EXACT_HEADWORD_ONCE" if exact_count == 1 else "NEEDS_FORM_AND_CONTEXT_REVIEW"
+                        "EXACT_HEADWORD_ONCE"
+                        if exact_count == 1
+                        else "NEEDS_FORM_AND_CONTEXT_REVIEW"
                     ),
                 }
             )
