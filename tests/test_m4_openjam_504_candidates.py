@@ -114,6 +114,8 @@ def test_pinned_504_import_has_full_candidate_coverage(inputs):
         "senses_with_persian_meanings": 504,
         "senses_with_persian_examples": 504,
         "english_examples_with_exact_headword_once": 504,
+        "english_examples_without_exact_headword": 0,
+        "english_examples_with_multiple_exact_headword_occurrences": 0,
     }
     assert pack["status"] == "NEEDS_OWNER_AND_PEDAGOGICAL_REVIEW"
     assert pack["translation_review_status"] == "CONFLICTING_UPSTREAM_DOCUMENTATION"
