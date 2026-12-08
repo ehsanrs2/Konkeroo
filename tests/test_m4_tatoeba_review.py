@@ -272,10 +272,14 @@ def test_digest_and_license_lineage_are_enforced(inputs):
 def test_cli_is_deterministic_private_and_exclusive(inputs, tmp_path, capsys):
     cp, cpin, rp, rpin = inputs
     argv = [
-        "--candidates", str(cp),
-        "--candidates-sha256", cpin,
-        "--review", str(rp),
-        "--review-sha256", rpin,
+        "--candidates",
+        str(cp),
+        "--candidates-sha256",
+        cpin,
+        "--review",
+        str(rp),
+        "--review-sha256",
+        rpin,
     ]
     first, second = tmp_path / "first.json", tmp_path / "second.json"
     assert main([*argv, "--output", str(first)]) == 0
