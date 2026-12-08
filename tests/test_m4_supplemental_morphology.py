@@ -168,11 +168,19 @@ def test_unresolved_reason_and_pattern_reconstruction_are_checked(inputs):
 
     profile = json.loads(inputs[2].read_bytes())
     profile["patterns"][0]["members"][0]["written_base"] = "buildx"
-    _write(inputs[2], profile)
+    new_profile_pin = _write(inputs[2], profile)
+    review["affix_profile_sha256"] = new_profile_pin
     review["entries"][2]["reason"] = "NOT_REVIEWED"
-    _write(inputs[4], review)
+    new_review_pin = _write(inputs[4], review)
     with pytest.raises(ValueError, match="reconstruction"):
-        sidecar(inputs[0], inputs[1], inputs[2], hashlib.sha256(inputs[2].read_bytes()).hexdigest(), inputs[4], hashlib.sha256(inputs[4].read_bytes()).hexdigest())
+        sidecar(
+            inputs[0],
+            inputs[1],
+            inputs[2],
+            new_profile_pin,
+            inputs[4],
+            new_review_pin,
+        )
 
 
 def test_digest_snapshot_and_catalog_coverage_rejected(inputs):
