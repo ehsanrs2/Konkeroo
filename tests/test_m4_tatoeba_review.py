@@ -253,7 +253,7 @@ def test_unknown_sense_duplicate_decision_and_candidate_tampering_rejected(input
 def test_digest_and_license_lineage_are_enforced(inputs):
     import json
 
-    cp, cpin, rp, rpin = inputs
+    cp, _, rp, rpin = inputs
     with pytest.raises(ValueError, match="digest"):
         review(cp, "0" * 64, rp, rpin)
 
