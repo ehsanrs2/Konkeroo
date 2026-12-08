@@ -38,10 +38,10 @@ def _text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-def _profile(value, pin, snapshot):
+def _profile(value, snapshot):
     if (
         value.get("version") != "affix-candidates-v1"
-        or value.get("profile_sha256") is None
+        or not _text(value.get("profile_sha256"))
         or value.get("snapshot_sha256") != snapshot
         or type(value.get("pattern_count")) is not int
         or not isinstance(value.get("patterns"), list)
@@ -145,7 +145,14 @@ def sidecar(catalog_path, catalog_pin, profile_path, profile_pin, review_path, r
         or not isinstance(review["entries"], list)
     ):
         raise ValueError("Incompatible morphology review")
-    patterns = _profile(profile, profile_pin, catalog["snapshot_sha256"])
+    patterns = _profile(profile, catalog["snapshot_sha256"])
+    if any(
+        not _text(sense.get("sense_id"))
+        or not _text(sense.get("headword"))
+        or sense.get("pos") not in POS
+        for sense in catalog["senses"]
+    ):
+        raise ValueError("Invalid catalog sense identity")
     senses = _index(catalog["senses"], ("sense_id",))
     entries = _index(review["entries"], ("sense_id",))
     if len(senses) != catalog["sense_count"] or set(senses) != set(entries):
