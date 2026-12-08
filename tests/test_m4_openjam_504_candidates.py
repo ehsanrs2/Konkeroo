@@ -49,7 +49,15 @@ def inputs(tmp_path, monkeypatch):
                         "part_of_speech": "noun",
                         "sense_order": 1,
                         "definition_en": f"Definition for {headword}.",
-                        "example_en": f"The {headword} appears in context today.",
+                        "example_en": (
+                            "They use this term in context today."
+                            if index == 0
+                            else (
+                                f"The {headword} appears, and {headword} matters today."
+                                if index == 1
+                                else f"The {headword} appears in context today."
+                            )
+                        ),
                     }
                 ],
             }
@@ -116,14 +124,22 @@ def test_pinned_504_import_has_full_candidate_coverage(inputs):
         "senses_with_english_examples": 504,
         "senses_with_persian_meanings": 504,
         "senses_with_persian_examples": 504,
-        "english_examples_with_exact_headword_once": 504,
-        "english_examples_without_exact_headword": 0,
-        "english_examples_with_multiple_exact_headword_occurrences": 0,
+        "english_examples_with_exact_headword_once": 502,
+        "english_examples_without_exact_headword": 1,
+        "english_examples_with_multiple_exact_headword_occurrences": 1,
     }
     assert pack["status"] == "NEEDS_OWNER_AND_PEDAGOGICAL_REVIEW"
     assert pack["translation_review_status"] == "CONFLICTING_UPSTREAM_DOCUMENTATION"
     assert pack["words"][0]["headword"] == "terma"
-    assert pack["words"][0]["senses"][0]["english_example_status"] == "EXACT_HEADWORD_ONCE"
+    assert (
+        pack["words"][0]["senses"][0]["english_example_status"]
+        == "NEEDS_FORM_AND_CONTEXT_REVIEW"
+    )
+    assert (
+        pack["words"][1]["senses"][0]["english_example_status"]
+        == "NEEDS_FORM_AND_CONTEXT_REVIEW"
+    )
+    assert pack["words"][2]["senses"][0]["english_example_status"] == "EXACT_HEADWORD_ONCE"
     assert pack["words"][-1]["lesson"] == "lesson-42"
     assert pack["source"]["license_declared"] == "MIT"
     assert pack["source"]["book_source_license_file_present"] is False
