@@ -306,6 +306,8 @@ def _write_private_pair(headwords_path, candidates_path, inventory, candidates):
     if headwords_path.resolve() == candidates_path.resolve():
         raise ValueError("Output paths must be different")
     created = []
+    head_fd = None
+    candidates_fd = None
     try:
         head_fd = os.open(headwords_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         created.append(headwords_path)
@@ -313,15 +315,21 @@ def _write_private_pair(headwords_path, candidates_path, inventory, candidates):
             candidates_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
         )
         created.append(candidates_path)
-        with os.fdopen(head_fd, "wb") as stream:
-            stream.write(_json_bytes(inventory))
-        with os.fdopen(candidates_fd, "wb") as stream:
-            stream.write(_json_bytes(candidates))
+        with ExitStack() as stack:
+            head_stream = stack.enter_context(os.fdopen(head_fd, "wb"))
+            head_fd = None
+            candidates_stream = stack.enter_context(os.fdopen(candidates_fd, "wb"))
+            candidates_fd = None
+            head_stream.write(_json_bytes(inventory))
+            candidates_stream.write(_json_bytes(candidates))
     except Exception:
-        for path in created:
-            path.unlink(missing_ok=True)
+        if head_fd is not None:
+            os.close(head_fd)
+        if candidates_fd is not None:
+            os.close(candidates_fd)
+        for output_path in created:
+            output_path.unlink(missing_ok=True)
         raise
-
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
