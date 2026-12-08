@@ -192,7 +192,7 @@ def test_partial_review_preserves_unreviewed_candidates(inputs):
         ("ACCEPT", "MATCHES_SENSE", "ACCURATE", "UNREVIEWED", "SUITABLE"),
         ("REJECT", "MATCHES_SENSE", "ACCURATE", "COMPATIBLE", "SUITABLE"),
         ("HOLD", "MISMATCH", "UNREVIEWED", "UNREVIEWED", "UNREVIEWED"),
-        ("HOLD", "UNREVIEWED", "ACCURATE", "COMPATIBLE", "SUITABLE"),
+        ("HOLD", "MATCHES_SENSE", "ACCURATE", "COMPATIBLE", "SUITABLE"),
     ],
 )
 def test_decision_requires_consistent_review_states(
