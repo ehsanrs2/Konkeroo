@@ -381,8 +381,18 @@ def main(argv=None):
         fd = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "wb") as stream:
             stream.write(_json_bytes(result))
-    except (OSError, ValueError, TypeError, KeyError, csv.Error, tarfile.TarError, sqlite3.Error) as exc:
-        sys.stderr.write(f"Tatoeba candidate extraction failed ({type(exc).__name__}); check inputs.\\n")
+    except (
+        OSError,
+        ValueError,
+        TypeError,
+        KeyError,
+        csv.Error,
+        tarfile.TarError,
+        sqlite3.Error,
+    ) as exc:
+        sys.stderr.write(
+            f"Tatoeba candidate extraction failed ({type(exc).__name__}); check inputs.\n"
+        )
         return 1
     print(
         f"Tatoeba candidates: {result['candidate_count']} pairs for "
