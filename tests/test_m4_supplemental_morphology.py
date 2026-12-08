@@ -183,9 +183,19 @@ def test_digest_snapshot_and_catalog_coverage_rejected(inputs):
 
     catalog = json.loads(inputs[0].read_bytes())
     catalog["snapshot_sha256"] = "different"
-    _write(inputs[0], catalog)
+    new_catalog_pin = _write(inputs[0], catalog)
+    review = json.loads(inputs[4].read_bytes())
+    review["catalog_sha256"] = new_catalog_pin
+    new_review_pin = _write(inputs[4], review)
     with pytest.raises(ValueError, match="Incompatible pinned affix"):
-        sidecar(inputs[0], hashlib.sha256(inputs[0].read_bytes()).hexdigest(), *inputs[2:])
+        sidecar(
+            inputs[0],
+            new_catalog_pin,
+            inputs[2],
+            inputs[3],
+            inputs[4],
+            new_review_pin,
+        )
 
 
 def test_cli_is_deterministic_private_and_exclusive(inputs, tmp_path, capsys):
