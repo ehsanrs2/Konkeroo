@@ -51,7 +51,8 @@ root="$HOME/konkeroo-private"
 mkdir -p "$root/sources/openjam" "$root/sources/504-word-list"
 
 openjam="https://raw.githubusercontent.com/amirj4m/openjam/e05622665494f18d414190b5f738dc1eb4b414fa"
-wordlist="https://raw.githubusercontent.com/shahsuvarli/504-essential-words/587cf5f6b16b2729cee47dcec3364a09df81c1ef"
+wordlist="https://raw.githubusercontent.com/shahsuvarli/504-essential-words"
+wordlist_commit="587cf5f6b16b2729cee47dcec3364a09df81c1ef"
 
 curl -fL "$openjam/LICENSE" -o "$root/sources/openjam/LICENSE"
 curl -fL "$openjam/ATTRIBUTION.md" -o "$root/sources/openjam/ATTRIBUTION.md"
@@ -61,7 +62,7 @@ curl -fL "$openjam/data/json/words_en.json" -o "$root/sources/openjam/words_en.j
 curl -fL "$openjam/data/json/translations_fa.json" -o "$root/sources/openjam/translations_fa.json"
 curl -fL "$openjam/INTEGRATION.md" -o "$root/sources/openjam/INTEGRATION.md"
 curl -fL "$openjam/books/README.md" -o "$root/sources/openjam/books-README.md"
-curl -fL "$wordlist/README.md" -o "$root/sources/504-word-list/README.md"
+curl -fL "$wordlist/$wordlist_commit/README.md" -o "$root/sources/504-word-list/README.md"
 
 uv run --dev python -m english_exam.m4_openjam_504_candidates \
   --license "$root/sources/openjam/LICENSE" \
