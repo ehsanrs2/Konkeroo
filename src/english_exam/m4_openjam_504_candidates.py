@@ -22,6 +22,17 @@ EXPECTED_LESSONS = 42
 WORDS_PER_LESSON = 12
 EXPECTED_SENSES = 1046
 GIT_BLOB_SHA1 = re.compile(r"[0-9a-f]{40}")
+UPSTREAM_PATHS = {
+    "license": "LICENSE",
+    "attribution": "ATTRIBUTION.md",
+    "book_meta": "books/504-essential/meta.json",
+    "book_words": "books/504-essential/words.json",
+    "words_en": "data/json/words_en.json",
+    "translations_fa": "data/json/translations_fa.json",
+    "integration": "INTEGRATION.md",
+    "books_readme": "books/README.md",
+    "word_list_readme": "README.md",
+}
 PINNED_BLOBS = {
     "license": "2955ed0e2a3f4123c9c4154722ba2b0de2538f55",
     "attribution": "3fcb7b4259a5caf5f8d3cff1ab1b4fa48143f4e9",
@@ -80,7 +91,7 @@ def _read_pinned(name, path):
     if GIT_BLOB_SHA1.fullmatch(expected) is None or actual != expected:
         raise ValueError(f"Upstream blob mismatch: {name}")
     return data, {
-        "path": name,
+        "path": UPSTREAM_PATHS[name],
         "git_blob_sha1": actual,
         "sha256": hashlib.sha256(data).hexdigest(),
         "bytes": len(data),
