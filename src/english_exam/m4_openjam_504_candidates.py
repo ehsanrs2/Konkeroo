@@ -1,12 +1,12 @@
 """Build private, pinned candidate data from Openjam's 504 Essential book layer."""
 
 import argparse
-from contextlib import ExitStack
 import hashlib
 import json
 import os
 import re
 import sys
+from contextlib import ExitStack
 from pathlib import Path
 
 from english_exam.m4_context_bank import TOKEN
@@ -77,7 +77,7 @@ def _read_pinned(name, path):
     data = path.read_bytes()
     actual = _git_blob_sha1(data)
     expected = PINNED_BLOBS[name]
-    if actual != expected:
+    if GIT_BLOB_SHA1.fullmatch(expected) is None or actual != expected:
         raise ValueError(f"Upstream blob mismatch: {name}")
     return data, {
         "path": name,
@@ -147,6 +147,7 @@ def build_candidates(paths, openjam_commit=OPENJAM_COMMIT, word_list_commit=WORD
             or not isinstance(row["english"], str)
             or row["english"] != row["english"].lower()
             or not _nonempty(row["english"])
+            or TOKEN.fullmatch(row["english"]) is None
             or row["english"] in seen_words
             or not isinstance(row["group"], str)
             or not row["group"].startswith("lesson-")
@@ -355,6 +356,7 @@ def _write_private_pair(headwords_path, candidates_path, inventory, candidates):
         for output_path in created:
             output_path.unlink(missing_ok=True)
         raise
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
