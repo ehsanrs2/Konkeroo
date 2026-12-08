@@ -224,6 +224,7 @@ def build_candidates(paths, openjam_commit=OPENJAM_COMMIT, word_list_commit=WORD
         raise ValueError("Unexpected pinned 504 sense count")
 
     translations_by_sense = {}
+    seen_translation_ids = set()
     for translation in translations:
         if (
             isinstance(translation, dict)
@@ -235,10 +236,12 @@ def build_candidates(paths, openjam_commit=OPENJAM_COMMIT, word_list_commit=WORD
                 raise ValueError("Duplicate Persian translation for 504 sense")
             if (
                 not _nonempty(translation.get("id"))
+                or translation["id"] in seen_translation_ids
                 or not _nonempty(translation.get("meaning"))
                 or not _nonempty(translation.get("example"))
             ):
                 raise ValueError("Incomplete Persian translation candidate")
+            seen_translation_ids.add(translation["id"])
             translations_by_sense[sense_id] = translation
     if set(translations_by_sense) != set(selected_senses):
         raise ValueError("Persian meaning or example missing for a 504 sense")
