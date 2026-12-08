@@ -1,4 +1,3 @@
-import hashlib
 import json
 import stat
 
@@ -167,7 +166,7 @@ def test_source_revision_blob_and_provenance_pins_are_enforced(inputs):
         )
 
 
-def test_missing_sense_translation_and_invalid_lesson_are_rejected(inputs):
+def test_invalid_lesson_order_is_rejected(inputs):
     paths, blobs = inputs
     book = json.loads(paths["book_words"].read_bytes())
     book["words"][0]["order"] = 2
