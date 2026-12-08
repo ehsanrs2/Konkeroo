@@ -80,6 +80,9 @@ The [supplemental morphology sidecar](M4_SUPPLEMENTAL_MORPHOLOGY.md) (#187) atta
 
 The [offline Tatoeba sentence candidate extractor](M4_TATOEBA_CANDIDATES.md) (#187) parses pinned detailed-sentence, link, base-lineage and CC0 exports; preserves per-sentence authors, URLs and licenses; and emits bounded English/Persian pairs for human sense review. No textbook sentences, actual Tatoeba data or learning units are committed. Local export execution and bilingual review remain pending.
 
+
+The [Tatoeba candidate review sidecar](M4_TATOEBA_REVIEW.md) (#187) records separate human sense, translation, rights and suitability decisions against exact candidate-packet pins. ACCEPT requires all positive checks; partial review preserves unreviewed candidates. Accepted pairs retain per-sentence attribution and licenses; no learning units or runtime adoption.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.
