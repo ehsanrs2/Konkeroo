@@ -68,12 +68,8 @@ def inputs(tmp_path, monkeypatch):
                 "example": f"جملهٔ نمونهٔ {index}.",
             }
         )
-    attribution_doc = "\n".join(
-        [
-            "v0.1.0 (planned)",
-            "Each batch is reviewed by a native speaker before inclusion.",
-        ]
-    ) + "\n"
+    attribution_review = "Each batch is reviewed by a native speaker before inclusion."
+    attribution_doc = f"v0.1.0 (planned)\n{attribution_review}\n"
     files = {
         "license": "MIT License\nPermission is hereby granted, free of charge.\n",
         "attribution": attribution_doc,
