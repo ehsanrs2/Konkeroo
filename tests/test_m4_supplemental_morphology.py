@@ -209,9 +209,18 @@ def test_digest_snapshot_and_catalog_coverage_rejected(inputs):
 def test_cli_is_deterministic_private_and_exclusive(inputs, tmp_path, capsys):
     catalog, cpin, profile, ppin, review, rpin = inputs
     argv = [
-        "--catalog", str(catalog), "--catalog-sha256", cpin,
-        "--affix-profile", str(profile), "--affix-profile-sha256", ppin,
-        "--review", str(review), "--review-sha256", rpin,
+        "--catalog",
+        str(catalog),
+        "--catalog-sha256",
+        cpin,
+        "--affix-profile",
+        str(profile),
+        "--affix-profile-sha256",
+        ppin,
+        "--review",
+        str(review),
+        "--review-sha256",
+        rpin,
     ]
     first, second = tmp_path / "first.json", tmp_path / "second.json"
     assert main([*argv, "--output", str(first)]) == 0
