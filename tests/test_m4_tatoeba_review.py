@@ -71,7 +71,14 @@ def _decision(candidate, sense_id, decision, semantic, translation, rights, suit
 def inputs(tmp_path):
     candidates = [
         _candidate("rebuild", ["rebuild-verb"], 1, 2, "They rebuild the old bridge today."),
-        _candidate("readable", ["readable-adj"], 3, 4, "The readable label is on the package.", "CC0 1.0"),
+        _candidate(
+            "readable",
+            ["readable-adj"],
+            3,
+            4,
+            "The readable label is on the package.",
+            "CC0 1.0",
+        ),
         _candidate(
             "plant",
             ["plant-factory", "plant-living"],
@@ -235,7 +242,12 @@ def test_unknown_sense_duplicate_decision_and_candidate_tampering_rejected(input
     packet["candidates"][0]["english"]["headword_span"] = [0, 1]
     cp.write_bytes(_json_bytes(packet))
     with pytest.raises(ValueError, match="span"):
-        review(cp, hashlib.sha256(cp.read_bytes()).hexdigest(), rp, hashlib.sha256(rp.read_bytes()).hexdigest())
+        review(
+            cp,
+            hashlib.sha256(cp.read_bytes()).hexdigest(),
+            rp,
+            hashlib.sha256(rp.read_bytes()).hexdigest(),
+        )
 
 
 def test_digest_and_license_lineage_are_enforced(inputs):
