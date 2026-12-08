@@ -189,12 +189,12 @@ def build_candidates(paths, openjam_commit=OPENJAM_COMMIT, word_list_commit=WORD
                 or sense.get("part_of_speech") not in {"noun", "verb", "adjective", "adverb"}
                 or type(sense.get("sense_order")) is not int
                 or sense["sense_order"] < 1
-                or sense["sense_order"] in sense_orders
+                or (sense["part_of_speech"], sense["sense_order"]) in sense_orders
                 or not _nonempty(sense.get("definition_en"))
                 or not _nonempty(sense.get("example_en"))
             ):
                 raise ValueError("Invalid or duplicate Openjam sense")
-            sense_orders.add(sense["sense_order"])
+            sense_orders.add((sense["part_of_speech"], sense["sense_order"]))
             selected_senses[sense["id"]] = sense
     if len(selected_senses) != EXPECTED_SENSES:
         raise ValueError("Unexpected pinned 504 sense count")
@@ -221,14 +221,20 @@ def build_candidates(paths, openjam_commit=OPENJAM_COMMIT, word_list_commit=WORD
 
     candidate_words = []
     exact_example_count = 0
+    zero_occurrence_count = 0
+    multiple_occurrence_count = 0
     for book_row in ordered_words:
         word = words_by_english[book_row["english"]]
         senses = []
-        for sense in sorted(word["senses"], key=lambda row: row["sense_order"]):
+        for sense in sorted(
+            word["senses"], key=lambda row: (row["sense_order"], row["part_of_speech"])
+        ):
             translation = translations_by_sense[sense["id"]]
             example_tokens = [match.group().lower() for match in TOKEN.finditer(sense["example_en"])]
             exact_count = example_tokens.count(book_row["english"])
             exact_example_count += exact_count == 1
+            zero_occurrence_count += exact_count == 0
+            multiple_occurrence_count += exact_count > 1
             senses.append(
                 {
                     "source_sense_id": sense["id"],
@@ -295,6 +301,8 @@ def build_candidates(paths, openjam_commit=OPENJAM_COMMIT, word_list_commit=WORD
             "senses_with_persian_meanings": len(translations_by_sense),
             "senses_with_persian_examples": len(translations_by_sense),
             "english_examples_with_exact_headword_once": exact_example_count,
+            "english_examples_without_exact_headword": zero_occurrence_count,
+            "english_examples_with_multiple_exact_headword_occurrences": multiple_occurrence_count,
         },
         "words": candidate_words,
     }
