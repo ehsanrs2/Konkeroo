@@ -1,6 +1,7 @@
 """Build private, pinned candidate data from Openjam's 504 Essential book layer."""
 
 import argparse
+from contextlib import ExitStack
 import hashlib
 import json
 import os
@@ -51,13 +52,13 @@ def _unique_object(pairs):
     return result
 
 
-def _json(path):
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
+def _json(data):
+    return json.loads(data.decode("utf-8"), object_pairs_hook=_unique_object)
 
 
 def _git_blob_sha1(data):
     header = f"blob {len(data)}\0".encode("ascii")
-    return hashlib.sha1(header + data).hexdigest()
+    return hashlib.sha1(header + data, usedforsecurity=False).hexdigest()
 
 
 def _read_pinned(name, path):
@@ -105,10 +106,10 @@ def build_candidates(paths, openjam_commit=OPENJAM_COMMIT, word_list_commit=WORD
     ):
         raise ValueError("Upstream license or provenance evidence changed")
 
-    meta = _json(Path(paths["book_meta"]))
-    book = _json(Path(paths["book_words"]))
-    words = _json(Path(paths["words_en"]))
-    translations = _json(Path(paths["translations_fa"]))
+    meta = _json(raw["book_meta"])
+    book = _json(raw["book_words"])
+    words = _json(raw["words_en"])
+    translations = _json(raw["translations_fa"])
     if (
         meta.get("slug") != "504-essential"
         or meta.get("word_count") != EXPECTED_WORDS
