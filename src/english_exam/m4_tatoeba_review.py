@@ -123,10 +123,7 @@ def _candidate(row):
         raise ValueError("English and translation sentence IDs must differ")
     if _span(english["text"], word) != english["headword_span"]:
         raise ValueError("Tatoeba headword span mismatch")
-    if (
-        english["license"]["id"] == "CC BY 2.0 FR"
-        and translation["license"]["id"] == "CC0 1.0"
-    ):
+    if english["license"]["id"] == "CC BY 2.0 FR" and translation["license"]["id"] == "CC0 1.0":
         raise ValueError("Incompatible CC BY original and CC0 translation")
     return (word, english["sentence_id"], translation["sentence_id"])
 
@@ -243,9 +240,7 @@ def review(candidates_path, candidates_pin, review_path, review_pin):
             raise ValueError(
                 "Acceptance requires semantic, translation, rights and suitability approval"
             )
-        if entry["decision"] == "REJECT" and not any(
-            state in negative for state in states
-        ):
+        if entry["decision"] == "REJECT" and not any(state in negative for state in states):
             raise ValueError("Rejection requires an explicit negative review")
         if entry["decision"] == "HOLD" and (
             any(state in negative for state in states)
