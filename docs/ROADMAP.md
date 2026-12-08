@@ -70,6 +70,8 @@ The [contextual curriculum expansion R2](M4_CONTEXT_EXPANSION_R2.md) (#185) deli
 
 The [supplemental 504 vocabulary source review](M4_SUPPLEMENTAL_504_VOCABULARY.md) (#187) reports 141 exact observed headwords of 504, 41 eligible label matches and six R1 targets from a private descriptive comparison. Source rights and contextual review remain prerequisites; separate supplemental catalog and offline overlap importer proposed. No runtime or ranking change.
 
+The [offline supplemental overlap audit](M4_SUPPLEMENTAL_OVERLAP.md) (#187) recomputes pinned lexical profiles, counts exact observed and eligible external headwords, flags multiple-cluster labels, and reports existing bank overlap without importing content. Real 504 reproduction and rights/semantic review remain pending. No runtime or ranking change.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.
