@@ -240,7 +240,9 @@ def review(candidates_path, candidates_pin, review_path, review_pin):
             "UNSUITABLE",
         )
         if entry["decision"] == "ACCEPT" and states != positive:
-            raise ValueError("Acceptance requires semantic, translation, rights and suitability approval")
+            raise ValueError(
+                "Acceptance requires semantic, translation, rights and suitability approval"
+            )
         if entry["decision"] == "REJECT" and not any(
             state in negative for state in states
         ):
