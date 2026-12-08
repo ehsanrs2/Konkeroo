@@ -68,10 +68,12 @@ def inputs(tmp_path, monkeypatch):
                 "example": f"جملهٔ نمونهٔ {index}.",
             }
         )
-    attribution_doc = (
-        "v0.1.0 (planned)\n"
-        "Each batch is reviewed by a native speaker before inclusion.\n"
-    )
+    attribution_doc = "\n".join(
+        [
+            "v0.1.0 (planned)",
+            "Each batch is reviewed by a native speaker before inclusion.",
+        ]
+    ) + "\n"
     files = {
         "license": "MIT License\nPermission is hereby granted, free of charge.\n",
         "attribution": attribution_doc,
@@ -164,9 +166,7 @@ def test_invalid_lesson_order_is_rejected(inputs):
     paths["book_words"].write_bytes(_json_bytes(book))
     blobs["book_words"] = _git_blob(paths["book_words"].read_bytes())
     with pytest.raises(ValueError, match="order"):
-        importer.build_candidates(
-            paths, openjam_commit="a" * 40, word_list_commit="b" * 40
-        )
+        importer.build_candidates(paths, openjam_commit="a" * 40, word_list_commit="b" * 40)
 
 
 def test_missing_persian_example_is_rejected(inputs):
