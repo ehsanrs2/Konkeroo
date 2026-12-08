@@ -68,6 +68,10 @@ def inputs(tmp_path, monkeypatch):
                 "example": f"جملهٔ نمونهٔ {index}.",
             }
         )
+    attribution_doc = (
+        "v0.1.0 (planned)\n"
+        "Each batch is reviewed by a native speaker before inclusion.\n"
+    )
     files = {
         "license": "MIT License\nPermission is hereby granted, free of charge.\n",
         "attribution": "v0.1.0 (planned)\\nEach batch is reviewed by a native speaker before inclusion.\\n",
@@ -125,8 +129,10 @@ def test_pinned_504_import_has_full_candidate_coverage(inputs):
     assert pack["status"] == "NEEDS_OWNER_AND_PEDAGOGICAL_REVIEW"
     assert pack["translation_review_status"] == "CONFLICTING_UPSTREAM_DOCUMENTATION"
     assert pack["words"][0]["headword"] == "terma"
-    assert pack["words"][0]["senses"][0]["english_example_status"] == "NEEDS_FORM_AND_CONTEXT_REVIEW"
-    assert pack["words"][1]["senses"][0]["english_example_status"] == "NEEDS_FORM_AND_CONTEXT_REVIEW"
+    first_status = pack["words"][0]["senses"][0]["english_example_status"]
+    second_status = pack["words"][1]["senses"][0]["english_example_status"]
+    assert first_status == "NEEDS_FORM_AND_CONTEXT_REVIEW"
+    assert second_status == "NEEDS_FORM_AND_CONTEXT_REVIEW"
     assert pack["words"][2]["senses"][0]["english_example_status"] == "EXACT_HEADWORD_ONCE"
     assert pack["words"][-1]["lesson"] == "lesson-42"
     assert pack["source"]["license_declared"] == "MIT"
