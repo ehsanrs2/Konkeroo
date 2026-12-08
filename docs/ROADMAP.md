@@ -72,6 +72,8 @@ The [supplemental 504 vocabulary source review](M4_SUPPLEMENTAL_504_VOCABULARY.m
 
 The [offline supplemental overlap audit](M4_SUPPLEMENTAL_OVERLAP.md) (#187) recomputes pinned lexical profiles, counts exact observed and eligible external headwords, flags multiple-cluster labels, and reports existing bank overlap without importing content. Real 504 reproduction and rights/semantic review remain pending. No runtime or ranking change.
 
+The [private supplemental sense catalog](M4_SUPPLEMENTAL_CATALOG.md) (#187) validates authored bilingual sentence pairs, multiple source memberships, distinct proposed senses and optional exact-bank-row crosswalks. Local rights declarations and independent semantic review are separate; no imported 504 data or runtime adoption.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.
