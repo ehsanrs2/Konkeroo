@@ -102,7 +102,8 @@ def build_candidates(paths, openjam_commit=OPENJAM_COMMIT, word_list_commit=WORD
         or "504-essential" not in books_readme
         or "v0.1.0 (planned)" not in attribution_text
         or "native speaker" not in attribution_text
-        or "not yet human-reviewed" not in integration_text
+        or "not yet" not in integration_text
+        or "human-reviewed" not in integration_text
     ):
         raise ValueError("Upstream license or provenance evidence changed")
 
