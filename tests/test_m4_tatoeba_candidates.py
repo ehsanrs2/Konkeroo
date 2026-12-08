@@ -79,8 +79,18 @@ def inputs(tmp_path):
     base_rows = [
         [str(sentence_id), str(base_id)]
         for sentence_id, base_id in (
-            (1, 0), (2, 1), (3, 0), (4, 3), (5, 0), (6, 5),
-            (7, 0), (8, 7), (9, 0), (10, 9), (11, 0), (12, 11),
+            (1, 0),
+            (2, 1),
+            (3, 0),
+            (4, 3),
+            (5, 0),
+            (6, 5),
+            (7, 0),
+            (8, 7),
+            (9, 0),
+            (10, 9),
+            (11, 0),
+            (12, 11),
         )
     ]
     link_rows = []
@@ -93,10 +103,7 @@ def inputs(tmp_path):
         ["3", "eng", "The readable label is on the package.", "2024-01-03"],
         ["8", "pes", "آنها طرح قدیمی را با دقت دوباره کار می‌کنند.", "2024-01-08"],
     ]
-    paths = {
-        name: tmp_path / f"{name}.tar.bz2"
-        for name in ("detailed", "links", "base", "cc0")
-    }
+    paths = {name: tmp_path / f"{name}.tar.bz2" for name in ("detailed", "links", "base", "cc0")}
     pins = {
         "detailed": _archive(paths["detailed"], detailed_rows),
         "links": _archive(paths["links"], link_rows),
@@ -159,9 +166,17 @@ def test_direct_translation_pairs_keep_license_and_author_provenance(inputs):
 def test_missing_base_and_cc0_mismatch_are_not_silently_accepted(inputs):
     _, _, paths, _ = inputs
     rows = [
-        ["1", "0"], ["2", "1"], ["3", "0"], ["4", "3"],
-        ["5", "0"], ["6", "5"], ["7", "0"], ["8", "7"],
-        ["9", "0"], ["10", "9"], ["11", "0"],
+        ["1", "0"],
+        ["2", "1"],
+        ["3", "0"],
+        ["4", "3"],
+        ["5", "0"],
+        ["6", "5"],
+        ["7", "0"],
+        ["8", "7"],
+        ["9", "0"],
+        ["10", "9"],
+        ["11", "0"],
     ]
     bad_base = paths["base"].with_name("missing-base.tar.bz2")
     bad_base_pin = _archive(bad_base, rows)
