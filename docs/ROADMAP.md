@@ -83,6 +83,9 @@ The [offline Tatoeba sentence candidate extractor](M4_TATOEBA_CANDIDATES.md) (#1
 
 The [Tatoeba candidate review sidecar](M4_TATOEBA_REVIEW.md) (#187) records separate human sense, translation, rights and suitability decisions against exact candidate-packet pins. ACCEPT requires all positive checks; partial review preserves unreviewed candidates. Accepted pairs retain per-sentence attribution and licenses; no learning units or runtime adoption.
 
+
+The [pinned Openjam 504 importer](M4_OPENJAM_504_CANDIDATES.md) (#187) creates private headword and sense/example candidates from 504 words and 1,046 senses. Its source status stays UNVERIFIED because the underlying word-list provenance and upstream Persian-translation review claims need owner resolution. Exact textbook example sentences are not imported. Descriptive corpus overlap and independent content review precede any curriculum adapter.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.
