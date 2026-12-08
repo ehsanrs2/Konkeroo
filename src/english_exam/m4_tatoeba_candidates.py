@@ -166,9 +166,7 @@ def extract_candidates(
     )
     try:
         languages = {source_language, translation_language}
-        for raw_id, lang, text, username, date_added, date_modified in _rows(
-            detailed_path, 6
-        ):
+        for raw_id, lang, text, username, date_added, date_modified in _rows(detailed_path, 6):
             if lang not in languages:
                 continue
             sentence_id = int(raw_id)
@@ -189,9 +187,7 @@ def extract_candidates(
         }
         translation_ids = {
             row[0]
-            for row in con.execute(
-                "SELECT id FROM sentence WHERE lang=?", (translation_language,)
-            )
+            for row in con.execute("SELECT id FROM sentence WHERE lang=?", (translation_language,))
         }
         for raw_id, raw_base in _rows(base_path, 2):
             sentence_id = int(raw_id)
@@ -207,14 +203,13 @@ def extract_candidates(
                 "UPDATE sentence SET base_id=?, base_seen=1 WHERE id=? AND base_seen=0",
                 (base_id, sentence_id),
             ).rowcount
-            if updated == 0 and con.execute(
-                "SELECT 1 FROM sentence WHERE id=?", (sentence_id,)
-            ).fetchone():
+            if (
+                updated == 0
+                and con.execute("SELECT 1 FROM sentence WHERE id=?", (sentence_id,)).fetchone()
+            ):
                 raise ValueError("Duplicate Tatoeba base record")
 
-        missing_base = con.execute(
-            "SELECT COUNT(*) FROM sentence WHERE base_seen=0"
-        ).fetchone()[0]
+        missing_base = con.execute("SELECT COUNT(*) FROM sentence WHERE base_seen=0").fetchone()[0]
         if missing_base:
             raise ValueError("Missing Tatoeba base records for selected languages")
 
@@ -280,10 +275,7 @@ def extract_candidates(
             if not translation_text or translation_text != translation_text.strip():
                 continue
             eligible_pairs += 1
-            words = {
-                match.group().lower()
-                for match in TOKEN.finditer(english_text)
-            } & headwords.keys()
+            words = {match.group().lower() for match in TOKEN.finditer(english_text)} & headwords.keys()
             for word in sorted(words):
                 try:
                     span = _span(english_text, word)
@@ -322,11 +314,7 @@ def extract_candidates(
         con.close()
         raise
 
-    candidates = [
-        row
-        for word in sorted(selected)
-        for row in selected[word]
-    ]
+    candidates = [row for word in sorted(selected) for row in selected[word]]
     return {
         "version": VERSION,
         "status": "CANDIDATE_NEEDS_SEMANTIC_REVIEW",
