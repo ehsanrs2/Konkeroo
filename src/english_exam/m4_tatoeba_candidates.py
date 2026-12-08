@@ -12,7 +12,7 @@ import tarfile
 from collections import defaultdict
 from pathlib import Path
 
-from english_exam.m4_context_bank import _load, _span
+from english_exam.m4_context_bank import TOKEN, _load, _span
 from english_exam.m4_unit_lexical_profile import _json_bytes
 
 VERSION = "tatoeba-sentence-candidates-v1"
@@ -275,7 +275,7 @@ def extract_candidates(
             eligible_pairs += 1
             words = {
                 match.group().lower()
-                for match in re.finditer(r"[A-Za-z]+(?:['-][A-Za-z]+)*", english_text)
+                for match in TOKEN.finditer(english_text)
             } & headwords.keys()
             for word in sorted(words):
                 try:
