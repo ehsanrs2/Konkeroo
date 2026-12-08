@@ -1,0 +1,207 @@
+import csv
+import hashlib
+import io
+import json
+import stat
+import tarfile
+
+import pytest
+
+from english_exam.m4_tatoeba_candidates import extract_candidates, main
+from english_exam.m4_unit_lexical_profile import _json_bytes
+
+
+def _archive(path, rows):
+    stream = io.StringIO(newline="")
+    writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
+    writer.writerows(rows)
+    payload = stream.getvalue().encode("utf-8")
+    with tarfile.open(path, "w:bz2") as archive:
+        info = tarfile.TarInfo("data.csv")
+        info.size = len(payload)
+        archive.addfile(info, io.BytesIO(payload))
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.fixture
+def inputs(tmp_path):
+    catalog = {
+        "version": "supplemental-sense-catalog-v1",
+        "status": "ASSISTANT_PROVISIONAL",
+        "scope": "PRIVATE_AUTHORING_ONLY",
+        "snapshot_sha256": "exam-snapshot",
+        "sense_count": 3,
+        "senses": [
+            {"sense_id": "rebuild-verb", "headword": "rebuild", "pos": "Verb"},
+            {"sense_id": "readable-adj", "headword": "readable", "pos": "Adjective"},
+            {"sense_id": "repaint-verb", "headword": "repaint", "pos": "Verb"},
+        ],
+    }
+    catalog_path = tmp_path / "catalog.json"
+    catalog_path.write_bytes(_json_bytes(catalog))
+    catalog_pin = hashlib.sha256(catalog_path.read_bytes()).hexdigest()
+
+    detailed_rows = [
+        ["1", "eng", "They rebuild the old bridge today.", "alice", "2020-01-01", "2024-01-01"],
+        ["2", "pes", "آنها پل قدیمی را امروز بازسازی می‌کنند.", "bob", "2020-01-02", "2024-01-02"],
+        ["3", "eng", "The readable label is on the package.", "carol", "2020-01-03", "2024-01-03"],
+        ["4", "pes", "برچسب خوانا روی بسته است.", "dave", "2020-01-04", "2024-01-04"],
+        ["5", "eng", "They repaint the wall every year.", "", "2020-01-05", "2024-01-05"],
+        ["6", "pes", "آنها هر سال دیوار را رنگ‌آمیزی می‌کنند.", "frank", "2020-01-06", "2024-01-06"],
+        ["7", "eng", "They rework the old design carefully.", "erin", "2020-01-07", "2024-01-07"],
+        ["8", "pes", "آنها طرح قدیمی را با دقت دوباره کار می‌کنند.", "george", "2020-01-08", "2024-01-08"],
+        ["9", "eng", "We rebuild and rebuild the bridge today.", "hannah", "2020-01-09", "2024-01-09"],
+        ["10", "pes", "ما امروز پل را دوباره بازسازی می‌کنیم.", "ian", "2020-01-10", "2024-01-10"],
+        ["11", "eng", "Rebuild it now.", "john", "2020-01-11", "2024-01-11"],
+        ["12", "pes", "همین حالا آن را بازسازی کن.", "kyle", "2020-01-12", "2024-01-12"],
+        ["13", "fra", "Ignore this French sentence.", "luc", "2020-01-13", "2024-01-13"],
+    ]
+    base_rows = [
+        [str(sentence_id), str(base_id)]
+        for sentence_id, base_id in (
+            (1, 0), (2, 1), (3, 0), (4, 3), (5, 0), (6, 5),
+            (7, 0), (8, 7), (9, 0), (10, 9), (11, 0), (12, 11),
+        )
+    ]
+    link_rows = []
+    for english_id, translation_id in ((1, 2), (3, 4), (5, 6), (7, 8), (9, 10), (11, 12)):
+        link_rows.extend(
+            [[str(english_id), str(translation_id)], [str(translation_id), str(english_id)]]
+        )
+    link_rows.append(["1", "2"])
+    cc0_rows = [
+        ["3", "eng", "The readable label is on the package.", "2024-01-03"],
+        ["8", "pes", "آنها طرح قدیمی را با دقت دوباره کار می‌کنند.", "2024-01-08"],
+    ]
+    paths = {
+        name: tmp_path / f"{name}.tar.bz2"
+        for name in ("detailed", "links", "base", "cc0")
+    }
+    pins = {
+        "detailed": _archive(paths["detailed"], detailed_rows),
+        "links": _archive(paths["links"], link_rows),
+        "base": _archive(paths["base"], base_rows),
+        "cc0": _archive(paths["cc0"], cc0_rows),
+    }
+    return catalog_path, catalog_pin, paths, pins
+
+
+def _run(inputs, **overrides):
+    catalog, catalog_pin, paths, pins = inputs
+    args = {
+        "catalog_path": catalog,
+        "catalog_pin": catalog_pin,
+        "detailed_path": paths["detailed"],
+        "detailed_pin": pins["detailed"],
+        "links_path": paths["links"],
+        "links_pin": pins["links"],
+        "base_path": paths["base"],
+        "base_pin": pins["base"],
+        "cc0_path": paths["cc0"],
+        "cc0_pin": pins["cc0"],
+        "source_release": "synthetic-2026-12-08",
+        "source_language": "eng",
+        "translation_language": "pes",
+        "max_per_headword": 5,
+    }
+    args.update(overrides)
+    return extract_candidates(**args)
+
+
+def test_direct_translation_pairs_keep_license_and_author_provenance(inputs):
+    result = _run(inputs)
+    assert result["pairs_examined"] == 6
+    assert result["eligible_pairs"] == 4
+    assert result["license_incompatible_pairs"] == 1
+    assert result["pairs_missing_required_author_attribution"] == 1
+    assert result["ambiguous_or_invalid_headword_occurrences"] == 2
+    assert result["candidate_count"] == 2
+    assert result["headwords_with_candidates"] == 2
+    assert result["headwords_without_candidates"] == 1
+    rows = {row["headword"]: row for row in result["candidates"]}
+    assert set(rows) == {"rebuild", "readable"}
+    rebuild = rows["rebuild"]
+    assert rebuild["candidate_sense_ids"] == ["rebuild-verb"]
+    assert rebuild["english"]["author"] == "alice"
+    assert rebuild["english"]["license"]["id"] == "CC BY 2.0 FR"
+    assert rebuild["english"]["license"]["attribution_required"] is True
+    assert rebuild["translation"]["author"] == "bob"
+    assert rebuild["translation"]["url"].endswith("/2")
+    readable = rows["readable"]
+    assert readable["english"]["license"]["id"] == "CC0 1.0"
+    assert readable["english"]["license"]["attribution_required"] is False
+    assert readable["translation"]["license"]["id"] == "CC BY 2.0 FR"
+    assert readable["translation"]["author"] == "dave"
+    assert result["status"] == "CANDIDATE_NEEDS_SEMANTIC_REVIEW"
+    assert result == _run(inputs)
+
+
+def test_missing_base_and_cc0_mismatch_are_not_silently_accepted(inputs):
+    catalog, catalog_pin, paths, pins = inputs
+    rows = [
+        ["1", "0"], ["2", "1"], ["3", "0"], ["4", "3"],
+        ["5", "0"], ["6", "5"], ["7", "0"], ["8", "7"],
+        ["9", "0"], ["10", "9"], ["11", "0"],
+    ]
+    bad_base = paths["base"].with_name("missing-base.tar.bz2")
+    bad_base_pin = _archive(bad_base, rows)
+    with pytest.raises(ValueError, match="Missing Tatoeba base"):
+        _run(inputs, base_path=bad_base, base_pin=bad_base_pin)
+
+    bad_cc0 = paths["cc0"].with_name("bad-cc0.tar.bz2")
+    bad_cc0_pin = _archive(
+        bad_cc0,
+        [["3", "eng", "changed sentence", "2024-01-03"]],
+    )
+    with pytest.raises(ValueError, match="does not match"):
+        _run(inputs, cc0_path=bad_cc0, cc0_pin=bad_cc0_pin)
+
+
+def test_archive_digest_catalog_and_limits_are_pinned(inputs):
+    with pytest.raises(ValueError, match="digest"):
+        _run(inputs, detailed_pin="0" * 64)
+    with pytest.raises(ValueError, match="digest"):
+        _run(inputs, catalog_pin="0" * 64)
+    with pytest.raises(ValueError, match="language"):
+        _run(inputs, translation_language="Persian")
+    with pytest.raises(ValueError, match="limit"):
+        _run(inputs, max_per_headword=51)
+
+
+def test_cli_is_deterministic_private_and_exclusive(inputs, tmp_path, capsys):
+    catalog, catalog_pin, paths, pins = inputs
+    argv = [
+        "--catalog", str(catalog),
+        "--catalog-sha256", catalog_pin,
+        "--sentences-detailed", str(paths["detailed"]),
+        "--sentences-detailed-sha256", pins["detailed"],
+        "--links", str(paths["links"]),
+        "--links-sha256", pins["links"],
+        "--sentences-base", str(paths["base"]),
+        "--sentences-base-sha256", pins["base"],
+        "--sentences-cc0", str(paths["cc0"]),
+        "--sentences-cc0-sha256", pins["cc0"],
+        "--source-release", "synthetic-2026-12-08",
+        "--translation-language", "pes",
+    ]
+    first, second = tmp_path / "first.json", tmp_path / "second.json"
+    assert main([*argv, "--output", str(first)]) == 0
+    assert main([*argv, "--output", str(second)]) == 0
+    assert first.read_bytes() == second.read_bytes()
+    assert stat.S_IMODE(first.stat().st_mode) == 0o600
+    assert main([*argv, "--output", str(first)]) == 1
+    captured = capsys.readouterr()
+    assert "rebuild" not in captured.out
+    assert str(tmp_path) not in captured.err
+
+
+def test_archive_requires_single_tsv_member(tmp_path):
+    path = tmp_path / "two-files.tar.bz2"
+    with tarfile.open(path, "w:bz2") as archive:
+        for name in ("a.csv", "b.csv"):
+            payload = b"1\teng\ttext\tuser\tdate\tdate\n"
+            info = tarfile.TarInfo(name)
+            info.size = len(payload)
+            archive.addfile(info, io.BytesIO(payload))
+    with pytest.raises(ValueError, match="one TSV"):
+        list(__import__("english_exam.m4_tatoeba_candidates", fromlist=["_rows"])._rows(path, 6))
