@@ -77,6 +77,9 @@ The [private supplemental sense catalog](M4_SUPPLEMENTAL_CATALOG.md) (#187) vali
 
 The [supplemental morphology sidecar](M4_SUPPLEMENTAL_MORPHOLOGY.md) (#187) attaches exact reviewed affix-profile members to every supplemental sense, with explicit base/derived POS, base meaning, spans and unresolved reasons. It does not infer from substrings or create learning units. Real source authoring and independent morphological review remain pending.
 
+
+The [offline Tatoeba sentence candidate extractor](M4_TATOEBA_CANDIDATES.md) (#187) parses pinned detailed-sentence, link, base-lineage and CC0 exports; preserves per-sentence authors, URLs and licenses; and emits bounded English/Persian pairs for human sense review. No textbook sentences, actual Tatoeba data or learning units are committed. Local export execution and bilingual review remain pending.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.
