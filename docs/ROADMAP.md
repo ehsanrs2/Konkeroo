@@ -86,6 +86,8 @@ The [Tatoeba candidate review sidecar](M4_TATOEBA_REVIEW.md) (#187) records sepa
 
 The [pinned Openjam 504 importer](M4_OPENJAM_504_CANDIDATES.md) (#187) creates private headword and sense/example candidates from 504 words and 1,046 senses. Its source status stays UNVERIFIED because the underlying word-list provenance and upstream Persian-translation review claims need owner resolution. Exact textbook example sentences are not imported. Descriptive corpus overlap and independent content review precede any curriculum adapter.
 
+The [external lexical source review](M4_EXTERNAL_LEXICAL_SOURCES.md) (#187) records a digest-pinned Open English WordNet 2025 core release and the public Nonkid 5,000-word dataset declaration. Nonkid's AI-assisted definitions are grounded on OEWN, and its rank ordering traces to wordfreq; the exact CSV snapshot digest, upstream rank licensing review and local archive validation remain pending. No source content or runtime behavior is imported.
+
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
 1. Obtain remaining original keys and exam papers by upload, directly read their source claims and preserve unknown/ambiguous entries. Do not expand OCR or geometry tooling merely to acquire this finite corpus.
