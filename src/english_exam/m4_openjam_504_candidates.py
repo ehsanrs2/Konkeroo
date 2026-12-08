@@ -179,9 +179,8 @@ def build_candidates(paths, openjam_commit=OPENJAM_COMMIT, word_list_commit=WORD
             raise ValueError("504 word order is not contiguous within lessons")
         if lesson_number != (index // WORDS_PER_LESSON) + 1:
             raise ValueError("504 lessons are not in canonical order")
-    if (
-        len(group_counts) != EXPECTED_LESSONS
-        or any(count != WORDS_PER_LESSON for count in group_counts.values())
+    if len(group_counts) != EXPECTED_LESSONS or any(
+        count != WORDS_PER_LESSON for count in group_counts.values()
     ):
         raise ValueError("Expected 42 complete lessons of 12 words")
 
@@ -351,9 +350,7 @@ def _write_private_pair(headwords_path, candidates_path, inventory, candidates):
     try:
         head_fd = os.open(headwords_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         created.append(headwords_path)
-        candidates_fd = os.open(
-            candidates_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
-        )
+        candidates_fd = os.open(candidates_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         created.append(candidates_path)
         with ExitStack() as stack:
             head_stream = stack.enter_context(os.fdopen(head_fd, "wb"))
@@ -403,9 +400,7 @@ def main(argv=None):
         "word_list_readme": args.word_list_readme,
     }
     try:
-        inventory, candidates = build_candidates(
-            paths, args.openjam_commit, args.word_list_commit
-        )
+        inventory, candidates = build_candidates(paths, args.openjam_commit, args.word_list_commit)
         _write_private_pair(
             args.headwords_output,
             args.candidates_output,
