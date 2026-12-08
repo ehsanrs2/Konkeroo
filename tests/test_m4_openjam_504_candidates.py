@@ -74,7 +74,7 @@ def inputs(tmp_path, monkeypatch):
     )
     files = {
         "license": "MIT License\nPermission is hereby granted, free of charge.\n",
-        "attribution": "v0.1.0 (planned)\\nEach batch is reviewed by a native speaker before inclusion.\\n",
+        "attribution": attribution_doc,
         "book_meta": _json_bytes(
             {
                 "slug": "504-essential",
