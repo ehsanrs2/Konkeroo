@@ -1,7 +1,6 @@
 import csv
 import hashlib
 import io
-import json
 import stat
 import tarfile
 
@@ -158,7 +157,7 @@ def test_direct_translation_pairs_keep_license_and_author_provenance(inputs):
 
 
 def test_missing_base_and_cc0_mismatch_are_not_silently_accepted(inputs):
-    catalog, catalog_pin, paths, pins = inputs
+    _, _, paths, _ = inputs
     rows = [
         ["1", "0"], ["2", "1"], ["3", "0"], ["4", "3"],
         ["5", "0"], ["6", "5"], ["7", "0"], ["8", "7"],
