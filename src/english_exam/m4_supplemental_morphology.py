@@ -165,10 +165,7 @@ def sidecar(catalog_path, catalog_pin, profile_path, profile_pin, review_path, r
                 raise ValueError("Invalid reviewed morphology fields")
             morphology = _step(sense, entry, patterns)
         elif entry["status"] == "unresolved":
-            if (
-                set(entry) != UNRESOLVED_FIELDS
-                or entry["reason"] not in UNRESOLVED_REASONS
-            ):
+            if set(entry) != UNRESOLVED_FIELDS or entry["reason"] not in UNRESOLVED_REASONS:
                 raise ValueError("Invalid unresolved morphology record")
             morphology = {"status": "unresolved", "reason": entry["reason"]}
         else:
