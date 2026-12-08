@@ -148,16 +148,25 @@ def review(candidates_path, candidates_pin, review_path, review_pin):
     ):
         raise ValueError("Invalid Tatoeba candidate packet")
     source = candidates["source"]
+    archive_pins = source.get("archive_sha256")
+    languages = candidates["language_codes"]
     if (
-        source.get("source_id") != "tatoeba"
+        set(source) != {"source_id", "release", "downloads_url", "terms_url", "archive_sha256"}
+        or not isinstance(archive_pins, dict)
+        or source.get("source_id") != "tatoeba"
         or not _text(source.get("release"))
-        or set(source.get("archive_sha256", {})) != ARCHIVES
+        or source.get("downloads_url") != "https://tatoeba.org/en/downloads"
+        or source.get("terms_url") != "https://tatoeba.org/en/terms_of_use"
+        or set(archive_pins) != ARCHIVES
         or any(
             not isinstance(pin, str) or HEX_SHA256.fullmatch(pin) is None
-            for pin in source["archive_sha256"].values()
+            for pin in archive_pins.values()
         )
-        or candidates["language_codes"].get("english") != "eng"
-        or not _text(candidates["language_codes"].get("translation"))
+        or languages.get("english") != "eng"
+        or not isinstance(languages.get("translation"), str)
+        or re.fullmatch(r"[a-z]{3}", languages["translation"]) is None
+        or not isinstance(candidates.get("catalog_sha256"), str)
+        or HEX_SHA256.fullmatch(candidates["catalog_sha256"]) is None
     ):
         raise ValueError("Invalid Tatoeba source manifest")
     by_key = {}
@@ -169,9 +178,12 @@ def review(candidates_path, candidates_pin, review_path, review_pin):
     if (
         type(candidates.get("headword_count")) is not int
         or type(candidates.get("headwords_with_candidates")) is not int
-        or candidates["headwords_with_candidates"]
-        != len({key[0] for key in by_key})
-        or candidates["headwords_with_candidates"] + candidates.get("headwords_without_candidates", -1)
+        or type(candidates.get("headwords_without_candidates")) is not int
+        or candidates["headword_count"] < 0
+        or candidates["headwords_with_candidates"] < 0
+        or candidates["headwords_without_candidates"] < 0
+        or candidates["headwords_with_candidates"] != len({key[0] for key in by_key})
+        or candidates["headwords_with_candidates"] + candidates["headwords_without_candidates"]
         != candidates["headword_count"]
     ):
         raise ValueError("Inconsistent Tatoeba candidate counts")
