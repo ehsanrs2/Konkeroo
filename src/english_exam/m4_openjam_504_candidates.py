@@ -377,9 +377,12 @@ def main(argv=None):
         )
         return 1
     counts = candidates["counts"]
+    headwords_sha = hashlib.sha256(args.headwords_output.read_bytes()).hexdigest()
+    candidates_sha = hashlib.sha256(args.candidates_output.read_bytes()).hexdigest()
     print(
         f"Prepared {counts['headwords']} 504 headwords and {counts['senses']} sense candidates; "
-        "rights and pedagogy review required."
+        f"rights and pedagogy review required. headwords_sha256={headwords_sha} "
+        f"candidates_sha256={candidates_sha}"
     )
     return 0
 
