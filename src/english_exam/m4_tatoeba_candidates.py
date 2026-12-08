@@ -30,6 +30,7 @@ TATOEBA_URL = "https://tatoeba.org/en/sentences/show/"
 DOWNLOADS_URL = "https://tatoeba.org/en/downloads"
 TERMS_URL = "https://tatoeba.org/en/terms_of_use"
 LANGUAGE = re.compile(r"[a-z]{3}")
+POS = {"Noun", "Verb", "Adjective", "Adverb"}
 
 
 def _digest(path, expected):
@@ -101,6 +102,7 @@ def extract_candidates(
         or not isinstance(translation_language, str)
         or LANGUAGE.fullmatch(source_language) is None
         or LANGUAGE.fullmatch(translation_language) is None
+        or source_language != "eng"
         or source_language == translation_language
         or type(max_per_headword) is not int
         or not 1 <= max_per_headword <= 50
@@ -128,7 +130,7 @@ def extract_candidates(
             or sense["sense_id"] in sense_ids
             or not isinstance(sense.get("headword"), str)
             or not sense["headword"].islower()
-            or not isinstance(sense.get("pos"), str)
+            or sense.get("pos") not in POS
         ):
             raise ValueError("Invalid supplemental sense identity")
         sense_ids.add(sense["sense_id"])
