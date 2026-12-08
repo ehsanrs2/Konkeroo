@@ -179,18 +179,21 @@ def build_candidates(paths, openjam_commit=OPENJAM_COMMIT, word_list_commit=WORD
 
     selected_senses = {}
     for word in words_by_english.values():
+        sense_orders = set()
         for sense in word["senses"]:
             if (
                 not isinstance(sense, dict)
                 or not _nonempty(sense.get("id"))
                 or sense["id"] in selected_senses
-                or not _nonempty(sense.get("part_of_speech"))
+                or sense.get("part_of_speech") not in {"noun", "verb", "adjective", "adverb"}
                 or type(sense.get("sense_order")) is not int
                 or sense["sense_order"] < 1
+                or sense["sense_order"] in sense_orders
                 or not _nonempty(sense.get("definition_en"))
                 or not _nonempty(sense.get("example_en"))
             ):
                 raise ValueError("Invalid or duplicate Openjam sense")
+            sense_orders.add(sense["sense_order"])
             selected_senses[sense["id"]] = sense
     if len(selected_senses) != EXPECTED_SENSES:
         raise ValueError("Unexpected pinned 504 sense count")
