@@ -447,7 +447,7 @@ def _insert_synsets(
             members = _string_list(record.get("members"), "members", allow_empty=False)
             examples = record.get("example", [])
             if not isinstance(examples, list):
-                raise ValueError("Invalid Synset examples")
+                raise TypeError("Expected Synset examples to be a list")
             if any(not isinstance(item, (str, dict)) for item in examples):
                 raise ValueError("Unsupported Synset example structure")
             con.execute(
@@ -517,7 +517,7 @@ def _insert_entries(
             for source_pos, record in entries.items():
                 normalized_pos = _source_pos(source_pos)
                 if not isinstance(record, dict):
-                    raise ValueError(f"Invalid lexical entry: {lemma}/{source_pos}")
+                    raise TypeError(f"Expected lexical entry object: {lemma}/{source_pos}")
                 senses = record.get("sense")
                 if not isinstance(senses, list) or not senses:
                     raise ValueError(f"Missing lexical senses: {lemma}/{source_pos}")
@@ -536,7 +536,7 @@ def _insert_entries(
                 counters["lexical_entries"] += 1
                 forms = record.get("form", [])
                 if not isinstance(forms, list):
-                    raise ValueError("Invalid lexical form list")
+                    raise TypeError("Expected lexical forms to be a list")
                 if any(not isinstance(item, str) or not item.strip() for item in forms):
                     raise ValueError("Invalid lexical form")
                 if forms:
@@ -547,12 +547,12 @@ def _insert_entries(
                 )
                 pronunciations = record.get("pronunciation", [])
                 if not isinstance(pronunciations, list):
-                    raise ValueError("Invalid pronunciation list")
+                    raise TypeError("Expected pronunciations to be a list")
                 if pronunciations:
                     counters["entries_with_pronunciation"] += 1
                 for index, item in enumerate(pronunciations):
                     if not isinstance(item, dict) or not isinstance(item.get("value"), str):
-                        raise ValueError("Invalid pronunciation record")
+                        raise TypeError("Expected pronunciation records with string values")
                     variety = item.get("variety")
                     if variety is not None and not isinstance(variety, str):
                         raise ValueError("Invalid pronunciation variety")
@@ -564,7 +564,7 @@ def _insert_entries(
                 seen_entry_senses: set[str] = set()
                 for sense_record in senses:
                     if not isinstance(sense_record, dict):
-                        raise ValueError("Invalid lexical Sense record")
+                        raise TypeError("Expected lexical Sense records to be objects")
                     sense_id = sense_record.get("id")
                     synset_id = sense_record.get("synset")
                     if (
