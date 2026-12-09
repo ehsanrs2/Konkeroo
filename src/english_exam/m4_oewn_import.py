@@ -28,12 +28,12 @@ LICENSE_DECLARATION = (
     "OEWN contributions are declared CC BY 4.0; underlying Princeton "
     "WordNet license terms also apply."
 )
-ATTRIBUTION = (
-    "Princeton WordNet; Open English WordNet team. "
-    "Do not imply Princeton endorsement."
-)
+ATTRIBUTION = "Princeton WordNet; Open English WordNet team. Do not imply Princeton endorsement."
 
-ENTRY_FILES = {"entries-0.json", *(f"entries-{letter}.json" for letter in "abcdefghijklmnopqrstuvwxyz")}
+ENTRY_FILES = {
+    "entries-0.json",
+    *(f"entries-{letter}.json" for letter in "abcdefghijklmnopqrstuvwxyz"),
+}
 SYNSET_STEMS = (
     "adj.all",
     "adj.pert",
@@ -369,7 +369,9 @@ def _string_list(value: Any, field: str, *, allow_empty: bool = True) -> list[st
     return value
 
 
-def _relation_targets(record: dict[str, Any], relation_names: tuple[str, ...]) -> list[tuple[str, int, str]]:
+def _relation_targets(
+    record: dict[str, Any], relation_names: tuple[str, ...]
+) -> list[tuple[str, int, str]]:
     rows = []
     for relation in relation_names:
         if relation not in record:
@@ -435,9 +437,7 @@ def _insert_synsets(
     core_fields = {"partOfSpeech", "definition", "example", "members"}
     for filename in sorted(SYNSET_FILES):
         value, raw = _load_member(archive, filename)
-        archive_members.append(
-            (filename, "synset", len(raw), _sha256_bytes(raw))
-        )
+        archive_members.append((filename, "synset", len(raw), _sha256_bytes(raw)))
         for synset_id, record in value.items():
             if not isinstance(synset_id, str) or not synset_id or not isinstance(record, dict):
                 raise ValueError(f"Invalid Synset record in {filename}")
@@ -473,10 +473,7 @@ def _insert_synsets(
             )
             con.executemany(
                 "INSERT INTO synset_member VALUES (?, ?, ?, ?)",
-                [
-                    (synset_id, index, item, item.casefold())
-                    for index, item in enumerate(members)
-                ],
+                [(synset_id, index, item, item.casefold()) for index, item in enumerate(members)],
             )
             for relation, ordinal, target in _relation_targets(record, SYNSET_RELATIONS):
                 if target == synset_id:
@@ -501,9 +498,7 @@ def _insert_entries(
 ) -> None:
     for filename in sorted(ENTRY_FILES):
         value, raw = _load_member(archive, filename)
-        archive_members.append(
-            (filename, "lexical_entries", len(raw), _sha256_bytes(raw))
-        )
+        archive_members.append((filename, "lexical_entries", len(raw), _sha256_bytes(raw)))
         for lemma, entries in value.items():
             if not isinstance(lemma, str) or not lemma.strip() or not isinstance(entries, dict):
                 raise ValueError(f"Invalid lemma record in {filename}")
@@ -615,8 +610,7 @@ def _actual_counts(
         )
     }
     multi_pos = con.execute(
-        "SELECT COUNT(*) FROM ("
-        "SELECT lemma FROM lexical_entry GROUP BY lemma HAVING COUNT(*) > 1)"
+        "SELECT COUNT(*) FROM (SELECT lemma FROM lexical_entry GROUP BY lemma HAVING COUNT(*) > 1)"
     ).fetchone()[0]
     return {
         "lemmas": con.execute("SELECT COUNT(*) FROM lemma").fetchone()[0],
@@ -759,9 +753,16 @@ def import_archive(
                     )
                     con.execute(
                         "INSERT INTO license_notice VALUES (?, ?, ?)",
-                        (princeton_license_path.name, princeton_license_sha, princeton_license_text),
+                        (
+                            princeton_license_path.name,
+                            princeton_license_sha,
+                            princeton_license_text,
+                        ),
                     )
-                    con.execute("INSERT INTO source_asset VALUES (?, ?)", ("frames.json", _json_text(frames)))
+                    con.execute(
+                        "INSERT INTO source_asset VALUES (?, ?)",
+                        ("frames.json", _json_text(frames)),
+                    )
                     _insert_synsets(con, archive, archive_members, synset_relations, counters)
                     _insert_entries(con, archive, archive_members, sense_relations, counters)
                     con.executemany(
@@ -806,7 +807,9 @@ def import_archive(
                             "sense_synset_pos": "PASS",
                             "synset_member_alignment": "PASS",
                             "all_synsets_referenced": "PASS",
-                            "pinned_counts": "PASS" if expected_counts is not None else "NOT_REQUESTED",
+                            "pinned_counts": "PASS"
+                            if expected_counts is not None
+                            else "NOT_REQUESTED",
                         },
                     }
                     con.execute(
