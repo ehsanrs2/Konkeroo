@@ -62,11 +62,18 @@ and notice conditions. Retain both notices with any local copy and any
 future distribution. Do not imply Princeton endorsement. This record is
 not a legal opinion.
 
-**Pin status:** release tag, tag commit, release asset name, byte length and
-GitHub release asset SHA-256 were verified from the official repository
-and release metadata. The local downloaded archive has not yet been
-re-hashed or structurally inspected in this environment. Recompute SHA-256
-after acquisition and require the exact digest above before parsing.
+**Local acquisition and audit (owner-reported, 2026-12-08):** the downloaded
+archive SHA-256 matches the exact release digest above and ZIP integrity
+verification passed. The archive contains 73 JSON members: 27 entry shards,
+45 Synset files and frames.json; no license files are bundled. The local
+audit found 128,009 distinct lemmas, 135,969 lexical entries, 185,129
+Senses and 107,519 Synsets. It also reported 7,349 multi-POS lemma entries,
+3,084 entries with forms, 32,473 entries with pronunciations and 43,534
+pronunciation items. The deep audit found no duplicate Sense IDs, unresolved
+Sense references, unreferenced Synsets, POS mismatches, malformed or dangling
+audited relations, self-references or duplicate relation targets. These are
+structural results, not semantic approval. The separate upstream license
+notices still need to be downloaded and hashed locally.
 
 ### Nonkid 5,000 common English words
 
@@ -81,8 +88,9 @@ after acquisition and require the exact digest above before parsing.
 | Declared license | CC BY 4.0 for all files on the open-data page |
 | Attribution requested | `Data: Nonkid (https://nonkid.com), CC BY 4.0` |
 | Refresh policy | Files are refreshed weekly |
-| Exact file SHA-256 | **PENDING_LOCAL_ACQUISITION** |
-| Exact byte length / retrieval headers | **PENDING_LOCAL_ACQUISITION** |
+| Exact file SHA-256 | `a53e1d2c9bfdc852730681e574ec163462d5c1ff5a63d89a76ee70ec1f1309fa` |
+| Exact byte length | 1,380,019 bytes |
+| Retrieval date | 2026-12-08 (exact UTC time and HTTP validators not captured) |
 | Immutable upstream revision | None published on the page |
 
 The publisher describes the CSV columns as:
@@ -115,12 +123,16 @@ redistributed product until the rank's upstream licensing/attribution
 compatibility is reviewed. This is a provenance/legal-review flag, not
 a conclusion that Nonkid's published CC BY 4.0 declaration is invalid.
 
-**Pin status:** only the public page metadata and published download URL
-are verified. The CSV bytes were not retrievable through the research
-environment. Do not invent a checksum from the page's reported size.
-Acquire the file locally, calculate SHA-256, record exact bytes and
-retrieval timestamp, and inspect its actual header/row count before
-marking the source snapshot pinned.
+**Local snapshot and audit (owner-reported, 2026-12-08):** captured as
+`nonkid-simple-definitions-5000-20261208.csv`, 1,380,019 bytes, SHA-256
+`a53e1d2c9bfdc852730681e574ec163462d5c1ff5a63d89a76ee70ec1f1309fa`.
+CSV parsing found exactly 5,000 rows and 5,000 unique words, no duplicate
+headwords, no invalid or empty fields, and continuous ranks 1–5,000. The
+actual header matches the seven documented columns. The exact UTC retrieval
+time, ETag and Last-Modified headers were not recorded, and the publisher
+does not provide an immutable upstream revision. Preserve this captured
+snapshot unchanged; a later weekly refresh must receive a new filename and
+digest.
 
 ### wordfreq provenance record
 
@@ -173,7 +185,7 @@ and never overwrite the captured snapshot:
 root="$HOME/konkeroo-private/sources/nonkid"
 mkdir -p "$root"
 chmod 700 "$HOME/konkeroo-private" "$HOME/konkeroo-private/sources" "$root"
-file="$root/nonkid-simple-definitions-5000-20261206.csv"
+file="$root/nonkid-simple-definitions-5000-20261208.csv"
 test ! -e "$file"
 curl -fL --retry 3 --proto '=https' --tlsv1.2 \
   'https://nonkid.com/data/nonkid-simple-definitions-5000.csv' \
@@ -190,7 +202,7 @@ published 1,348 KB and 5,000-word claims are not substitutes for these
 checks. If the CSV changes later, create a new immutable snapshot with
 a new filename and digest; never silently replace the prior one.
 
-## Intended Konkeroo use after acquisition
+## Intended Konkeroo use after rights and review gates
 
 1. Parse OEWN into a private, digest-pinned lexical sidecar. Preserve
    lexical-entry IDs, lemma/forms, POS, sense IDs, synset IDs, definitions,
@@ -220,15 +232,19 @@ a new filename and digest; never silently replace the prior one.
 - [x] Nonkid open-data page, declared CC BY 4.0, published schema,
       refresh policy and AI/wordfreq provenance recorded.
 - [x] wordfreq code/data license distinction and stale-data caveat recorded.
-- [ ] Download exact OEWN asset locally and verify its SHA-256; inspect
-      archive structure and license files.
-- [ ] Download one Nonkid CSV snapshot; record exact SHA-256, byte length,
-      headers, row count and HTTP metadata.
+- [x] Download exact OEWN asset locally, verify SHA-256 and ZIP integrity,
+      and audit all 73 JSON members and the lexical schema.
+- [x] Capture one Nonkid CSV snapshot; record SHA-256, byte length, headers,
+      row count, unique headwords, rank continuity and field validity.
+- [ ] Download and hash the separate OEWN and Princeton license notice files.
+- [ ] Record exact UTC retrieval time and available HTTP validators for Nonkid.
 - [ ] Review Nonkid rank-field upstream licensing/attribution before
       redistribution or product use.
 - [ ] Build a deterministic private acquisition manifest; no source data
       or private artifact is committed to Git.
 
-No source content has been imported, no private artifact has been read or
-changed, and no runtime, learner database, scheduler, grading, XP,
-eligibility gate or release behavior has changed.
+The OEWN and Nonkid source snapshots have been acquired and structurally
+audited locally, but neither has yet been imported into Konkeroo's private
+lexical sidecar. No source archive, CSV content or generated private
+artifact is committed to Git. No runtime, learner database, scheduler,
+grading, XP, eligibility gate or release behavior has changed.
