@@ -1,9 +1,10 @@
 # OEWN 2025 private lexical import
 
 Status: importer and synthetic tests implemented on
-`feat/oewn-lexical-import`. The 11 synthetic tests pass in an isolated
-scratch run. GitHub CI and the first import of the owner's actual private
-archive remain pending. This is not a released vocabulary or learning
+`feat/oewn-lexical-import`. GitHub CI passes on Python 3.12: 913 tests
+passed, 38 source-dependent tests skipped, and Ruff lint, format and
+whitespace checks passed. The first import of the owner's actual private
+archive remains pending. This is not a released vocabulary or learning
 catalog.
 
 ## Pinned input and local audit
@@ -208,7 +209,8 @@ licensing/attribution review gate.
 - [x] OEWN 2025 archive digest, ZIP integrity and JSON schema audits checked
       locally by the owner.
 - [x] Pinned importer and synthetic tests implemented on the feature branch.
-- [ ] GitHub CI passes on the branch.
+- [x] GitHub CI passes on Python 3.12 (913 passed, 38 source-dependent skipped;
+      Ruff lint, format and whitespace checks pass).
 - [ ] Download and retain both upstream license notices with local hashes.
 - [ ] Import the owner's pinned archive to a fresh private SQLite artifact.
 - [ ] Exact source counts, relation counts, SQLite integrity and permissions
