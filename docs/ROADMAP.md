@@ -44,9 +44,10 @@ audited for unique words, continuous ranks and complete fields.
 
 The draft [OEWN importer PR #196](https://github.com/ehsanrs2/Konkeroo/pull/196)
 adds a private SQLite lexical sidecar importer, source/POS/sense identity
-preservation and 11 synthetic tests. The actual private archive import,
-separate upstream license-notice acquisition, CI and rights review remain
-pending. No source data is committed and no learner/runtime behavior changes.
+preservation and 11 synthetic tests. GitHub CI passes on Python 3.12
+(913 passed, 38 source-dependent skipped; Ruff lint, format and whitespace
+checks pass). The actual private archive import, separate upstream
+license-notice acquisition and rights review remain pending. No source data is committed and no learner/runtime behavior changes.
 
 ## Active learning-knowledge sequence — M3/M4 checkpoint (2026-11-28)
 
