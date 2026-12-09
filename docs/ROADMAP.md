@@ -31,6 +31,24 @@ This is a *direction and execution order*, not a delivery-date commitment. Mark 
 
 Dependencies may be interleaved: additional exam parsers (M3) are needed before matching keys of those years to English sections. M2b does not require solving all other years first. M4–M9 are product targets, not claims about present functionality.
 
+## External lexical source acquisition checkpoint (2026-12-09)
+
+Owner-reported local acquisition/audit is complete for the pinned OEWN 2025
+archive (SHA-256 `7d749f6e2c39e6970e4997839dcf6e42fd281f3c2fae0171d2192bae8cfa4b51`):
+73 JSON members, 128,009 lemmas, 135,969 lexical entries, 185,129 Senses and
+107,519 Synsets; structural relation, reference and POS checks reported no
+mismatches. Nonkid's 5,000-word CSV snapshot is also locally pinned
+(1,380,019 bytes; SHA-256
+`a53e1d2c9bfdc852730681e574ec163462d5c1ff5a63d89a76ee70ec1f1309fa`) and
+audited for unique words, continuous ranks and complete fields.
+
+The draft [OEWN importer PR #196](https://github.com/ehsanrs2/Konkeroo/pull/196)
+adds a private SQLite lexical sidecar importer, source/POS/sense identity
+preservation and 11 synthetic tests. GitHub CI passes on Python 3.12
+(913 passed, 38 source-dependent skipped; Ruff lint, format and whitespace
+checks pass). The actual private archive import, separate upstream
+license-notice acquisition and rights review remain pending. No source data is committed and no learner/runtime behavior changes.
+
 ## Active learning-knowledge sequence — M3/M4 checkpoint (2026-11-28)
 
 The latest [M3/M4 handoff](M3_M4_HANDOFF.md) supersedes the older acquisition status and milestone numbering below. The historical M4a–M4f editorial tasks and M5–M9 product targets are retained for traceability, not treated as prerequisites to this pilot.
