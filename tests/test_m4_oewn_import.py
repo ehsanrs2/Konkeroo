@@ -149,8 +149,7 @@ def test_import_preserves_entry_identity_relations_and_raw_fields(tmp_path):
         assert bow_entries == [("n-1", "noun"), ("n-2", "noun")]
 
         bank_entries = con.execute(
-            "SELECT source_pos, entry_id FROM lexical_entry "
-            "WHERE lemma='bank' ORDER BY source_pos"
+            "SELECT source_pos, entry_id FROM lexical_entry WHERE lemma='bank' ORDER BY source_pos"
         ).fetchall()
         assert len(bank_entries) == 2
         assert bank_entries[0][1] != bank_entries[1][1]
@@ -176,15 +175,16 @@ def test_import_preserves_entry_identity_relations_and_raw_fields(tmp_path):
         assert json.loads(raw_example) == {"text": "The shore was quiet."}
 
         satellite = con.execute(
-            "SELECT source_pos, normalized_pos, is_satellite FROM lexical_entry "
-            "WHERE lemma='happy'"
+            "SELECT source_pos, normalized_pos, is_satellite FROM lexical_entry WHERE lemma='happy'"
         ).fetchone()
         assert satellite == ("s", "adjective", 1)
 
         assert con.execute("SELECT COUNT(*) FROM license_notice").fetchone()[0] == 2
         assert con.execute("SELECT COUNT(*) FROM archive_member").fetchone()[0] == 73
         assert json.loads(
-            con.execute("SELECT raw_json FROM source_asset WHERE asset_name='frames.json'").fetchone()[0]
+            con.execute(
+                "SELECT raw_json FROM source_asset WHERE asset_name='frames.json'"
+            ).fetchone()[0]
         ) == ["frame text"]
 
 
@@ -290,11 +290,7 @@ def test_rejects_non_private_output_directory(tmp_path):
 
 def _replace_zip_member(archive_path: Path, filename: str, replacement: bytes) -> None:
     with zipfile.ZipFile(archive_path) as source:
-        members = {
-            name: source.read(name)
-            for name in source.namelist()
-            if name != filename
-        }
+        members = {name: source.read(name) for name in source.namelist() if name != filename}
     with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as target:
         for name, content in members.items():
             target.writestr(name, content)
