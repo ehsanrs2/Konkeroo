@@ -49,8 +49,9 @@ preservation and 11 synthetic tests. GitHub CI passes on Python 3.12
 checks pass). Owner-reported real import completed on 2026-12-12, with
 252,227,584-byte SQLite sidecar (0600), exact expected counts and both
 license notices retained. [Import checkpoint](M4_OEWN_IMPORT.md) records
-all pins. Independent source-to-SQLite comparison and rights review remain
-pending. Nonkid import is next after the audit. No source data is committed
+all pins. Independent OEWN audit reported complete on 2026-12-12, including
+113,629 Sense edges and 131,098 Synset edges. Rights review remains
+pending. Nonkid private candidate import is next. No source data is committed
 and no learner/runtime behavior changes.
 
 ## Active learning-knowledge sequence — M3/M4 checkpoint (2026-11-28)
