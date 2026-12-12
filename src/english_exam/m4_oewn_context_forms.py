@@ -107,22 +107,15 @@ class Lookup:
     def candidates(self, word: str) -> list[dict]:
         reasons = defaultdict(list)
         for entry, lemma, _, _ in self.entries(word):
-            reasons[entry].append(
-                {"kind": "DIRECT", "exact_spelling": lemma == word}
-            )
+            reasons[entry].append({"kind": "DIRECT", "exact_spelling": lemma == word})
         for entry, form in self.forms[key(word)]:
             reasons[entry].append(
                 {"kind": "OEWN_FORM", "source_form": form, "exact_spelling": form == word}
             )
         for base, pos, rule in regular_candidates(key(word)):
             for entry, _, _, _ in self.entries(base, pos):
-                reasons[entry].append(
-                    {"kind": "REGULAR_HYPOTHESIS", "base": base, "rule": rule}
-                )
-        return [
-            {**self.detail(entry), "evidence": reasons[entry]}
-            for entry in sorted(reasons)
-        ]
+                reasons[entry].append({"kind": "REGULAR_HYPOTHESIS", "base": base, "rule": rule})
+        return [{**self.detail(entry), "evidence": reasons[entry]} for entry in sorted(reasons)]
 
 
 def phrase_windows(excerpt: str, offset: int) -> list[tuple[int, int, str]]:
