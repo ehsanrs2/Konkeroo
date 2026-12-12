@@ -18,7 +18,15 @@ def _csv(rows, fields=importer.FIELDS):
 
 
 ROWS = [
-    ["1", "test", "noun, verb", "A test, in context.", "check", "Try a test.", "https://example.org/a"],
+    [
+        "1",
+        "test",
+        "noun, verb",
+        "A test, in context.",
+        "check",
+        "Try a test.",
+        "https://example.org/a",
+    ],
     ["2", "try", "verb", "Make an attempt.", "attempt", "Try again.", "https://example.org/b"],
 ]
 
