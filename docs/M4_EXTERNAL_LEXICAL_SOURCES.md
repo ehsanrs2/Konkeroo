@@ -248,7 +248,7 @@ a new filename and digest; never silently replace the prior one.
 The OEWN and Nonkid source snapshots have been acquired and structurally
 audited locally. The OEWN private SQLite sidecar was successfully created
 (owner-reported 2026-12-12); Independent OEWN audit subsequently reported complete; Nonkid private import also reported complete on 2026-12-12; see
-[M4_NONKID_IMPORT.md](M4_NONKID_IMPORT.md) for the output pin and remaining
-independent comparison gate. No source archive, CSV content or generated private
+[M4_NONKID_IMPORT.md](M4_NONKID_IMPORT.md) for the output pin, successful independent CSV audit and descriptive
+OEWN crosswalk. Semantic review and exam evidence join remain separate. No source archive, CSV content or generated private
 artifact is committed to Git. No runtime, learner database, scheduler,
 grading, XP, eligibility gate or release behavior has changed.
