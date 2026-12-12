@@ -3,8 +3,9 @@
 Status: importer and synthetic tests implemented on
 `feat/oewn-lexical-import`. GitHub CI passes on Python 3.12: 913 tests
 passed, 38 source-dependent tests skipped, and Ruff lint, format and
-whitespace checks passed. The first import of the owner's actual private
-archive remains pending. This is not a released vocabulary or learning
+whitespace checks passed. PR #196 is merged. The first owner-reported import of the actual private
+archive completed successfully on 2026-12-12. Independent source-to-SQLite
+comparison remains pending. This is not a released vocabulary or learning
 catalog.
 
 ## Pinned input and local audit
@@ -31,6 +32,22 @@ Sense-to-Synset references, zero unreferenced Synsets, zero Sense/Synset
 POS mismatches, zero malformed or dangling audited relations, zero
 self-references and zero duplicate relation targets. These are structural
 findings, not semantic approval.
+
+## First real import (owner-reported, 2026-12-12)
+
+- Output: `artifacts/oewn-core-2025-r1.sqlite3` (private, outside Git).
+- Size: 252,227,584 bytes; permissions: 0600.
+- SQLite SHA-256: `59f64b60ab79caa0febfbf723198d0f6bc52d1f3deffbb86c9cfed83b1be4606`.
+- `LICENSE.md` SHA-256: `672cc8b5663e8dc74c4b07a9dcf477193853575b119908fd3dc0aeeb60a9dbbb`.
+- `WNDB_License.txt` SHA-256: `df30ec18fbabcdaf031b79ea026d3e6b959010cffe6dd7be9ac137822175b904`.
+- Local output reports 128,009 lemmas, 135,969 entries, 185,129 senses,
+  107,519 synsets and `OEWN_IMPORT_COMPLETE`. The importer checks passed
+  as a condition of successful exit. The actual SQLite bytes have not
+  been independently inspected in this chat.
+- Next gate: read-only comparison of all raw records, normalized projections,
+  relations, notices and member hashes against the original pinned archive.
+  Check database integrity, foreign keys, row counts and unchanged file
+  digests. Semantic and redistribution review remain separate.
 
 ## Identity and normalization contract
 
@@ -211,10 +228,10 @@ licensing/attribution review gate.
 - [x] Pinned importer and synthetic tests implemented on the feature branch.
 - [x] GitHub CI passes on Python 3.12 (913 passed, 38 source-dependent skipped;
       Ruff lint, format and whitespace checks pass).
-- [ ] Download and retain both upstream license notices with local hashes.
-- [ ] Import the owner's pinned archive to a fresh private SQLite artifact.
-- [ ] Exact source counts, relation counts, SQLite integrity and permissions
-      pass on the real archive.
+- [x] Download and retain both upstream license notices with local hashes (owner-reported).
+- [x] Import the owner's pinned archive to a fresh private SQLite artifact (owner-reported).
+- [x] Importer validation and permissions passed on the real archive (owner-reported);
+      independent comparison remains pending.
 - [ ] Independent spot-checks of homographs, multiple POS, forms,
       pronunciations, examples and relation directions are complete.
 - [ ] No runtime or learner-facing behavior changed.
