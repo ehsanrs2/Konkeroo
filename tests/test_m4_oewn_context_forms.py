@@ -50,7 +50,9 @@ def lookup():
             (entry + "y", json.dumps({"definition": ["synthetic definition"]})),
         )
     # In the source the exact lemma is unique; avoid artificial duplicate rows.
-    con.execute("DELETE FROM lemma WHERE rowid NOT IN (SELECT MIN(rowid) FROM lemma GROUP BY lemma)")
+    con.execute(
+        "DELETE FROM lemma WHERE rowid NOT IN (SELECT MIN(rowid) FROM lemma GROUP BY lemma)"
+    )
     con.execute("INSERT INTO lexical_form VALUES ('b', 0, 'bound')")
     yield Lookup(con)
     con.close()
@@ -146,9 +148,7 @@ def test_build_keeps_unreviewed_status(lookup):
     packet = {
         "evidence": {"word": "bound"},
         "exam_contexts": {
-            "stem": [
-                {"excerpt": "They bound it.", "target_offset_in_excerpt": 5, "source_ref": {}}
-            ]
+            "stem": [{"excerpt": "They bound it.", "target_offset_in_excerpt": 5, "source_ref": {}}]
         },
     }
     packets = {"version": "lexical-review-packets-r1", "review_packets": [packet]}
