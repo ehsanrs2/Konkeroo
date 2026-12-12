@@ -72,8 +72,9 @@ Senses and 107,519 Synsets. It also reported 7,349 multi-POS lemma entries,
 pronunciation items. The deep audit found no duplicate Sense IDs, unresolved
 Sense references, unreferenced Synsets, POS mismatches, malformed or dangling
 audited relations, self-references or duplicate relation targets. These are
-structural results, not semantic approval. The separate upstream license
-notices still need to be downloaded and hashed locally.
+structural results, not semantic approval. Both upstream notices have now been downloaded and hashed locally. See
+[M4_OEWN_IMPORT.md](M4_OEWN_IMPORT.md) for the successful owner-reported
+real import, database digest and pending independent audit.
 
 ### Nonkid 5,000 common English words
 
@@ -236,7 +237,7 @@ a new filename and digest; never silently replace the prior one.
       and audit all 73 JSON members and the lexical schema.
 - [x] Capture one Nonkid CSV snapshot; record SHA-256, byte length, headers,
       row count, unique headwords, rank continuity and field validity.
-- [ ] Download and hash the separate OEWN and Princeton license notice files.
+- [x] Download and hash the separate OEWN and Princeton license notice files.
 - [ ] Record exact UTC retrieval time and available HTTP validators for Nonkid.
 - [ ] Review Nonkid rank-field upstream licensing/attribution before
       redistribution or product use.
@@ -244,7 +245,8 @@ a new filename and digest; never silently replace the prior one.
       or private artifact is committed to Git.
 
 The OEWN and Nonkid source snapshots have been acquired and structurally
-audited locally, but neither has yet been imported into Konkeroo's private
-lexical sidecar. No source archive, CSV content or generated private
+audited locally. The OEWN private SQLite sidecar was successfully created
+(owner-reported 2026-12-12); Nonkid import and independent OEWN comparison
+remain pending. No source archive, CSV content or generated private
 artifact is committed to Git. No runtime, learner database, scheduler,
 grading, XP, eligibility gate or release behavior has changed.
