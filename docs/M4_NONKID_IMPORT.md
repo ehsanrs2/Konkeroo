@@ -30,15 +30,66 @@ Local CLI reported 5,000 rows and `NONKID_IMPORT_COMPLETE`.
 - Output: `artifacts/nonkid-common-5000-r1.json` (outside Git).
 - SHA-256: `cc4e563b590d6c2faaf5e6f70299f32e6fa8b63eee143197faf69b8a3b2a9de3`.
 - Size: 2,156,671 bytes; permissions: 0600.
-- Independent CSV-to-JSON comparison remains pending. Do not treat
-  successful import as educational or rights approval.
+- Independent CSV-to-JSON comparison subsequently passed for all 5,000
+  rows and all seven fields. Import success is not educational or rights approval.
 
-Next: compare all seven fields and all 5,000 rows against the pinned CSV,
-then generate descriptive OEWN headword/POS candidates using the pinned
-OEWN R1 SQLite digest. Keep exact spelling distinct from casefold lookup,
-preserve unsupported POS labels and all matching entry/Sense IDs, and
-leave reviewed Sense identity unset. Do not infer semantic equivalence
-from spelling or POS compatibility.
+## Independent audit and descriptive crosswalk (owner-reported, 2026-12-12)
+
+- Output: `artifacts/nonkid-oewn-crosswalk-r1.json` (private).
+- SHA-256: `1d6548aa2b1579bdcf4b5995563d31bd334b1112f8a06051acfb71e231d37809`.
+- Size: 6,562,946 bytes.
+- Audit marker: `NONKID_SOURCE_AUDIT_PASS: 5000 rows, all seven fields`.
+- Crosswalk marker: `NONKID_OEWN_R1_CROSSWALK_COMPLETE`.
+
+| Status | Rows |
+| --- | ---: |
+| HEADWORD_AND_POS_CANDIDATES | 4,900 |
+| HEADWORD_MATCH_NO_SUPPORTED_SOURCE_POS | 36 |
+| HEADWORD_MATCH_POS_MISMATCH | 14 |
+| NO_HEADWORD_MATCH | 50 |
+
+4,917 exact spelling matches and 33 casefold-only matches; 4,950 total
+headword matches. 6,741 compatible lexical entries and 24,644 compatible
+Sense candidates; 3,955 of 4,900 compatible headwords have multiple
+candidate Senses. The remaining 945 are single-candidate rows, not
+reviewed semantic equivalences. Exact supported POS labels are noun,
+verb, adjective and adverb. Unsupported composite, grammatical and
+inflection labels are preserved; their counts are not exclusive word
+counts. No candidate Sense was accepted.
+
+Compatible headwords by 1,000-rank bands: 982, 979, 981, 976, 982.
+External rank is not exam frequency. OEWN and Nonkid are not independent
+semantic corroboration. The log is owner-reported; private files were not
+directly inspected in this chat.
+
+## Next: exam evidence and a bounded review batch
+
+Use the pinned Nonkid JSON, crosswalk, OEWN R1 SQLite, reviewed exam
+snapshot, lexical profile and 40-lesson contextual R1 bank. Join exact
+single-token normalized surface forms only (lowercase, curly apostrophe
+conversion), keep unmatched exam types and all Nonkid rows. Preserve
+exam frequency/role/year features, external rank and existing R1 target
+candidates independently. R1 target match is not mastery.
+
+First review batch only: select up to 12 observed content_candidate
+rows with exact-spelling POS-compatible Senses and no existing R1 target
+match. Sort by descending exam year coverage, option occurrences and
+total occurrences, then spelling and rank for deterministic ties.
+This is a provisional review queue, not a curriculum ranking; ambiguous,
+logical, function, unclassified and exam-only terms remain in the
+evidence table for later review. The 504 list and Tatoeba are not joined
+yet. Include all compatible Sense IDs, source definitions/examples,
+entry forms/pronunciations, derivation IDs and up to two source excerpts
+per exam role. Keep reviewed Sense, Persian meaning and suitability unset.
+
+A standalone local helper `build-lexical-review-r1.py` was prepared
+(SHA-256 `44b8f20d62ccc2d2bb01b9d3630dd35be9251514f99d73104d28835be5be749b`).
+It passed syntax, synthetic evidence/packet and exclusive output checks,
+and source-context query on the pinned exam database available in chat.
+The complete private-input run is pending; the helper is not part of this
+docs-only PR. Output `artifacts/lexical-review-evidence-r1.json` is private,
+exclusive and unreviewed. Do not commit generated content or change
+runtime ranking.
 
 ## Local execution after merge
 

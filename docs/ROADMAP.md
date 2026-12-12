@@ -54,8 +54,10 @@ all pins. Independent OEWN audit reported complete on 2026-12-12, including
 pending. Nonkid private import (#198) reported complete on 2026-12-12:
 5,000 rows, 2,156,671-byte JSON (0600), SHA-256
 `cc4e563b590d6c2faaf5e6f70299f32e6fa8b63eee143197faf69b8a3b2a9de3`.
-Next: independent CSV-to-JSON comparison and descriptive OEWN headword/POS
-crosswalk; no semantic approval. See [Nonkid import](M4_NONKID_IMPORT.md). No source data is committed
+Independent CSV audit and OEWN headword/POS crosswalk reported complete
+on 2026-12-12: 4,950 headword matches, 4,900 POS-compatible rows,
+24,644 candidate Senses and 3,955 multi-candidate rows. No semantic
+approval. Next: private exam evidence join and bounded Sense review batch. See [Nonkid import](M4_NONKID_IMPORT.md). No source data is committed
 and no learner/runtime behavior changes.
 
 ## Active learning-knowledge sequence — M3/M4 checkpoint (2026-11-28)
