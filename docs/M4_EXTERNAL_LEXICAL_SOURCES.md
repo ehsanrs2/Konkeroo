@@ -74,7 +74,7 @@ Sense references, unreferenced Synsets, POS mismatches, malformed or dangling
 audited relations, self-references or duplicate relation targets. These are
 structural results, not semantic approval. Both upstream notices have now been downloaded and hashed locally. See
 [M4_OEWN_IMPORT.md](M4_OEWN_IMPORT.md) for the successful owner-reported
-real import, database digest and pending independent audit.
+real import, database digest and completed owner-reported independent audit.
 
 ### Nonkid 5,000 common English words
 
@@ -246,7 +246,7 @@ a new filename and digest; never silently replace the prior one.
 
 The OEWN and Nonkid source snapshots have been acquired and structurally
 audited locally. The OEWN private SQLite sidecar was successfully created
-(owner-reported 2026-12-12); Nonkid import and independent OEWN comparison
-remain pending. No source archive, CSV content or generated private
+(owner-reported 2026-12-12); Independent OEWN audit subsequently reported complete; Nonkid import
+remains pending. No source archive, CSV content or generated private
 artifact is committed to Git. No runtime, learner database, scheduler,
 grading, XP, eligibility gate or release behavior has changed.
