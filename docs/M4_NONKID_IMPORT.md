@@ -22,6 +22,24 @@ or extra fields, duplicate lookup headwords, non-contiguous ranks or
 unexpected row count. The CLI pins the original bytes. No semantic mapping
 or example acceptance is performed by import.
 
+## First real import (owner-reported, 2026-12-12)
+
+PR #198 merged at `0aafbe732a4f3ac66d22332e4c38ad813d023ae2`.
+Local CLI reported 5,000 rows and `NONKID_IMPORT_COMPLETE`.
+
+- Output: `artifacts/nonkid-common-5000-r1.json` (outside Git).
+- SHA-256: `cc4e563b590d6c2faaf5e6f70299f32e6fa8b63eee143197faf69b8a3b2a9de3`.
+- Size: 2,156,671 bytes; permissions: 0600.
+- Independent CSV-to-JSON comparison remains pending. Do not treat
+  successful import as educational or rights approval.
+
+Next: compare all seven fields and all 5,000 rows against the pinned CSV,
+then generate descriptive OEWN headword/POS candidates using the pinned
+OEWN R1 SQLite digest. Keep exact spelling distinct from casefold lookup,
+preserve unsupported POS labels and all matching entry/Sense IDs, and
+leave reviewed Sense identity unset. Do not infer semantic equivalence
+from spelling or POS compatibility.
+
 ## Local execution after merge
 
 ```bash
