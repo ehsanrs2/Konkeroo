@@ -51,7 +51,11 @@ checks pass). Owner-reported real import completed on 2026-12-12, with
 license notices retained. [Import checkpoint](M4_OEWN_IMPORT.md) records
 all pins. Independent OEWN audit reported complete on 2026-12-12, including
 113,629 Sense edges and 131,098 Synset edges. Rights review remains
-pending. Nonkid private candidate import is next. No source data is committed
+pending. Nonkid private import (#198) reported complete on 2026-12-12:
+5,000 rows, 2,156,671-byte JSON (0600), SHA-256
+`cc4e563b590d6c2faaf5e6f70299f32e6fa8b63eee143197faf69b8a3b2a9de3`.
+Next: independent CSV-to-JSON comparison and descriptive OEWN headword/POS
+crosswalk; no semantic approval. See [Nonkid import](M4_NONKID_IMPORT.md). No source data is committed
 and no learner/runtime behavior changes.
 
 ## Active learning-knowledge sequence — M3/M4 checkpoint (2026-11-28)
