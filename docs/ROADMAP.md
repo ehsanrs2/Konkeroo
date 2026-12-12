@@ -42,12 +42,16 @@ mismatches. Nonkid's 5,000-word CSV snapshot is also locally pinned
 `a53e1d2c9bfdc852730681e574ec163462d5c1ff5a63d89a76ee70ec1f1309fa`) and
 audited for unique words, continuous ranks and complete fields.
 
-The draft [OEWN importer PR #196](https://github.com/ehsanrs2/Konkeroo/pull/196)
+The merged [OEWN importer PR #196](https://github.com/ehsanrs2/Konkeroo/pull/196)
 adds a private SQLite lexical sidecar importer, source/POS/sense identity
 preservation and 11 synthetic tests. GitHub CI passes on Python 3.12
 (913 passed, 38 source-dependent skipped; Ruff lint, format and whitespace
-checks pass). The actual private archive import, separate upstream
-license-notice acquisition and rights review remain pending. No source data is committed and no learner/runtime behavior changes.
+checks pass). Owner-reported real import completed on 2026-12-12, with
+252,227,584-byte SQLite sidecar (0600), exact expected counts and both
+license notices retained. [Import checkpoint](M4_OEWN_IMPORT.md) records
+all pins. Independent source-to-SQLite comparison and rights review remain
+pending. Nonkid import is next after the audit. No source data is committed
+and no learner/runtime behavior changes.
 
 ## Active learning-knowledge sequence — M3/M4 checkpoint (2026-11-28)
 
@@ -104,7 +108,7 @@ The [Tatoeba candidate review sidecar](M4_TATOEBA_REVIEW.md) (#187) records sepa
 
 The [pinned Openjam 504 importer](M4_OPENJAM_504_CANDIDATES.md) (#187) creates private headword and sense/example candidates from 504 words and 1,046 senses. Its source status stays UNVERIFIED because the underlying word-list provenance and upstream Persian-translation review claims need owner resolution. Exact textbook example sentences are not imported. Descriptive corpus overlap and independent content review precede any curriculum adapter.
 
-The [external lexical source review](M4_EXTERNAL_LEXICAL_SOURCES.md) (#187) records a digest-pinned Open English WordNet 2025 core release and the public Nonkid 5,000-word dataset declaration. Nonkid's AI-assisted definitions are grounded on OEWN, and its rank ordering traces to wordfreq; the exact CSV snapshot digest, upstream rank licensing review and local archive validation remain pending. No source content or runtime behavior is imported.
+The [external lexical source review](M4_EXTERNAL_LEXICAL_SOURCES.md) (#187) records a digest-pinned Open English WordNet 2025 core release and the public Nonkid 5,000-word dataset declaration. Nonkid's AI-assisted definitions are grounded on OEWN, and its rank ordering traces to wordfreq; the CSV snapshot digest and local archive validation are now recorded above; upstream rank licensing review remains pending. The OEWN sidecar is private and no runtime behavior is changed.
 
 ## Historical direct-curation sequence (owner decision 2026-11-25)
 
