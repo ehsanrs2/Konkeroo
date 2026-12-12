@@ -57,7 +57,12 @@ pending. Nonkid private import (#198) reported complete on 2026-12-12:
 Independent CSV audit and OEWN headword/POS crosswalk reported complete
 on 2026-12-12: 4,950 headword matches, 4,900 POS-compatible rows,
 24,644 candidate Senses and 3,955 multi-candidate rows. No semantic
-approval. Next: private exam evidence join and bounded Sense review batch. See [Nonkid import](M4_NONKID_IMPORT.md). No source data is committed
+approval. Private exam evidence R1 reported complete on 2026-12-12:
+2,108 of 4,708 exam surface types match Nonkid; 2,600 remain outside it.
+146 rows meet the first provisional review policy and 12 were selected.
+The 1,848 observed unclassified rows remain eligible for later analysis;
+no automatic ranking or curriculum exclusion. Next: inspect the actual
+12 packets and conduct provisional Sense/context review. See [Nonkid import](M4_NONKID_IMPORT.md). No source data is committed
 and no learner/runtime behavior changes.
 
 ## Active learning-knowledge sequence — M3/M4 checkpoint (2026-11-28)

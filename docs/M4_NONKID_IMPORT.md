@@ -86,10 +86,39 @@ A standalone local helper `build-lexical-review-r1.py` was prepared
 (SHA-256 `44b8f20d62ccc2d2bb01b9d3630dd35be9251514f99d73104d28835be5be749b`).
 It passed syntax, synthetic evidence/packet and exclusive output checks,
 and source-context query on the pinned exam database available in chat.
-The complete private-input run is pending; the helper is not part of this
-docs-only PR. Output `artifacts/lexical-review-evidence-r1.json` is private,
+The complete private-input run reported success on 2026-12-12; the helper
+remains a standalone local script, not part of the repository. Output `artifacts/lexical-review-evidence-r1.json` is private,
 exclusive and unreviewed. Do not commit generated content or change
 runtime ranking.
+
+## Exam evidence R1 (owner-reported, 2026-12-12)
+
+- Output: `artifacts/lexical-review-evidence-r1.json` (private).
+- SHA-256: `f1c189262fc14cc0cd6d22783039a696995f2227809f813d5a9a01143839440c`.
+- Size: 3,917,707 bytes; marker `LEXICAL_REVIEW_EVIDENCE_R1_COMPLETE`.
+- 4,708 exam surface types: 2,108 Nonkid matches and 2,600 unmatched
+  types (12,535 occurrences). These are not counts of distinct lemmas.
+- 2,067 observed Nonkid rows have compatible Sense candidates; 41 do
+  not. 1,722 have multiple compatible Senses; 1,116 occur in multiple
+  exam years. Eight Nonkid rows match existing contextual R1 targets.
+- Observed categories: 156 content candidates, 78 ambiguous, 12
+  function candidates, 14 logical candidates, 1,848 unclassified.
+  Unclassified is not evidence of low pedagogical value.
+- First policy-limited review pool: 146 rows; 12 selected.
+  This batch is not a representative sample of all exam vocabulary.
+- Exam-only and unclassified types remain in evidence for later
+  morphology/context analysis. No automatic exclusion or mastery transfer.
+
+Next gate: inspect the actual 12 review packets, not only the summary.
+The standalone local helper `export-lexical-review-packets-r1.py`
+(SHA-256 `b02286b00a066369fdce11c0600769e88478c77c0d05205561ec86274abf17f9`)
+checks the evidence digest, exports only the 12 unreviewed packets and
+provenance, and refuses to replace an existing output. Synthetic checks
+passed; actual local export is pending. The private export may be shared
+in the review chat, not committed to Git. Review source context and
+Sense identities, author Persian meanings and contextual study/practice
+sentences, record unresolved ambiguity and morphology separately.
+No semantic approval is implied by candidate count or POS match.
 
 ## Local execution after merge
 
