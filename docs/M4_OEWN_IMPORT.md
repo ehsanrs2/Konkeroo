@@ -4,8 +4,7 @@ Status: importer and synthetic tests implemented on
 `feat/oewn-lexical-import`. GitHub CI passes on Python 3.12: 913 tests
 passed, 38 source-dependent tests skipped, and Ruff lint, format and
 whitespace checks passed. PR #196 is merged. The first owner-reported import of the actual private
-archive completed successfully on 2026-12-12. Independent source-to-SQLite
-comparison remains pending. This is not a released vocabulary or learning
+archive completed successfully on 2026-12-12. The owner-reported independent read-only audit also completed successfully. This is not a released vocabulary or learning
 catalog.
 
 ## Pinned input and local audit
@@ -44,10 +43,13 @@ findings, not semantic approval.
   107,519 synsets and `OEWN_IMPORT_COMPLETE`. The importer checks passed
   as a condition of successful exit. The actual SQLite bytes have not
   been independently inspected in this chat.
-- Next gate: read-only comparison of all raw records, normalized projections,
-  relations, notices and member hashes against the original pinned archive.
-  Check database integrity, foreign keys, row counts and unchanged file
-  digests. Semantic and redistribution review remain separate.
+- Independent local audit reported `OEWN_R1_SOURCE_AUDIT_COMPLETE`,
+  73 archive members, 4,473 forms, 43,534 pronunciations, 107,524
+  definitions, 49,596 examples, 185,129 Synset member rows, 115,893
+  metadata rows, 113,629 Sense relation edges and 131,098 Synset relation
+  edges. All seven import manifest validations were PASS. Evidence is
+  the owner's log, not a direct inspection of private bytes in chat.
+  Semantic and redistribution review remain separate.
 
 ## Identity and normalization contract
 
@@ -231,7 +233,6 @@ licensing/attribution review gate.
 - [x] Download and retain both upstream license notices with local hashes (owner-reported).
 - [x] Import the owner's pinned archive to a fresh private SQLite artifact (owner-reported).
 - [x] Importer validation and permissions passed on the real archive (owner-reported);
-      independent comparison remains pending.
-- [ ] Independent spot-checks of homographs, multiple POS, forms,
-      pronunciations, examples and relation directions are complete.
+      independent audit reported complete.
+- [x] Independent source audit completed (owner-reported log).
 - [ ] No runtime or learner-facing behavior changed.
