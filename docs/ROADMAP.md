@@ -31,6 +31,17 @@ This is a *direction and execution order*, not a delivery-date commitment. Mark 
 
 Dependencies may be interleaved: additional exam parsers (M3) are needed before matching keys of those years to English sections. M2b does not require solving all other years first. M4–M9 are product targets, not claims about present functionality.
 
+## Contextual form and phrase review gate (2026-12-12)
+
+First 12 packets exported and reviewed provisionally; the direct lookup
+missed verbal readings for inflected surface spellings. See #187 for
+private artifact pins and owner-reported counts. The new
+[M4 contextual form lookup](M4_OEWN_CONTEXT_FORMS.md) separates exact
+headwords, upstream lexical forms, dictionary-checked regular hypotheses
+and sampled multiword/template spans. It does not choose Senses. The
+initial 12-packet/59-context run and manual candidate review are required
+before corpus-wide expansion. No runtime or publication change.
+
 ## External lexical source acquisition checkpoint (2026-12-09)
 
 Owner-reported local acquisition/audit is complete for the pinned OEWN 2025
