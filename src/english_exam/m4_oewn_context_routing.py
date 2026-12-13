@@ -241,16 +241,20 @@ def contexts(con: sqlite3.Connection, words: set[str]) -> dict:
     queries = [
         (
             "stem",
-            "SELECT year, question_number, section, stem FROM exam_question "
-            "WHERE stem IS NOT NULL AND content_review_status='OWNER_CONFIRMED_TRANSCRIPTION' "
-            "ORDER BY year DESC, question_number",
+            (
+                "SELECT year, question_number, section, stem FROM exam_question "
+                "WHERE stem IS NOT NULL AND content_review_status='OWNER_CONFIRMED_TRANSCRIPTION' "
+                "ORDER BY year DESC, question_number"
+            ),
         ),
         (
             "option",
-            "SELECT o.year, o.question_number, q.section, o.body, o.position "
-            "FROM exam_option o JOIN exam_question q USING (year, question_number) "
-            "WHERE q.content_review_status='OWNER_CONFIRMED_TRANSCRIPTION' "
-            "ORDER BY o.year DESC, o.question_number, o.position",
+            (
+                "SELECT o.year, o.question_number, q.section, o.body, o.position "
+                "FROM exam_option o JOIN exam_question q USING (year, question_number) "
+                "WHERE q.content_review_status='OWNER_CONFIRMED_TRANSCRIPTION' "
+                "ORDER BY o.year DESC, o.question_number, o.position"
+            ),
         ),
         (
             "passage",
