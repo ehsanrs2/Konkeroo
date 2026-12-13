@@ -31,6 +31,19 @@ This is a *direction and execution order*, not a delivery-date commitment. Mark 
 
 Dependencies may be interleaved: additional exam parsers (M3) are needed before matching keys of those years to English sections. M2b does not require solving all other years first. M4–M9 are product targets, not claims about present functionality.
 
+## Derivation and affix evidence gate (2026-12-13)
+
+The #203 private full-corpus run reported success: 2,108 direct Nonkid
+surface matches, 62 additional source-form candidates, 731 additional
+regular hypotheses, 1,393 other OEWN candidate rows and 414 rows
+without candidates (6,495 occurrences). See
+[M4 exam surface coverage](M4_OEWN_EXAM_SURFACE.md) for the output pin.
+Next: [one-hop derivation and affix evidence](M4_OEWN_DERIVATION.md),
+preserving all source directions, excluding hypothesis-only seeds,
+joining only the 70 exact existing affix profile members, and sampling
+all five coverage groups plus prefix/suffix examples. No automatic
+segmentation, lemma or Sense merges, curriculum or runtime changes.
+
 ## Exam surface coverage expansion (2026-12-13)
 
 The owner-reported #202 run passed. Uploaded candidate/packet artifacts
