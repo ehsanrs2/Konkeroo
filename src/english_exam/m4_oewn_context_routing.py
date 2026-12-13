@@ -145,10 +145,7 @@ def affix_candidates(derivation: dict, profile: dict) -> list[dict]:
         for index in row["derivation_edge_indices"]:
             edge = edges[index]
             for first, second in (("source", "target"), ("target", "source")):
-                if (
-                    edge[first + "_lemma"] == form
-                    and edge[first + "_sense_id"] in direct_senses
-                ):
+                if edge[first + "_lemma"] == form and edge[first + "_sense_id"] in direct_senses:
                     pair = (edge[second + "_lemma"], edge[second + "_pos"], edge[first + "_pos"])
                     pairs[pair].append(
                         {
