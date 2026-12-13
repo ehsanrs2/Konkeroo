@@ -84,6 +84,11 @@ def flags_and_route(row: dict) -> dict:
             routes.add("INFLECTION_REVIEW")
         if "REGULAR_HYPOTHESIS" in kinds:
             routes.add("INFLECTION_REVIEW")
+            if any(
+                item["kind"] == "REGULAR_HYPOTHESIS" and item["base"] != entry["lemma"]
+                for item in evidence
+            ):
+                flags.add("REGULAR_BASE_SPELLING_MISMATCH")
             if not kinds & {"DIRECT", "OEWN_FORM"}:
                 flags.add("HYPOTHESIS_ONLY_ENTRY")
                 routes.add("CONTEXT_REVIEW")
@@ -103,9 +108,7 @@ def exact_entries(row: dict) -> list[dict]:
         entry
         for entry in row["entries"]
         if entry["lemma"] == row["exam_surface_features"]["token"]
-        and any(
-            item["kind"] == "DIRECT" and item["exact_spelling"] for item in entry["evidence"]
-        )
+        and any(item["kind"] == "DIRECT" and item["exact_spelling"] for item in entry["evidence"])
     ]
 
 
@@ -192,6 +195,22 @@ def affix_candidates(derivation: dict, profile: dict) -> list[dict]:
                         "surface_count": row["exam_surface_features"]["count"],
                         "evidence_kind": "OEWN_SENSE_EDGE" if links else "OBSERVED_SPELLING_POS",
                         "sense_edge_evidence": links,
+                        "base_direct_sense_ids": sorted(
+                            {
+                                sense
+                                for entry in direct.get(base, [])
+                                if entry["normalized_pos"] == bp
+                                for sense in entry["sense_ids"]
+                            }
+                        ),
+                        "derived_direct_sense_ids": sorted(
+                            {
+                                sense
+                                for entry in direct[form]
+                                if entry["normalized_pos"] == dp
+                                for sense in entry["sense_ids"]
+                            }
+                        ),
                         "selected_sense_id": None,
                         "status": "UNREVIEWED_AFFIX_HYPOTHESIS",
                     }
@@ -206,9 +225,7 @@ def select_candidates(candidates: list[dict]) -> list[dict]:
         groups[(candidate["pattern_id"], candidate["evidence_kind"])].append(candidate)
     chosen = []
     for _, items in sorted(groups.items()):
-        chosen.append(
-            min(items, key=lambda x: (-x["surface_count"], x["form"], x["base"]))
-        )
+        chosen.append(min(items, key=lambda x: (-x["surface_count"], x["form"], x["base"])))
     for candidate in candidates:
         if (candidate["form"], candidate["base"]) in {
             ("criticize", "critic"),
@@ -273,6 +290,8 @@ def sense_definitions(con: sqlite3.Connection, candidate: dict) -> dict:
         for link in candidate["sense_edge_evidence"]
         for field in ("base_sense_id", "derived_sense_id")
     }
+    senses.update(candidate["base_direct_sense_ids"])
+    senses.update(candidate["derived_direct_sense_ids"])
     result = {}
     for sense in sorted(senses):
         result[sense] = [
@@ -287,16 +306,19 @@ def sense_definitions(con: sqlite3.Connection, candidate: dict) -> dict:
 
 
 def build(derivation: dict, profile: dict, exam: sqlite3.Connection, oewn: sqlite3.Connection):
+    candidates = affix_candidates(derivation, profile)
+    candidate_forms = {c["form"] for c in candidates}
     routes = []
     route_counts = Counter()
     flag_counts = Counter()
     for row in derivation["rows"]:
         routing = flags_and_route(row)
         feature = row["exam_surface_features"]
+        if feature["token"] in candidate_forms:
+            routing["routes"] = sorted(set(routing["routes"]) | {"MORPHOLOGY_REVIEW"})
         routes.append({"token": feature["token"], "count": feature["count"], **routing})
         route_counts.update(routing["routes"])
         flag_counts.update(routing["flags"])
-    candidates = affix_candidates(derivation, profile)
     selected = select_candidates(candidates)
     words = {c["form"] for c in selected} | {c["base"] for c in selected if c["base_observed"]}
     examples = contexts(exam, words)
@@ -376,7 +398,10 @@ def main(argv: list[str] | None = None) -> int:
             checkpointed(db)
         if any(digest(path) != pin for path, pin in inputs):
             raise ValueError("Input changed during lookup")
-        if result["counts"]["surface_types"] != 4708 or result["counts"]["surface_occurrences"] != 24724:
+        if (
+            result["counts"]["surface_types"] != 4708
+            or result["counts"]["surface_occurrences"] != 24724
+        ):
             raise ValueError("Unexpected corpus counts")
         write_private(args.output, result)
     except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as exc:
