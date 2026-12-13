@@ -31,6 +31,17 @@ This is a *direction and execution order*, not a delivery-date commitment. Mark 
 
 Dependencies may be interleaved: additional exam parsers (M3) are needed before matching keys of those years to English sections. M2b does not require solving all other years first. M4–M9 are product targets, not claims about present functionality.
 
+## Exam surface coverage expansion (2026-12-13)
+
+The owner-reported #202 run passed. Uploaded candidate/packet artifacts
+were compared in chat: 59 matching contexts, two reverse-form rows,
+one overlapping regular hypothesis, 12 phrase hits representing 10
+occurrences of six expressions. Private provisional review delta
+recorded in [M4 OEWN exam surface coverage](M4_OEWN_EXAM_SURFACE.md).
+Next gate: descriptive full 4,708-surface-type candidate inventory,
+including all 2,600 unmatched Nonkid types. No automatic lemma/Sense
+merges, ranking, curriculum or runtime changes.
+
 ## Contextual form and phrase review gate (2026-12-12)
 
 First 12 packets exported and reviewed provisionally; the direct lookup
