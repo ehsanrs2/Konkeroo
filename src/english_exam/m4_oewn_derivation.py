@@ -99,6 +99,7 @@ def sample_rows(rows: list[dict], limit: int = 3) -> list[dict]:
     for row in rows:
         groups[row["status"]].append(row)
     result = []
+
     def word(row):
         return row["exam_surface_features"]["token"]
 
