@@ -132,9 +132,7 @@ def test_edge_and_prefix_spelling_are_separate():
 def test_existing_profile_member_not_proposed_again():
     p = pattern("ive-property", "ive", "suffix")
     p.update({"meaning_en": "associated with", "meaning_fa": "مرتبط"})
-    p["members"] = [
-        {"form": "disruptive", "base": "disrupt", "written_base": "disrupt"}
-    ]
+    p["members"] = [{"form": "disruptive", "base": "disrupt", "written_base": "disrupt"}]
     data = {
         "rows": [row("disruptive", [direct("disruptive", "adjective")], [0])],
         "derivation_edges": [edge("disrupt", "disruptive", "verb", "adjective")],
