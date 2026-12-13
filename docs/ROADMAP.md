@@ -31,6 +31,19 @@ This is a *direction and execution order*, not a delivery-date commitment. Mark 
 
 Dependencies may be interleaved: additional exam parsers (M3) are needed before matching keys of those years to English sections. M2b does not require solving all other years first. M4–M9 are product targets, not claims about present functionality.
 
+## Derivation sample review checkpoint (2026-12-13)
+
+#204 real run passed. 18,484 directed derivation edges; 2,185 surface
+types with edges; 61 of 70 prior affix members have some edge evidence.
+The 36-row sample was reviewed provisionally in chat; all 5,586
+occurrences and role/year distributions reproduced from the pinned exam
+snapshot. Forty candidate entries, eight authored affix lesson drafts
+(six existing members, two new proposals). See
+[M4 derivation evidence](M4_OEWN_DERIVATION.md) for private pins and
+limitations. Next: contextual routing and bounded affix candidate
+expansion; preserve grammar/logic, homographs, source evidence and all
+counts. No automatic segmentation or semantic/ranking approval.
+
 ## Derivation and affix evidence gate (2026-12-13)
 
 The #203 private full-corpus run reported success: 2,108 direct Nonkid
