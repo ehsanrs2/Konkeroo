@@ -9,17 +9,22 @@ from contextlib import closing
 from pathlib import Path
 
 from english_exam.m4_nonkid_import import write_private
-from english_exam.m4_oewn_context_forms import OEWN_PIN, TOKEN, Lookup, checkpointed, digest, key
+from english_exam.m4_oewn_context_forms import OEWN_PIN, TOKEN, Lookup, checkpointed, digest
 
 LEXICAL_PIN = "7cff06c9a7a32e1a22daec4853b175ec03939ae2a6d0a39f3fdef9d9f28bae50"
 NONKID_PIN = "cc4e563b590d6c2faaf5e6f70299f32e6fa8b63eee143197faf69b8a3b2a9de3"
 EXAM_PIN = "5fc1d3b11135092bc82dec3a9ab0ee14ca048e1105ae6678d05ecad26421aa2a"
 
 
+def surface_key(word: str) -> str:
+    """Match the earlier exam/Nonkid surface evidence normalization."""
+    return word.lower().replace("’", "'")
+
+
 def ranks_by_word(nonkid: dict) -> dict:
     ranks = defaultdict(list)
     for row in nonkid["rows"]:
-        normalized = key(row["word"])
+        normalized = surface_key(row["word"])
         if TOKEN.fullmatch(normalized):
             ranks[normalized].append(row["rank"])
     return dict(ranks)
@@ -37,7 +42,7 @@ def build(lookup: Lookup, lexical: dict, nonkid: dict) -> dict:
         if word in seen:
             raise ValueError("Duplicate exam surface")
         seen.add(word)
-        surface_ranks = ranks.get(key(word), [])
+        surface_ranks = ranks.get(surface_key(word), [])
         candidates = []
         form_ranks = set()
         hypothesis_ranks = set()
@@ -46,8 +51,8 @@ def build(lookup: Lookup, lexical: dict, nonkid: dict) -> dict:
             evidence = entry["evidence"]
             entry_kinds = {item["kind"] for item in evidence}
             kinds.update(entry_kinds)
-            base_ranks = ranks.get(key(entry["lemma"]), [])
-            if key(entry["lemma"]) != key(word):
+            base_ranks = ranks.get(surface_key(entry["lemma"]), [])
+            if surface_key(entry["lemma"]) != surface_key(word):
                 if "OEWN_FORM" in entry_kinds:
                     form_ranks.update(base_ranks)
                 if "REGULAR_HYPOTHESIS" in entry_kinds:
