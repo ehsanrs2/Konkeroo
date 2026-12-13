@@ -31,6 +31,18 @@ This is a *direction and execution order*, not a delivery-date commitment. Mark 
 
 Dependencies may be interleaved: additional exam parsers (M3) are needed before matching keys of those years to English sections. M2b does not require solving all other years first. M4–M9 are product targets, not claims about present functionality.
 
+## Contextual routing and affix candidate expansion
+
+[M4 contextual routing](M4_OEWN_CONTEXT_ROUTING.md) separates
+nonexclusive review routes and collision flags from verified meaning.
+The pinned 4,708-row derivation sidecar remains the source of all
+original evidence. New exact-form affix candidates use restricted
+POS-pair hypotheses, one-hop Sense edges, and separately marked
+prefix spelling/POS evidence. The 17-pattern/70-form profile remains
+unchanged; -ize is proposal-only. Next gate: real private execution
+and contextual review of bounded packets with original case and
+OEWN definitions. No curriculum or runtime changes.
+
 ## Derivation sample review checkpoint (2026-12-13)
 
 #204 real run passed. 18,484 directed derivation edges; 2,185 surface
