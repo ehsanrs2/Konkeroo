@@ -99,10 +99,10 @@ def sample_rows(rows: list[dict], limit: int = 3) -> list[dict]:
     for row in rows:
         groups[row["status"]].append(row)
     result = []
-    for status, group in sorted(groups.items()):
-        def word(row):
-            return row["exam_surface_features"]["token"]
+    def word(row):
+        return row["exam_surface_features"]["token"]
 
+    for _, group in sorted(groups.items()):
         top = sorted(group, key=lambda row: (-row["exam_surface_features"]["count"], word(row)))[
             :limit
         ]
@@ -116,6 +116,20 @@ def sample_rows(rows: list[dict], limit: int = 3) -> list[dict]:
         )[:limit]
         for kind, selection in (("HIGH_FREQUENCY", top), ("HASH_SAMPLE", hashed)):
             result.extend({"selection": kind, "row": row} for row in selection)
+    selected = {word(item["row"]) for item in result}
+    for position in ("prefix", "suffix"):
+        remaining = [
+            row
+            for row in rows
+            if row.get("affix_member")
+            and row["affix_member"]["position"] == position
+            and word(row) not in selected
+        ]
+        for row in sorted(
+            remaining, key=lambda row: (-row["exam_surface_features"]["count"], word(row))
+        )[:limit]:
+            result.append({"selection": "AFFIX_" + position.upper(), "row": row})
+            selected.add(word(row))
     return result
 
 
@@ -124,6 +138,7 @@ def build(con: sqlite3.Connection, coverage: dict, profile: dict) -> dict:
     rows = []
     seeds = set()
     seen = set()
+    observed = {row["exam_surface_features"]["token"] for row in coverage["rows"]}
     counts = Counter()
     for row in coverage["rows"]:
         feature = row["exam_surface_features"]
@@ -141,10 +156,7 @@ def build(con: sqlite3.Connection, coverage: dict, profile: dict) -> dict:
         member = members.get(word)
         if member is not None and (
             member["surface_count"] != feature["count"]
-            or member["base_observed"] != any(
-                other["exam_surface_features"]["token"] == member["base"]
-                for other in coverage["rows"]
-            )
+            or member["base_observed"] != (member["base"] in observed)
         ):
             raise ValueError("Affix member corpus mismatch")
         rows.append(
