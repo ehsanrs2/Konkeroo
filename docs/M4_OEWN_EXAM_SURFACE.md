@@ -53,6 +53,31 @@ are distinct lemmas or that this lookup measures vocabulary mastery.
 Future review must sample each evidence group, including no matches,
 before designing contextual disambiguation, family and affix analysis.
 
+## Real full-corpus run (owner-reported, 2026-12-13)
+
+PR #203 merged at `3982dfa6e7822d16e0b2212579f12f845314561a`.
+The private run reported `OEWN_EXAM_SURFACE_COVERAGE_R1_COMPLETE`,
+output `artifacts/oewn-exam-surface-coverage-r1.json`, SHA-256
+`85423068f9de4ba5ef0bd01346b33c9ff777819842067d3cd6ec7e0fd8aff0c8`.
+
+| Exclusive status | Types | Occurrences |
+| --- | ---: | ---: |
+| NONKID_SURFACE_MATCH | 2108 | 12189 |
+| NONKID_BASE_OEWN_FORM_CANDIDATE | 62 | 778 |
+| NONKID_BASE_REGULAR_HYPOTHESIS | 731 | 2333 |
+| OEWN_CANDIDATES_NO_NONKID_FORM_LINK | 1393 | 2929 |
+| NO_OEWN_OR_NONKID_CANDIDATES | 414 | 6495 |
+| Total | 4708 | 24724 |
+
+Nonexclusive lookup counts: DIRECT 3222 types, OEWN_FORM 160,
+REGULAR_HYPOTHESIS 1536, multiple entry candidates 1835.
+The 731 regular-hypothesis rows are not verified lemma matches.
+The 414 no-match rows contribute 26.27% of exam occurrences; their
+actual categories and contextual meanings remain to be examined.
+The private output bytes have not been independently inspected in
+chat. See [derivation evidence](M4_OEWN_DERIVATION.md) for the next
+source-linked evidence and bounded review stage.
+
 ## Local execution after merge
 
 ```bash
@@ -75,6 +100,6 @@ Report aggregate counts, output hash and permissions. Do not commit
 the private output. Input digests are checked before/after, the
 database is read-only and checkpointed, and publication is exclusive
 with mode 0600. The CLI checks the pinned baseline counts rather
-than quietly accepting a different corpus. Real run pending.
+than quietly accepting a different corpus. First real run reported above.
 Rights UNVERIFIED; no curriculum, learner state, scheduler, grading,
 XP, eligibility or publication changes.
