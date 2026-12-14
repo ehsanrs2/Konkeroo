@@ -30,9 +30,7 @@ BATCH_SIZE = 24
 
 
 def identity(candidate: dict) -> tuple:
-    return tuple(
-        candidate[k] for k in ("form", "base", "pattern_id", "base_pos", "derived_pos")
-    )
+    return tuple(candidate[k] for k in ("form", "base", "pattern_id", "base_pos", "derived_pos"))
 
 
 def remaining(parent: dict, first: dict) -> list[dict]:
