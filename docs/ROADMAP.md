@@ -31,6 +31,17 @@ This is a *direction and execution order*, not a delivery-date commitment. Mark 
 
 Dependencies may be interleaved: additional exam parsers (M3) are needed before matching keys of those years to English sections. M2b does not require solving all other years first. M4–M9 are product targets, not claims about present functionality.
 
+## Affix diagnostic review and full remaining export (2026-12-14)
+
+#206 private run passed: 195 hypotheses across 194 forms. Uploaded
+13 diagnostic packets reviewed provisionally, 77 source contexts
+verified against the pinned exam snapshot, 15 bilingual lesson
+drafts. The Sense-edge and contextual meaning decisions remain
+independent. See [context routing](M4_OEWN_CONTEXT_ROUTING.md) for
+artifact pins and limitations. Export all 182 remaining hypotheses
+in one run, with bounded logical batches, before further review.
+No approved profile expansion, catalog or runtime changes.
+
 ## Contextual routing and affix candidate expansion
 
 [M4 contextual routing](M4_OEWN_CONTEXT_ROUTING.md) separates
