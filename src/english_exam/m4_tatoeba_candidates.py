@@ -136,6 +136,48 @@ def extract_candidates(
         sense_ids.add(sense["sense_id"])
         headwords[sense["headword"]].append(sense["sense_id"])
 
+    result = extract_pairs(
+        headwords,
+        detailed_path,
+        detailed_pin,
+        links_path,
+        links_pin,
+        base_path,
+        base_pin,
+        cc0_path,
+        cc0_pin,
+        source_release,
+        source_language,
+        translation_language,
+        max_per_headword,
+    )
+    for row in result["candidates"]:
+        row["candidate_sense_ids"] = row.pop("candidate_target_ids")
+    return {
+        "version": VERSION,
+        "status": "CANDIDATE_NEEDS_SEMANTIC_REVIEW",
+        "scope": "PRIVATE_AUTHORING_ONLY",
+        "catalog_sha256": catalog_pin,
+        **result,
+    }
+
+
+def extract_pairs(
+    headwords,
+    detailed_path,
+    detailed_pin,
+    links_path,
+    links_pin,
+    base_path,
+    base_pin,
+    cc0_path,
+    cc0_pin,
+    source_release,
+    source_language,
+    translation_language,
+    max_per_headword,
+):
+    """Shared private scanner; callers separately validate target identity contracts."""
     pins = {
         "sentences_detailed": _digest(detailed_path, detailed_pin),
         "links": _digest(links_path, links_pin),
@@ -289,7 +331,7 @@ def extract_candidates(
                 selected[word].append(
                     {
                         "headword": word,
-                        "candidate_sense_ids": sorted(headwords[word]),
+                        "candidate_target_ids": sorted(headwords[word]),
                         "english": {
                             "sentence_id": english_id,
                             "text": english_text,
@@ -318,10 +360,6 @@ def extract_candidates(
 
     candidates = [row for word in sorted(selected) for row in selected[word]]
     return {
-        "version": VERSION,
-        "status": "CANDIDATE_NEEDS_SEMANTIC_REVIEW",
-        "scope": "PRIVATE_AUTHORING_ONLY",
-        "catalog_sha256": catalog_pin,
         "source": {
             "source_id": "tatoeba",
             "release": source_release,
