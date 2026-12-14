@@ -7,6 +7,7 @@ import tarfile
 import pytest
 
 from english_exam.m4_tatoeba_candidates import _rows, extract_candidates, main
+from english_exam.m4_tatoeba_lesson_evidence import build, lesson_targets, locate_archive
 from english_exam.m4_unit_lexical_profile import _json_bytes
 
 
@@ -252,3 +253,76 @@ def test_archive_requires_single_tsv_member(tmp_path):
             archive.addfile(info, io.BytesIO(payload))
     with pytest.raises(ValueError, match="one TSV"):
         list(_rows(path, 6))
+
+
+def _draft(word, ident, pos="verb"):
+    return {
+        "headword": word,
+        "lesson_id": ident,
+        "pos": pos,
+        "proposed_oewn_sense_id": None,
+        "selected_sense_id": None,
+        "status": "AUTHORED_PROVISIONAL_NOT_CATALOG",
+    }
+
+
+def _ledger(*lessons):
+    return {
+        "version": "oewn-affix-review-ledger-r1",
+        "status": "ASSISTANT_PROVISIONAL_NOT_CATALOG",
+        "rights_status": "UNVERIFIED",
+        "lesson_drafts": list(lessons),
+    }
+
+
+def test_provisional_lesson_evidence_keeps_ids_not_senses(inputs, monkeypatch):
+    _, _, paths, pins = inputs
+    monkeypatch.setattr(
+        "english_exam.m4_tatoeba_lesson_evidence.ARCHIVES",
+        {key: ((path.name,), pins[key]) for key, path in paths.items()},
+    )
+    ledger = _ledger(
+        _draft("rebuild", "draft-1"),
+        _draft("rebuild", "draft-2", "noun"),
+        _draft("readable", "draft-3", "adjective"),
+        _draft("unlike", "draft-4", "preposition"),
+    )
+    result = build(ledger, paths)
+    assert result["lesson_count"] == 4
+    assert result["headword_count"] == 3
+    assert result["headwords_without_pairs"] == ["unlike"]
+    assert result["candidate_count"] == 2
+    assert result["rights_status"] == "UNVERIFIED"
+    assert result["scope"] == "PRIVATE_RESEARCH_NOT_CATALOG"
+    assert "catalog_sha256" not in result
+    rebuild = next(row for row in result["candidates"] if row["headword"] == "rebuild")
+    assert rebuild["candidate_lesson_ids"] == ["draft-1", "draft-2"]
+    assert rebuild["selected_lesson_id"] is None
+    assert "candidate_sense_ids" not in rebuild
+    assert rebuild["english"]["author"] == "alice"
+    assert rebuild["translation"]["author"] == "bob"
+    assert result["license_incompatible_pairs"] == 1
+
+
+def test_provisional_targets_reject_approval_and_duplicates():
+    lesson = _draft("readable", "draft-1", "adjective")
+    assert lesson_targets(_ledger(lesson)) == {"readable": ["draft-1"]}
+    with pytest.raises(ValueError, match="Invalid provisional lesson"):
+        lesson_targets(_ledger(lesson, lesson))
+    with pytest.raises(ValueError, match="Invalid provisional lesson"):
+        lesson_targets(_ledger({**lesson, "selected_sense_id": "unreviewed"}))
+    with pytest.raises(ValueError, match="Invalid provisional ledger"):
+        lesson_targets({**_ledger(lesson), "rights_status": "APPROVED"})
+
+
+def test_archive_discovery_matches_exact_pin(tmp_path):
+    wrong = tmp_path / "sentences_CC0.tar.bz2"
+    wrong.write_bytes(b"wrong")
+    nested = tmp_path / "original"
+    nested.mkdir()
+    right = nested / "sentencesCC0.tar.bz2"
+    right.write_bytes(b"captured")
+    pin = hashlib.sha256(b"captured").hexdigest()
+    assert locate_archive(tmp_path, (wrong.name, right.name), pin) == right
+    with pytest.raises(ValueError, match="Pinned Tatoeba archive not found"):
+        locate_archive(tmp_path, (wrong.name,), pin)

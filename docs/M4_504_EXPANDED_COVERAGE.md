@@ -66,5 +66,31 @@ uv run --locked --no-sync python -m english_exam.m4_504_expanded_coverage \
 Expected marker: EXPANDED_504_COVERAGE_R1_COMPLETE.
 Verifies pinned Git blob identity and all private file SHA-256
 values before/after; exclusive output mode 0600. Report aggregate
-stdout and output digest only. Real run pending. No new learning
+stdout and output digest only. First real run reported below. No new learning
 units, release, rights clearance, ranking or learner-state changes.
+
+## Owner-reported actual run (2026-12-14)
+
+#210 merged at 83384c5535f3723c22b3dc9c748bc5bf7de10dc8.
+Marker EXPANDED_504_COVERAGE_R1_COMPLETE. Output SHA-256
+`004a65219f890dfa0b154a4a3a84dc8cb38c3dd41d5419dddb272f6d4e644cd0`.
+Book SHA-256 `a469a20ba68679ef3790d38b42aa6bcd2f7054376c03d4146962e42e4224cd3b`.
+
+| Exam surface partition | Types | Occurrences |
+| --- | ---: | ---: |
+| Exact 504 surface | 141 | 516 |
+| Attested form candidate | 7 | 14 |
+| Regular hypothesis | 102 | 241 |
+| No 504 link | 4458 | 23953 |
+
+504 headword partitions: 141 exact observed, one additional attested
+base, 39 additional regular hypotheses, 323 without observed/form
+link. 184 exact Nonkid members; six R1 bank targets; one provisional
+affix draft target (outside R1); five affix proposal forms and 15
+bases. These are aggregate owner-reported results, not an independent
+file or semantic audit. Membership is not a teaching priority or
+mastery link. 504 remains supplemental evidence, not the primary
+curriculum. Rights UNVERIFIED.
+
+Next: [Tatoeba provisional lesson evidence](M4_TATOEBA_LESSON_EVIDENCE.md)
+for the authored drafts without promoting catalog or rights status.
