@@ -31,6 +31,19 @@ This is a *direction and execution order*, not a delivery-date commitment. Mark 
 
 Dependencies may be interleaved: additional exam parsers (M3) are needed before matching keys of those years to English sections. M2b does not require solving all other years first. M4–M9 are product targets, not claims about present functionality.
 
+## Full affix review ledger checkpoint (2026-12-14)
+
+#207 real export passed; all 195 proposal identities (194 forms) now
+have provisional review records. Independently checked all 562
+remaining contexts and source counts against the pinned exam snapshot.
+The combined private ledger contains 62 authored bilingual lesson
+drafts and 25 transfer exercises; 13 lessons have no proposed OEWN ID.
+See [context routing](M4_OEWN_CONTEXT_ROUTING.md) for hashes, structural
+checks, five restricted analyses and nineteen remaining Sense/edge
+gaps. Next: review-contract validation and separate 504 overlap and
+contextual sentence evidence. No automatic profile expansion, semantic
+approval, learner-state or runtime changes.
+
 ## Affix diagnostic review and full remaining export (2026-12-14)
 
 #206 private run passed: 195 hypotheses across 194 forms. Uploaded
