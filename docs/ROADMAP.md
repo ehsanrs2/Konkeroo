@@ -31,6 +31,16 @@ This is a *direction and execution order*, not a delivery-date commitment. Mark 
 
 Dependencies may be interleaved: additional exam parsers (M3) are needed before matching keys of those years to English sections. M2b does not require solving all other years first. M4–M9 are product targets, not claims about present functionality.
 
+## Affix ledger validation
+
+The five private R1 artifacts were checked with an equivalent local
+validator: all 195 identities and 62 draft lessons preserved; zero
+accepted Senses. The repository validator adds fail-closed digest,
+review/context/projection and lesson/transfer checks. This is a
+structural gate only; unlike retains a separate grammar route.
+Next: descriptive 504 overlap, not content approval. See
+[M4 context routing](M4_OEWN_CONTEXT_ROUTING.md).
+
 ## Full affix review ledger checkpoint (2026-12-14)
 
 #207 real export passed; all 195 proposal identities (194 forms) now
