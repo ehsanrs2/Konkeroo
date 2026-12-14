@@ -168,3 +168,65 @@ Expected marker: OEWN_AFFIX_REMAINING_REVIEW_PACKETS_R1_COMPLETE.
 Share the one output privately, with digest. No further local
 extraction per batch. Rights UNVERIFIED, no runtime changes.
 
+
+## Full affix review ledger checkpoint (2026-12-14)
+
+#207 merged at `67eefb036c87d54f5f864254fbff3bebf37733b0`.
+Owner's export completed: 182 remaining proposals, 181 distinct forms,
+eight batches. Uploaded export (863,976 bytes), independently hashed:
+`0e2bbbb4c81125b7241bf92c8e1ca6b6316795deada8960dc621009e76d93fd9`.
+All 182 identities are distinct and disjoint from the 13 diagnostic
+identities; together 195 proposals, 194 distinct surface forms.
+The pinned exam database independently reproduced the counts and
+base-observed flags, 415 occurrences of distinct remaining forms,
+and all 562 context excerpts (351 derived, 211 base), exact offsets,
+source references and document digests. Integrity/FK checks passed.
+Full parent and OEWN bytes were not independently available.
+
+Private authored review `oewn-affix-remaining-review-r1-provisional.json`
+(503,897 bytes), SHA-256:
+`64ee76a696dcca4f66acc069aefa016a64a18e7617859d11eff614043173ab12`.
+All 182 proposals received packet-level provisional decisions, not
+occurrence-level Sense adjudications.
+
+| Structural review | Proposals |
+| --- | ---: |
+| Transparent provisional | 125 |
+| Lexicalized or restricted | 52 |
+| Do not promote this analysis | 5 |
+
+Context review: 96 contextual gloss supported, 41 multiple/ambiguous,
+19 source Sense/edge gaps, 26 insufficient context. The five
+do-not-promote analyses remain in the ledger: posit/position,
+play/display, different/indifferent, digitalize/digitalization,
+mercury/mercurial. These are restrictions on teaching the proposed
+analysis, not deletion of words. E.g. execution has a relevant direct
+computer Sense but the extracted derivation edges do not reach it;
+digitalization's supplied definition concerns digitalis rather than
+digital technology. Preserve source gaps as explicit nulls.
+
+47 authored bilingual lesson drafts (40 proposed IDs from uploaded
+direct candidate lists, seven null), and ten transfer exercises.
+Combined private `oewn-affix-review-ledger-r1.json` (712,553 bytes),
+SHA-256 `3591eb56ca9d04ca0aac62dcaee6ca77092637d98211afd5a9a56c79611de1b1`.
+Includes all 195 original proposal identities and original review
+records, 62 draft lessons (49 with proposed OEWN IDs, 13 null) and
+25 transfer exercises. Structural checks: both review pins and parent
+declarations match the two packet files, identity disjointness and
+completeness, candidate fields and context refs, proposed Sense IDs
+are present in the corresponding direct lists, unique lesson IDs,
+exact target occurrence and distinct study/practice sentences.
+Competing obligation analyses (obligate + ion, oblige + ation) remain
+separate. No automatic morphology/semantic approval, no acceptance
+of new affix members, no semantic deduplication or mastery transfer.
+The diagnostic and remaining reviews differ in granularity; preserve
+the original statuses rather than implying identical adjudication.
+Bilingual lessons and transfer exercises are not independently
+pedagogically validated. Rights UNVERIFIED; private files not
+committed. No runtime, curriculum or publication change.
+
+Next gates: a review-contract validator before any expansion of the
+17-pattern/70-member profile; separately integrate 504 descriptive
+overlap and contextual sentence evidence under the existing rights
+and catalog gates. Neither source coverage nor provisional morphology
+may become automatic ranking, learner-state sharing or eligibility.
