@@ -230,3 +230,40 @@ Next gates: a review-contract validator before any expansion of the
 overlap and contextual sentence evidence under the existing rights
 and catalog gates. Neither source coverage nor provisional morphology
 may become automatic ranking, learner-state sharing or eligibility.
+
+## Private affix ledger validation gate
+
+Refs #208. The validator `m4_oewn_affix_ledger` requires the five
+exact R1 artifacts (combined ledger, two packet exports, two review
+artifacts). It checks SHA-256 for each, unchanged parent/source pins,
+review identity coverage and original records, context reference
+and edge-index consistency, lesson projections, direct candidate
+Sense membership, null selections, unique lesson IDs, target token
+occurrence and distinct bilingual study/practice text, and transfer
+links. Preserve both competing obligation proposals. The unlike
+preposition/contrast phrase exercise has an explicit grammar exception;
+no general phrase acceptance for word lessons. A validated ledger
+is not an accepted morphology profile, a semantic review certificate,
+a rights approval, or a catalog. Parent/OEWN source bytes are not
+revalidated by this validator. It does not assess translation quality,
+semantic accuracy or teaching efficacy.
+
+A local equivalent implementation was run against the five actual
+chat-retained private files: 195 proposal identities, 194 distinct
+forms, one competing form, 62 draft lessons (49 non-null proposed
+Sense IDs), 25 transfer exercises, zero selected Senses. No files
+changed. The source-independent CI uses synthetic fixtures only.
+
+Optional reproduction with all five files in one private directory:
+
+```bash
+uv run --locked --no-sync python -m english_exam.m4_oewn_affix_ledger \
+  --directory "$HOME/konkeroo-private/artifacts"
+```
+
+Expected marker: OEWN_AFFIX_REVIEW_LEDGER_R1_VALIDATED_NOT_APPROVED.
+This command is read-only and writes only aggregate counts to stdout.
+No runtime or publication change. Keep the 17-pattern/70-member profile
+unchanged until actual pedagogical and rights review. Next: descriptive
+504 overlap with the original exam surface inventory and the new
+provisional lesson evidence; no automatic curricular membership.
