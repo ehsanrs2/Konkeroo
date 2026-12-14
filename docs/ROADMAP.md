@@ -31,6 +31,16 @@ This is a *direction and execution order*, not a delivery-date commitment. Mark 
 
 Dependencies may be interleaved: additional exam parsers (M3) are needed before matching keys of those years to English sections. M2b does not require solving all other years first. M4–M9 are product targets, not claims about present functionality.
 
+## Expanded 504 descriptive overlap
+
+[Expanded 504 coverage audit](M4_504_EXPANDED_COVERAGE.md) compares
+the pinned headword layer with exact exam surfaces, exact-spelling
+OEWN form links, regular hypotheses, Nonkid, installed R1 targets
+and provisional affix ledger targets. Separate headword and exam
+surface partitions; no reallocation of counts or semantic approval.
+Real private execution pending; no source content or curriculum
+publication.
+
 ## Affix ledger validation
 
 The five private R1 artifacts were checked with an equivalent local
