@@ -108,3 +108,63 @@ Share the small packet JSON privately for actual bilingual morphology
 review. No private source content committed. Rights UNVERIFIED.
 No automatic lesson creation, catalog update, runtime ranking,
 mastery sharing, scheduler, grading, XP or release changes.
+
+## Real run and diagnostic review (2026-12-14)
+
+#206 merged at 1d676e06c6a1bf7599fd536776479ecdf1613340. The owner
+reported the successful full routing run: 195 hypotheses on 194
+forms, 181 Sense-edge and 14 spelling/POS hypotheses. 13 diagnostic
+packets, 4,708 original surfaces, 24,724 occurrences, 4,059 unclassified
+route memberships. Overlapping route counts are not semantic labels.
+
+Parent SHA-256 (from the uploaded packet declaration):
+`f2e079213d307d204986d1c7e8fb42ff1729da4a7da6d7c05449fab7076ccb71`.
+Uploaded packet SHA-256, independently computed (82,626 bytes):
+`99b2cb2e3056398b7a176e4a9e972cae3fa21565081c8ee3bac43e17b46ef3ac`.
+All 77 excerpt/document digests and target offsets checked against the
+pinned exam snapshot; integrity and FK checks passed. The full parent
+and OEWN bytes were not independently inspected in chat.
+
+Private provisional review:
+`oewn-affix-context-review-r1-provisional.json`, 51,403 bytes,
+SHA-256 `1b837c65b5ee80e3dcbf6b720a472b806b2b1f0c68e9403579f0c91e4fce9558`.
+13 structural decisions, 50 derived-form context decisions (15
+provisional Sense proposals, seven insufficient contexts, 28
+ambiguous/coverage-gap/grammar decisions), 27 base-context examples
+inspected at aggregate level, 15 original bilingual study/practice
+lesson drafts and 15 transfer exercises. No exact Sense accepted.
+Not a catalog or approved affix membership. Digital's extracted
+digit edge concerns fingers, not technology; the introduction and
+disruptive edges do not resolve the intended contextual meanings.
+Unlike is a contrast preposition in the sampled non-bare uses; no
+adjectival Sense forced. Intuitive interface usage needs a distinct
+instructional gloss. External dictionary checks support these usage
+distinctions but do not validate OEWN IDs.
+
+## Complete remaining packet export
+
+Avoid repeated local runs for each review batch. The new exporter
+uses the pinned parent, original diagnostic export, exam and OEWN
+snapshots. Verify all four digests before/after, compare original
+diagnostic packets with the parent's packets, and exclude only exact
+(form, base, pattern, base POS, derived POS) identities. Export all
+182 remaining hypotheses, ordered by original surface count and
+identity (review order only), in batches of at most 24 within one
+private JSON. Keep competing proposals on the same form. Reuse the
+same context extraction and Sense definition functions. Fail closed
+on missing source definitions or observed contexts. No approval or
+profile mutation. Actual run pending.
+
+```bash
+uv run --locked --no-sync python -m english_exam.m4_oewn_affix_review_export \
+  --parent "$HOME/konkeroo-private/artifacts/oewn-context-routing-affix-r1.json" \
+  --diagnostic "$HOME/konkeroo-private/artifacts/oewn-context-routing-affix-review-packets-r1.json" \
+  --exam "$HOME/konkeroo-private/corpus/konkeroo_m4_sense_reviewed.sqlite3" \
+  --oewn "$HOME/konkeroo-private/artifacts/oewn-core-2025-r1.sqlite3" \
+  --output "$HOME/konkeroo-private/artifacts/oewn-affix-remaining-review-packets-r1.json"
+```
+
+Expected marker: OEWN_AFFIX_REMAINING_REVIEW_PACKETS_R1_COMPLETE.
+Share the one output privately, with digest. No further local
+extraction per batch. Rights UNVERIFIED, no runtime changes.
+
