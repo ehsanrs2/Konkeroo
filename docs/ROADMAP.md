@@ -31,6 +31,17 @@ This is a *direction and execution order*, not a delivery-date commitment. Mark 
 
 Dependencies may be interleaved: additional exam parsers (M3) are needed before matching keys of those years to English sections. M2b does not require solving all other years first. M4–M9 are product targets, not claims about present functionality.
 
+## Tatoeba provisional lesson evidence gate
+
+#210 real 504 audit passed: 141 exact observed headwords, one further
+attested base candidate, 39 regular hypotheses, 323 without links.
+See [504 expanded coverage](M4_504_EXPANDED_COVERAGE.md).
+Next: [Tatoeba lesson evidence](M4_TATOEBA_LESSON_EVIDENCE.md)
+for the pinned 62 drafts / 57 distinct spellings, using the existing
+source-pair scanner and four locally captured archives. Separate
+research-only lesson IDs and null selections, no synthetic catalog
+or rights status promotion. Real run and bilingual review pending.
+
 ## Expanded 504 descriptive overlap
 
 [Expanded 504 coverage audit](M4_504_EXPANDED_COVERAGE.md) compares
