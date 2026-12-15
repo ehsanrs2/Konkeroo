@@ -226,9 +226,7 @@ def extract_pairs(
                     f"Invalid Tatoeba sentence ID at detailed row {row_number}"
                 ) from exc
             if sentence_id <= 0:
-                raise ValueError(
-                    f"Non-positive Tatoeba sentence ID at detailed row {row_number}"
-                )
+                raise ValueError(f"Non-positive Tatoeba sentence ID at detailed row {row_number}")
             if not text.strip():
                 raise ValueError(
                     "Empty Tatoeba sentence text at detailed row "
