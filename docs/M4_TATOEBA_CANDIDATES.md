@@ -32,7 +32,11 @@ Tatoeba link between them. It does not treat a merely related translation
 chain as a direct pair.
 
 A sentence in the CC0 export is marked CC0 1.0; other text-export
-sentences are marked CC BY 2.0 FR. For CC BY sentences the detailed
+sentences are marked CC BY 2.0 FR. Each selected-language CC0 record is
+cross-checked against the detailed export by sentence ID, language and
+exact text. A missing sentence or mismatch stops extraction with the CC0
+row number, sentence ID and mismatch category; the tool never silently
+assigns CC0 status from a partial match. For CC BY sentences the detailed
 export's username is required and retained with a sentence-specific
 Tatoeba URL. The extractor rejects a CC BY English original paired with
 a CC0 translation, since that would remove the original's attribution
