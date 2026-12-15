@@ -177,6 +177,78 @@ def extract_candidates(
     }
 
 
+COVERAGE_FIELDS = (
+    "english_sentences",
+    "linked_english_sentences",
+    "linked_pairs",
+    "direct_pairs",
+    "reverse_direct_pairs",
+    "other_lineage_pairs",
+    "license_incompatible_pairs",
+    "missing_attribution_pairs",
+    "eligible_direct_pairs",
+    "invalid_context_pairs",
+    "valid_pairs_before_limit",
+    "retained_pairs",
+    "excluded_by_limit",
+)
+
+
+def _target_words(sentence, headwords):
+    return {match.group().lower() for match in TOKEN.finditer(sentence)} & headwords.keys()
+
+
+def _coverage_counts(con, headwords, source_language):
+    """Count exact-token evidence without emitting sentence text or identifiers."""
+    counts = {word: dict.fromkeys(COVERAGE_FIELDS, 0) for word in sorted(headwords)}
+    for (sentence,) in con.execute("SELECT text FROM sentence WHERE lang=?", (source_language,)):
+        for word in _target_words(sentence, headwords):
+            counts[word]["english_sentences"] += 1
+
+    pairs = con.execute(
+        """
+        SELECT e.id, e.text, e.base_id, p.id, p.base_id,
+               e.is_cc0, p.is_cc0, e.username, p.username
+        FROM sentence_link l
+        JOIN sentence e ON e.id=l.english_id
+        JOIN sentence p ON p.id=l.translation_id
+        ORDER BY e.id, p.id
+        """
+    )
+    previous_id = None
+    words = set()
+    for eid, sentence, ebase, pid, pbase, ecc0, pcc0, eauthor, pauthor in pairs:
+        if eid != previous_id:
+            words = _target_words(sentence, headwords)
+            for word in words:
+                counts[word]["linked_english_sentences"] += 1
+            previous_id = eid
+        for word in words:
+            row = counts[word]
+            row["linked_pairs"] += 1
+            if ebase != 0 or pbase != eid:
+                if pbase == 0 and ebase == pid:
+                    row["reverse_direct_pairs"] += 1
+                else:
+                    row["other_lineage_pairs"] += 1
+                continue
+            row["direct_pairs"] += 1
+            if not ecc0 and pcc0:
+                row["license_incompatible_pairs"] += 1
+                continue
+            if _license(bool(ecc0), eauthor) is None or _license(bool(pcc0), pauthor) is None:
+                row["missing_attribution_pairs"] += 1
+                continue
+            row["eligible_direct_pairs"] += 1
+            try:
+                _source_span(sentence, word)
+            except ValueError:
+                row["invalid_context_pairs"] += 1
+                continue
+            row["valid_pairs_before_limit"] += 1
+    return counts
+
+
 def extract_pairs(
     headwords,
     detailed_path,
@@ -191,6 +263,8 @@ def extract_pairs(
     source_language,
     translation_language,
     max_per_headword,
+    *,
+    coverage=False,
 ):
     """Shared private scanner; callers separately validate target identity contracts."""
     pins = {
@@ -325,6 +399,7 @@ def extract_pairs(
                     (english_id, translation_id),
                 )
 
+        counts = _coverage_counts(con, headwords, source_language) if coverage else None
         pairs = con.execute(
             """
             SELECT e.id, e.text, e.username, e.date_modified, e.is_cc0,
@@ -367,9 +442,7 @@ def extract_pairs(
             if not translation_text.strip():
                 continue
             eligible_pairs += 1
-            words = {
-                match.group().lower() for match in TOKEN.finditer(english_text)
-            } & headwords.keys()
+            words = _target_words(english_text, headwords)
             for word in sorted(words):
                 try:
                     span = _source_span(english_text, word)
@@ -403,6 +476,14 @@ def extract_pairs(
                         "status": "NEEDS_BILINGUAL_AND_SENSE_REVIEW",
                     }
                 )
+        if counts is not None:
+            for word, row in counts.items():
+                retained = len(selected.get(word, ()))
+                valid = row["valid_pairs_before_limit"]
+                if retained != min(valid, max_per_headword):
+                    raise ValueError("Coverage and candidate counts disagree")
+                row["retained_pairs"] = retained
+                row["excluded_by_limit"] = valid - retained
         con.close()
     except Exception:
         con.close()
@@ -433,6 +514,7 @@ def extract_pairs(
         "candidate_count": len(candidates),
         "max_per_headword": max_per_headword,
         "candidates": candidates,
+        **({"coverage_by_headword": counts} if counts is not None else {}),
     }
 
 
