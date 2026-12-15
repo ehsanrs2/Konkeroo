@@ -273,15 +273,38 @@ def extract_pairs(
         if missing_base:
             raise ValueError("Missing Tatoeba base records for selected languages")
 
-        for raw_id, lang, text, _modified in _rows(cc0_path, 4):
+        for row_number, row in enumerate(_rows(cc0_path, 4), start=1):
+            raw_id, lang, text, _modified = row
             if lang not in languages:
                 continue
-            sentence_id = int(raw_id)
-            row = con.execute(
+            try:
+                sentence_id = int(raw_id)
+            except ValueError as exc:
+                raise ValueError(f"Invalid CC0 sentence ID at row {row_number}") from exc
+            if sentence_id <= 0:
+                raise ValueError(
+                    f"Non-positive CC0 sentence ID at row {row_number}, sentence {sentence_id}"
+                )
+            detailed_row = con.execute(
                 "SELECT lang, text FROM sentence WHERE id=?", (sentence_id,)
             ).fetchone()
-            if row is None or row != (lang, text):
-                raise ValueError("CC0 sentence does not match detailed export")
+            if detailed_row is None:
+                raise ValueError(
+                    "CC0 sentence missing from detailed export at "
+                    f"CC0 row {row_number}, sentence {sentence_id}, language {lang}"
+                )
+            detailed_lang, detailed_text = detailed_row
+            if detailed_lang != lang:
+                raise ValueError(
+                    "CC0 language mismatch with detailed export at "
+                    f"CC0 row {row_number}, sentence {sentence_id}: "
+                    f"CC0 {lang}, detailed {detailed_lang}"
+                )
+            if detailed_text != text:
+                raise ValueError(
+                    "CC0 text mismatch with detailed export at "
+                    f"CC0 row {row_number}, sentence {sentence_id}"
+                )
             con.execute("UPDATE sentence SET is_cc0=1 WHERE id=?", (sentence_id,))
 
         for raw_english_id, raw_translation_id in _rows(links_path, 2):
