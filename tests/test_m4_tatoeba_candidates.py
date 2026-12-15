@@ -149,6 +149,7 @@ def test_direct_translation_pairs_keep_license_and_author_provenance(inputs):
     assert result["eligible_pairs"] == 4
     assert result["license_incompatible_pairs"] == 1
     assert result["pairs_missing_required_author_attribution"] == 1
+    assert result["cc0_records_absent_from_detailed"] == 0
     assert result["ambiguous_or_invalid_headword_occurrences"] == 2
     assert result["candidate_count"] == 2
     assert result["headwords_with_candidates"] == 2
@@ -219,13 +220,15 @@ def test_missing_base_and_cc0_mismatch_are_not_silently_accepted(inputs):
     missing_cc0 = paths["cc0"].with_name("missing-cc0-sentence.tar.bz2")
     missing_cc0_pin = _archive(
         missing_cc0,
-        [["999", "eng", "Unknown sentence", "2024-01-03"]],
+        [["999", "eng", "They rebuild the old bridge today.", "2024-01-03"]],
     )
-    with pytest.raises(
-        ValueError,
-        match=r"CC0 sentence missing from detailed export at CC0 row 1, sentence 999",
-    ):
-        _run(inputs, cc0_path=missing_cc0, cc0_pin=missing_cc0_pin)
+    result = _run(inputs, cc0_path=missing_cc0, cc0_pin=missing_cc0_pin)
+    assert result["cc0_records_absent_from_detailed"] == 1
+    assert result["candidate_count"] == 2
+    assert all(
+        row["english"]["sentence_id"] != 999
+        for row in result["candidates"]
+    )
 
     wrong_language_cc0 = paths["cc0"].with_name("wrong-language-cc0.tar.bz2")
     wrong_language_cc0_pin = _archive(
