@@ -75,13 +75,21 @@ def _sentence_url(sentence_id):
     return f"{TATOEBA_URL}{sentence_id}"
 
 
+def _normalize_author(author):
+    if not isinstance(author, str):
+        return None
+    normalized_author = author.strip()
+    return None if normalized_author in {"", r"\N"} else normalized_author
+
+
 def _license(is_cc0, author):
     license_data = CC0 if is_cc0 else CC_BY
-    if license_data["attribution_required"] and not author.strip():
+    normalized_author = _normalize_author(author)
+    if license_data["attribution_required"] and normalized_author is None:
         return None
     return {
         **license_data,
-        "author": author or None,
+        "author": normalized_author,
     }
 
 
@@ -378,7 +386,7 @@ def extract_pairs(
                             "sentence_id": english_id,
                             "text": english_text,
                             "headword_span": span,
-                            "author": english_author or None,
+                            "author": english_license["author"],
                             "date_modified": english_modified,
                             "url": _sentence_url(english_id),
                             "license": english_license,
@@ -386,7 +394,7 @@ def extract_pairs(
                         "translation": {
                             "sentence_id": translation_id,
                             "text": translation_text,
-                            "author": translation_author or None,
+                            "author": translation_license["author"],
                             "date_modified": translation_modified,
                             "url": _sentence_url(translation_id),
                             "license": translation_license,
