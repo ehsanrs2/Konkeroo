@@ -7,6 +7,7 @@ import tarfile
 import pytest
 
 from english_exam.m4_tatoeba_candidates import _rows, extract_candidates, main
+from english_exam.m4_tatoeba_english_evidence import build as build_english
 from english_exam.m4_tatoeba_lesson_evidence import build, lesson_targets, locate_archive
 from english_exam.m4_unit_lexical_profile import _json_bytes
 
@@ -491,3 +492,68 @@ def test_coverage_counts_all_stages_without_sentence_payload(inputs, monkeypatch
     assert b"They rebuild" not in payload
     assert b"alice" not in payload
     assert report == build(ledger, paths, coverage_only=True)
+
+
+def test_english_evidence_without_links_preserves_provenance(inputs, monkeypatch):
+    _, _, paths, pins = inputs
+    rows = list(_rows(paths["detailed"], 6))
+    rows.extend(
+        [
+            ["14", "eng", "They rebuild the old bridge today.", "a", "d", "d"],
+            ["15", "eng", "They rebuild another bridge today.", "a", "d", "d"],
+            ["16", "eng", "They rebuild the town every year.", "a", "d", "d"],
+            ["17", "eng", "They rebuild the road every year.", "a", "d", "d"],
+            ["18", "eng", "They rebuild the school every year.", "a", "d", "d"],
+        ]
+    )
+    base = list(_rows(paths["base"], 2))
+    base.extend([["14", "0"], ["15", "0"], ["16", "2"], ["17", r"\N"], ["18", "0"]])
+    pins["detailed"] = _archive(paths["detailed"], rows)
+    pins["base"] = _archive(paths["base"], base)
+    monkeypatch.setattr(
+        "english_exam.m4_tatoeba_english_evidence.ARCHIVES",
+        {key: ((path.name,), pins[key]) for key, path in paths.items()},
+    )
+    monkeypatch.setattr("english_exam.m4_tatoeba_english_evidence.LIMIT", 2)
+    paths["links"].unlink()
+    ledger = _ledger(
+        _draft("rebuild", "draft-1"),
+        _draft("rebuild", "draft-2", "noun"),
+        _draft("readable", "draft-3", "adjective"),
+        _draft("repaint", "draft-4"),
+        _draft("unlike", "draft-5", "preposition"),
+    )
+    report = build_english(ledger, paths)
+    assert report["candidate_count"] == 3
+    assert report["headwords_with_candidates"] == 2
+    assert report["headwords_without_examples"] == ["repaint", "unlike"]
+    assert report["rights_status"] == "UNVERIFIED"
+    assert "links" not in report["source"]["archive_sha256"]
+    counts = report["coverage_by_headword"]
+    assert counts["rebuild"] == {
+        "matching_english_records": 8,
+        "non_original_records": 2,
+        "missing_attribution_records": 0,
+        "invalid_context_records": 2,
+        "duplicate_context_records": 1,
+        "valid_records_before_limit": 3,
+        "excluded_by_limit": 1,
+        "retained_records": 2,
+    }
+    assert counts["repaint"]["missing_attribution_records"] == 1
+    assert not any(counts["unlike"].values())
+    assert all(row["translation"] is None for row in report["candidates"])
+    assert all(row["selected_lesson_id"] is None for row in report["candidates"])
+    rebuild = [row for row in report["candidates"] if row["headword"] == "rebuild"]
+    assert [row["english"]["sentence_id"] for row in rebuild] == [1, 15]
+    assert rebuild[0]["candidate_lesson_ids"] == ["draft-1", "draft-2"]
+    english = rebuild[0]["english"]
+    assert english["text"] == "  They rebuild the old bridge today.  "
+    start, end = english["headword_span"]
+    assert english["text"][start:end] == "rebuild"
+    assert english["author"] == "alice"
+    assert english["license"]["id"] == "CC BY 2.0 FR"
+    assert english["base_id"] == 0
+    readable = next(row for row in report["candidates"] if row["headword"] == "readable")
+    assert readable["english"]["license"]["id"] == "CC0 1.0"
+    assert report == build_english(ledger, paths)
