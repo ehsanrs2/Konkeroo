@@ -33,6 +33,13 @@ LANGUAGE = re.compile(r"[a-z]{3}")
 POS = {"Noun", "Verb", "Adjective", "Adverb"}
 
 
+def _source_span(sentence, target):
+    """Validate a trimmed view while mapping token offsets to the exact source."""
+    leading = len(sentence) - len(sentence.lstrip())
+    start, end = _span(sentence.strip(), target)
+    return [start + leading, end + leading]
+
+
 def _digest(path, expected):
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -208,12 +215,23 @@ def extract_pairs(
     )
     try:
         languages = {source_language, translation_language}
-        for raw_id, lang, text, username, date_added, date_modified in _rows(detailed_path, 6):
+        for row_number, row in enumerate(_rows(detailed_path, 6), start=1):
+            raw_id, lang, text, username, date_added, date_modified = row
             if lang not in languages:
                 continue
-            sentence_id = int(raw_id)
-            if sentence_id <= 0 or not text or text != text.strip():
-                raise ValueError("Invalid Tatoeba detailed sentence")
+            try:
+                sentence_id = int(raw_id)
+            except ValueError as exc:
+                raise ValueError(
+                    f"Invalid Tatoeba sentence ID at detailed row {row_number}"
+                ) from exc
+            if sentence_id <= 0:
+                raise ValueError(f"Non-positive Tatoeba sentence ID at detailed row {row_number}")
+            if not text.strip():
+                raise ValueError(
+                    "Empty Tatoeba sentence text at detailed row "
+                    f"{row_number}, sentence {sentence_id}, language {lang}"
+                )
             con.execute(
                 """
                 INSERT INTO sentence(id, lang, text, username, date_added, date_modified)
@@ -314,7 +332,7 @@ def extract_pairs(
             if english_license is None or translation_license is None:
                 missing_attribution += 1
                 continue
-            if not translation_text or translation_text != translation_text.strip():
+            if not translation_text.strip():
                 continue
             eligible_pairs += 1
             words = {
@@ -322,7 +340,7 @@ def extract_pairs(
             } & headwords.keys()
             for word in sorted(words):
                 try:
-                    span = _span(english_text, word)
+                    span = _source_span(english_text, word)
                 except ValueError:
                     ambiguous_occurrences += 1
                     continue
@@ -425,8 +443,9 @@ def main(argv=None):
         tarfile.TarError,
         sqlite3.Error,
     ) as exc:
+        detail = f": {exc}" if isinstance(exc, ValueError) else ""
         sys.stderr.write(
-            f"Tatoeba candidate extraction failed ({type(exc).__name__}); check inputs.\n"
+            f"Tatoeba candidate extraction failed ({type(exc).__name__}){detail}; check inputs.\n"
         )
         return 1
     print(

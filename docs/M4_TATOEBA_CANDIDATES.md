@@ -37,7 +37,12 @@ export's username is required and retained with a sentence-specific
 Tatoeba URL. The extractor rejects a CC BY English original paired with
 a CC0 translation, since that would remove the original's attribution
 condition from a derivative. It preserves the license separately for
-both sides of each pair. Audio is not read or reused.
+both sides of each pair. Leading/trailing whitespace in non-empty source
+sentences is preserved exactly; a trimmed view is used only for complete-
+sentence validation, and token offsets are mapped back to the original
+text. Whitespace-only detailed records are rejected with their row number;
+whitespace-only translations are excluded from candidate pairs. Audio is
+not read or reused.
 
 Tatoeba's Terms require author attribution for CC BY text and explain
 that sentence/translation accuracy is not professionally guaranteed.

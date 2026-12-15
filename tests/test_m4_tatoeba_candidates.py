@@ -42,8 +42,15 @@ def inputs(tmp_path):
     catalog_pin = hashlib.sha256(catalog_path.read_bytes()).hexdigest()
 
     detailed_rows = [
-        ["1", "eng", "They rebuild the old bridge today.", "alice", "2020-01-01", "2024-01-01"],
-        ["2", "pes", "آنها پل قدیمی را امروز بازسازی می‌کنند.", "bob", "2020-01-02", "2024-01-02"],
+        ["1", "eng", "  They rebuild the old bridge today.  ", "alice", "2020-01-01", "2024-01-01"],
+        [
+            "2",
+            "pes",
+            "  آنها پل قدیمی را امروز بازسازی می‌کنند.  ",
+            "bob",
+            "2020-01-02",
+            "2024-01-02",
+        ],
         ["3", "eng", "The readable label is on the package.", "carol", "2020-01-03", "2024-01-03"],
         ["4", "pes", "برچسب خوانا روی بسته است.", "dave", "2020-01-04", "2024-01-04"],
         ["5", "eng", "They repaint the wall every year.", "", "2020-01-05", "2024-01-05"],
@@ -151,6 +158,10 @@ def test_direct_translation_pairs_keep_license_and_author_provenance(inputs):
     rebuild = rows["rebuild"]
     assert rebuild["candidate_sense_ids"] == ["rebuild-verb"]
     assert rebuild["english"]["author"] == "alice"
+    assert rebuild["english"]["text"] == "  They rebuild the old bridge today.  "
+    start, end = rebuild["english"]["headword_span"]
+    assert rebuild["english"]["text"][start:end] == "rebuild"
+    assert rebuild["translation"]["text"] == "  آنها پل قدیمی را امروز بازسازی می‌کنند.  "
     assert rebuild["english"]["license"]["id"] == "CC BY 2.0 FR"
     assert rebuild["english"]["license"]["attribution_required"] is True
     assert rebuild["translation"]["author"] == "bob"
@@ -162,6 +173,16 @@ def test_direct_translation_pairs_keep_license_and_author_provenance(inputs):
     assert readable["translation"]["author"] == "dave"
     assert result["status"] == "CANDIDATE_NEEDS_SEMANTIC_REVIEW"
     assert result == _run(inputs)
+
+
+def test_whitespace_only_detailed_sentence_fails_with_row_context(inputs):
+    _, _, paths, _ = inputs
+    rows = list(_rows(paths["detailed"], 6))
+    rows[0][2] = "   "
+    bad_path = paths["detailed"].with_name("blank-sentence.tar.bz2")
+    bad_pin = _archive(bad_path, rows)
+    with pytest.raises(ValueError, match="Empty Tatoeba sentence text at detailed row 1"):
+        _run(inputs, detailed_path=bad_path, detailed_pin=bad_pin)
 
 
 def test_missing_base_and_cc0_mismatch_are_not_silently_accepted(inputs):
