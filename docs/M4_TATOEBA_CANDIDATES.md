@@ -32,11 +32,14 @@ Tatoeba link between them. It does not treat a merely related translation
 chain as a direct pair.
 
 A sentence in the CC0 export is marked CC0 1.0; other text-export
-sentences are marked CC BY 2.0 FR. Each selected-language CC0 record is
-cross-checked against the detailed export by sentence ID, language and
-exact text. A missing sentence or mismatch stops extraction with the CC0
-row number, sentence ID and mismatch category; the tool never silently
-assigns CC0 status from a partial match. For CC BY sentences the detailed
+sentences are marked CC BY 2.0 FR. Tatoeba's archives are generated
+independently, so their contents are not guaranteed to represent one
+atomic snapshot. A selected-language CC0 record absent from Detailed is
+counted and excluded: without a Detailed record it cannot enter the
+candidate corpus. For records present in both exports, sentence ID,
+language and exact text must agree; a language or text mismatch stops
+extraction with the CC0 row number and sentence ID. A Detailed-only
+record is never inferred to be CC0. For CC BY sentences the detailed
 export's username is required and retained with a sentence-specific
 Tatoeba URL. The extractor rejects a CC BY English original paired with
 a CC0 translation, since that would remove the original's attribution
@@ -71,9 +74,9 @@ appropriate sense and reject contextually wrong matches.
 Candidates are ordered deterministically by headword and sentence IDs.
 The default cap is five pairs per headword (configurable from 1 to 50).
 Counts distinguish direct pairs examined, license-incompatible pairs,
-missing required attribution, ambiguous/invalid target occurrences and
-headwords with no candidates. These are extraction diagnostics, not a
-quality ranking.
+missing required attribution, CC0 records absent from Detailed,
+ambiguous/invalid target occurrences and headwords with no candidates.
+These are extraction diagnostics, not a quality ranking.
 
 ## Local run
 
@@ -108,8 +111,9 @@ commit it or put it in public logs. No web requests occur at runtime.
 
 Synthetic tests cover direct lineage and links, reciprocal/duplicate
 links, CC BY and CC0 combinations, author attribution, repeated and
-short target contexts, missing base records, inconsistent CC0 exports,
-digest validation, deterministic output and exclusive private creation.
+short target contexts, missing base records, independently generated
+CC0/Detailed export skew, inconsistent overlapping CC0 records, digest
+validation, deterministic output and exclusive private creation.
 No actual Tatoeba archive or 504 textbook content has been imported in
 this milestone. No new learning units, scheduler, grading, XP, learner
 database, eligibility gate, schema or release behavior changes.
