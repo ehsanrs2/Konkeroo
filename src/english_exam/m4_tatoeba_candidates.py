@@ -191,6 +191,8 @@ def extract_pairs(
     source_language,
     translation_language,
     max_per_headword,
+    *,
+    coverage=None,
 ):
     """Shared private scanner; callers separately validate target identity contracts."""
     pins = {
@@ -247,6 +249,9 @@ def extract_pairs(
                 """,
                 (sentence_id, lang, text, username, date_added, date_modified),
             )
+
+            if coverage is not None and lang == source_language:
+                coverage.record_sentence(sentence_id, text)
 
         selected_ids = {row[0] for row in con.execute("SELECT id FROM sentence")}
         english_ids = {
@@ -320,10 +325,18 @@ def extract_pairs(
             english_id = int(raw_english_id)
             translation_id = int(raw_translation_id)
             if english_id in english_ids and translation_id in translation_ids:
+                if coverage is not None:
+                    coverage.record_link(english_id, forward=True)
                 con.execute(
                     "INSERT OR IGNORE INTO sentence_link VALUES (?, ?)",
                     (english_id, translation_id),
                 )
+            elif (
+                coverage is not None
+                and english_id in translation_ids
+                and translation_id in english_ids
+            ):
+                coverage.record_link(translation_id, forward=False)
 
         pairs = con.execute(
             """
@@ -356,17 +369,27 @@ def extract_pairs(
                 translation_cc0,
             ) = row
             pairs_examined += 1
+            if coverage is not None:
+                coverage.record_pair(english_id, "direct_pairs")
             if not english_cc0 and translation_cc0:
                 license_mismatch += 1
+                if coverage is not None:
+                    coverage.record_pair(english_id, "license_incompatible_pairs")
                 continue
             english_license = _license(bool(english_cc0), english_author)
             translation_license = _license(bool(translation_cc0), translation_author)
             if english_license is None or translation_license is None:
                 missing_attribution += 1
+                if coverage is not None:
+                    coverage.record_pair(english_id, "missing_attribution_pairs")
                 continue
             if not translation_text.strip():
+                if coverage is not None:
+                    coverage.record_pair(english_id, "blank_translation_pairs")
                 continue
             eligible_pairs += 1
+            if coverage is not None:
+                coverage.record_pair(english_id, "eligible_pairs")
             words = {
                 match.group().lower() for match in TOKEN.finditer(english_text)
             } & headwords.keys()
@@ -375,9 +398,17 @@ def extract_pairs(
                     span = _source_span(english_text, word)
                 except ValueError:
                     ambiguous_occurrences += 1
+                    if coverage is not None:
+                        coverage.record_word(word, "invalid_context_pairs")
                     continue
+                if coverage is not None:
+                    coverage.record_word(word, "valid_pairs_before_cap")
                 if len(selected[word]) >= max_per_headword:
+                    if coverage is not None:
+                        coverage.record_word(word, "capped_pairs")
                     continue
+                if coverage is not None:
+                    coverage.record_word(word, "selected_pairs")
                 selected[word].append(
                     {
                         "headword": word,

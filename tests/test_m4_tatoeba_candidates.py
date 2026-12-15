@@ -410,3 +410,89 @@ def test_archive_discovery_matches_exact_pin(tmp_path):
     assert locate_archive(tmp_path, (wrong.name, right.name), pin) == right
     with pytest.raises(ValueError, match="Pinned Tatoeba archive not found"):
         locate_archive(tmp_path, (wrong.name,), pin)
+
+
+def test_coverage_diagnostics_reconcile_selection(inputs, monkeypatch):
+    _, _, paths, pins = inputs
+    monkeypatch.setattr(
+        "english_exam.m4_tatoeba_lesson_evidence.ARCHIVES",
+        {key: ((path.name,), pins[key]) for key, path in paths.items()},
+    )
+    ledger = _ledger(
+        _draft("rebuild", "draft-1"),
+        _draft("readable", "draft-2", "adjective"),
+        _draft("repaint", "draft-3"),
+        _draft("unlike", "draft-4", "preposition"),
+        _draft("rework", "draft-5"),
+    )
+    result = build(ledger, paths, coverage_only=True)
+    rows = {row["headword"]: row for row in result["coverage"]}
+    assert "candidates" not in result
+    assert result["candidate_count"] == 2
+    assert rows["rebuild"]["exact_english_sentences"] == 3
+    assert rows["rebuild"]["exact_sentences_with_persian_link"] == 3
+    assert rows["rebuild"]["direct_pairs"] == 3
+    assert rows["rebuild"]["invalid_context_pairs"] == 2
+    assert rows["rebuild"]["valid_pairs_before_cap"] == 1
+    assert rows["repaint"]["missing_attribution_pairs"] == 1
+    assert rows["rework"]["license_incompatible_pairs"] == 1
+    assert rows["unlike"]["first_blocking_stage"] == "NO_EXACT_ENGLISH_SENTENCE"
+    assert result == build(ledger, paths, coverage_only=True)
+    for row in rows.values():
+        assert row["direct_pairs"] == (
+            row["eligible_pairs"]
+            + row["license_incompatible_pairs"]
+            + row["missing_attribution_pairs"]
+            + row["blank_translation_pairs"]
+        )
+        assert row["eligible_pairs"] == (
+            row["invalid_context_pairs"] + row["valid_pairs_before_cap"]
+        )
+        assert row["valid_pairs_before_cap"] == row["selected_pairs"] + row["capped_pairs"]
+
+
+def test_coverage_reverse_links_and_exploratory_forms():
+    from english_exam.m4_tatoeba_coverage import CoverageProbe
+
+    probe = CoverageProbe({"repaint": ["draft"]}, [_draft("repaint", "draft")])
+    probe.record_sentence(1, "They repaint the walls.")
+    probe.record_sentence(2, "They repainted the walls.")
+    probe.record_sentence(3, "They repaint and repainted the walls.")
+    probe.record_link(1, forward=False)
+    probe.record_link(1, forward=False)
+    probe.record_link(2, forward=True)
+    row = probe.report()[0]
+    assert row["exact_english_sentences"] == 2
+    assert row["exact_sentences_with_persian_link"] == 1
+    assert row["exact_sentences_with_forward_link"] == 0
+    assert row["variant_only_english_sentences"] == 1
+    assert row["variant_only_sentences_with_persian_link"] == 1
+    assert row["first_blocking_stage"] == "REVERSE_LINK_ONLY"
+
+
+def test_coverage_counts_cap_and_reverse_only_from_archives(inputs, monkeypatch):
+    _, _, paths, pins = inputs
+    detailed = list(_rows(paths["detailed"], 6))
+    detailed.append(["14", "pes", "پل را بازسازی می‌کنند.", "author", "date", "date"])
+    pins["detailed"] = _archive(paths["detailed"], detailed)
+    base = list(_rows(paths["base"], 2))
+    base.append(["14", "1"])
+    pins["base"] = _archive(paths["base"], base)
+    links = list(_rows(paths["links"], 2))
+    links.remove(["3", "4"])
+    links.append(["1", "14"])
+    pins["links"] = _archive(paths["links"], links)
+    monkeypatch.setattr(
+        "english_exam.m4_tatoeba_lesson_evidence.ARCHIVES",
+        {key: ((path.name,), pins[key]) for key, path in paths.items()},
+    )
+    monkeypatch.setattr("english_exam.m4_tatoeba_lesson_evidence.LIMIT", 1)
+    ledger = _ledger(_draft("rebuild", "draft-1"), _draft("readable", "draft-2", "adjective"))
+    result = build(ledger, paths, coverage_only=True)
+    rows = {row["headword"]: row for row in result["coverage"]}
+    assert rows["rebuild"]["valid_pairs_before_cap"] == 2
+    assert rows["rebuild"]["selected_pairs"] == 1
+    assert rows["rebuild"]["capped_pairs"] == 1
+    assert rows["readable"]["exact_sentences_with_persian_link"] == 1
+    assert rows["readable"]["direct_pairs"] == 0
+    assert rows["readable"]["first_blocking_stage"] == "REVERSE_LINK_ONLY"
