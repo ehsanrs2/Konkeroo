@@ -151,7 +151,10 @@ def main(argv=None):
         tarfile.TarError,
         sqlite3.Error,
     ) as exc:
-        sys.stderr.write(f"Tatoeba lesson evidence failed ({type(exc).__name__}); check inputs.\n")
+        detail = f": {exc}" if isinstance(exc, ValueError) else ""
+        sys.stderr.write(
+            f"Tatoeba lesson evidence failed ({type(exc).__name__}){detail}; check inputs.\n"
+        )
         return 1
     print(
         json.dumps(
