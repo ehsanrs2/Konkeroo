@@ -169,6 +169,7 @@ def main(argv=None):
                     "eligible_pairs",
                     "license_incompatible_pairs",
                     "pairs_missing_required_author_attribution",
+                    "cc0_records_absent_from_detailed",
                     "ambiguous_or_invalid_headword_occurrences",
                     "candidate_count",
                 )
