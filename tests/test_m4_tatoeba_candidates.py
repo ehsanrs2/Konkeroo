@@ -53,7 +53,7 @@ def inputs(tmp_path):
         ],
         ["3", "eng", "The readable label is on the package.", "carol", "2020-01-03", "2024-01-03"],
         ["4", "pes", "برچسب خوانا روی بسته است.", "dave", "2020-01-04", "2024-01-04"],
-        ["5", "eng", "They repaint the wall every year.", "", "2020-01-05", "2024-01-05"],
+        ["5", "eng", "They repaint the wall every year.", r"\N", "2020-01-05", "2024-01-05"],
         [
             "6",
             "pes",
@@ -174,6 +174,36 @@ def test_direct_translation_pairs_keep_license_and_author_provenance(inputs):
     assert readable["translation"]["author"] == "dave"
     assert result["status"] == "CANDIDATE_NEEDS_SEMANTIC_REVIEW"
     assert result == _run(inputs)
+
+
+@pytest.mark.parametrize("sentence_id", ["1", "2"])
+def test_null_username_marker_rejects_cc_by_pair(inputs, sentence_id):
+    _, _, paths, _ = inputs
+    rows = list(_rows(paths["detailed"], 6))
+    row = next(row for row in rows if row[0] == sentence_id)
+    row[3] = r"\N"
+    bad_path = paths["detailed"].with_name(f"null-author-{sentence_id}.tar.bz2")
+    bad_pin = _archive(bad_path, rows)
+
+    result = _run(inputs, detailed_path=bad_path, detailed_pin=bad_pin)
+    assert result["pairs_missing_required_author_attribution"] == 2
+    assert result["candidate_count"] == 1
+    assert all(row["headword"] != "rebuild" for row in result["candidates"])
+
+
+def test_null_username_marker_is_normalized_for_cc0(inputs):
+    _, _, paths, _ = inputs
+    rows = list(_rows(paths["detailed"], 6))
+    row = next(row for row in rows if row[0] == "3")
+    row[3] = r"\N"
+    cc0_author = paths["detailed"].with_name("cc0-null-author.tar.bz2")
+    cc0_author_pin = _archive(cc0_author, rows)
+
+    result = _run(inputs, detailed_path=cc0_author, detailed_pin=cc0_author_pin)
+    readable = next(row for row in result["candidates"] if row["headword"] == "readable")
+    assert readable["english"]["author"] is None
+    assert readable["english"]["license"]["author"] is None
+    assert result["pairs_missing_required_author_attribution"] == 1
 
 
 def test_whitespace_only_detailed_sentence_fails_with_row_context(inputs):
