@@ -443,8 +443,10 @@ def main(argv=None):
         tarfile.TarError,
         sqlite3.Error,
     ) as exc:
+        detail = f": {exc}" if isinstance(exc, ValueError) else ""
         sys.stderr.write(
-            f"Tatoeba candidate extraction failed ({type(exc).__name__}); check inputs.\n"
+            f"Tatoeba candidate extraction failed ({type(exc).__name__}){detail}; "
+            "check inputs.\n"
         )
         return 1
     print(
