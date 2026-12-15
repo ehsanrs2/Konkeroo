@@ -207,9 +207,7 @@ def test_null_username_marker_is_normalized_for_cc0(inputs):
     cc0_author_pin = _archive(cc0_author, rows)
 
     result = _run(inputs, detailed_path=cc0_author, detailed_pin=cc0_author_pin)
-    readable = next(
-        row for row in result["candidates"] if row["headword"] == "readable"
-    )
+    readable = next(row for row in result["candidates"] if row["headword"] == "readable")
     assert readable["english"]["author"] is None
     assert readable["english"]["license"]["author"] is None
     assert result["pairs_missing_required_author_attribution"] == 1
