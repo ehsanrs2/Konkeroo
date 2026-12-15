@@ -273,6 +273,7 @@ def extract_pairs(
         if missing_base:
             raise ValueError("Missing Tatoeba base records for selected languages")
 
+        cc0_records_absent_from_detailed = 0
         for row_number, row in enumerate(_rows(cc0_path, 4), start=1):
             raw_id, lang, text, _modified = row
             if lang not in languages:
@@ -289,10 +290,10 @@ def extract_pairs(
                 "SELECT lang, text FROM sentence WHERE id=?", (sentence_id,)
             ).fetchone()
             if detailed_row is None:
-                raise ValueError(
-                    "CC0 sentence missing from detailed export at "
-                    f"CC0 row {row_number}, sentence {sentence_id}, language {lang}"
-                )
+                # Tatoeba exports are generated independently, not as one atomic snapshot.
+                # A CC0 row absent from Detailed cannot enter this candidate corpus.
+                cc0_records_absent_from_detailed += 1
+                continue
             detailed_lang, detailed_text = detailed_row
             if detailed_lang != lang:
                 raise ValueError(
@@ -419,6 +420,7 @@ def extract_pairs(
         "eligible_pairs": eligible_pairs,
         "license_incompatible_pairs": license_mismatch,
         "pairs_missing_required_author_attribution": missing_attribution,
+        "cc0_records_absent_from_detailed": cc0_records_absent_from_detailed,
         "ambiguous_or_invalid_headword_occurrences": ambiguous_occurrences,
         "candidate_count": len(candidates),
         "max_per_headword": max_per_headword,
@@ -473,7 +475,9 @@ def main(argv=None):
         return 1
     print(
         f"Tatoeba candidates: {result['candidate_count']} pairs for "
-        f"{result['headwords_with_candidates']} headwords; review required."
+        f"{result['headwords_with_candidates']} headwords; "
+        f"{result['cc0_records_absent_from_detailed']} unmatched CC0 records excluded; "
+        "review required."
     )
     return 0
 
