@@ -79,9 +79,7 @@ class CoverageProbe:
     def record_sentence(self, sentence_id, sentence):
         tokens = {match.group().lower() for match in TOKEN.finditer(sentence)}
         exact = tokens & self.counts.keys()
-        variants = {
-            word for token in tokens for word in self.variant_index.get(token, ())
-        } - exact
+        variants = {word for token in tokens for word in self.variant_index.get(token, ())} - exact
         if exact:
             self.matches[sentence_id] = exact
             for word in exact:

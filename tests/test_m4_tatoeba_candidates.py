@@ -411,6 +411,7 @@ def test_archive_discovery_matches_exact_pin(tmp_path):
     with pytest.raises(ValueError, match="Pinned Tatoeba archive not found"):
         locate_archive(tmp_path, (wrong.name,), pin)
 
+
 def test_coverage_diagnostics_reconcile_selection(inputs, monkeypatch):
     _, _, paths, pins = inputs
     monkeypatch.setattr(
@@ -467,3 +468,31 @@ def test_coverage_reverse_links_and_exploratory_forms():
     assert row["variant_only_english_sentences"] == 1
     assert row["variant_only_sentences_with_persian_link"] == 1
     assert row["first_blocking_stage"] == "REVERSE_LINK_ONLY"
+
+
+def test_coverage_counts_cap_and_reverse_only_from_archives(inputs, monkeypatch):
+    _, _, paths, pins = inputs
+    detailed = list(_rows(paths["detailed"], 6))
+    detailed.append(["14", "pes", "پل را بازسازی می‌کنند.", "author", "date", "date"])
+    pins["detailed"] = _archive(paths["detailed"], detailed)
+    base = list(_rows(paths["base"], 2))
+    base.append(["14", "1"])
+    pins["base"] = _archive(paths["base"], base)
+    links = list(_rows(paths["links"], 2))
+    links.remove(["3", "4"])
+    links.append(["1", "14"])
+    pins["links"] = _archive(paths["links"], links)
+    monkeypatch.setattr(
+        "english_exam.m4_tatoeba_lesson_evidence.ARCHIVES",
+        {key: ((path.name,), pins[key]) for key, path in paths.items()},
+    )
+    monkeypatch.setattr("english_exam.m4_tatoeba_lesson_evidence.LIMIT", 1)
+    ledger = _ledger(_draft("rebuild", "draft-1"), _draft("readable", "draft-2", "adjective"))
+    result = build(ledger, paths, coverage_only=True)
+    rows = {row["headword"]: row for row in result["coverage"]}
+    assert rows["rebuild"]["valid_pairs_before_cap"] == 2
+    assert rows["rebuild"]["selected_pairs"] == 1
+    assert rows["rebuild"]["capped_pairs"] == 1
+    assert rows["readable"]["exact_sentences_with_persian_link"] == 1
+    assert rows["readable"]["direct_pairs"] == 0
+    assert rows["readable"]["first_blocking_stage"] == "REVERSE_LINK_ONLY"
