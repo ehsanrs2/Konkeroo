@@ -41,7 +41,7 @@ language and exact text must agree; a language or text mismatch stops
 extraction with the CC0 row number and sentence ID. A Detailed-only
 record is never inferred to be CC0. For CC BY sentences the detailed
 export's username is required and retained with a sentence-specific
-Tatoeba URL. An empty username or the TSV null marker `\\N` is missing
+Tatoeba URL. An empty username or the TSV null marker `\N` is missing
 attribution, not a contributor name; such a CC BY pair is excluded if
 either side lacks a username. For CC0 text, the same null marker is
 normalized to a null author because attribution is not required by that
