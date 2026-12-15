@@ -410,3 +410,84 @@ def test_archive_discovery_matches_exact_pin(tmp_path):
     assert locate_archive(tmp_path, (wrong.name, right.name), pin) == right
     with pytest.raises(ValueError, match="Pinned Tatoeba archive not found"):
         locate_archive(tmp_path, (wrong.name,), pin)
+
+
+def test_coverage_counts_all_stages_without_sentence_payload(inputs, monkeypatch):
+    _, _, paths, pins = inputs
+    rows = list(_rows(paths["detailed"], 6))
+    rows.extend(
+        [
+            ["14", "eng", "They rebuild another bridge today.", "a", "d", "d"],
+            ["15", "pes", "ترجمه آزمایشی", "b", "d", "d"],
+            ["16", "eng", "They rebuild the town every year.", "a", "d", "d"],
+            ["17", "pes", "ترجمه آزمایشی", "b", "d", "d"],
+            ["18", "eng", "They rebuild the road every year.", "a", "d", "d"],
+            ["19", "pes", "ترجمه آزمایشی", "b", "d", "d"],
+            ["20", "eng", "They rebuild another road today.", "a", "d", "d"],
+            ["21", "pes", "ترجمه آزمایشی", "b", "d", "d"],
+            ["22", "eng", "They rebuild the school today.", "a", "d", "d"],
+        ]
+    )
+    base = list(_rows(paths["base"], 2))
+    base.extend(
+        [
+            ["14", "0"],
+            ["15", "14"],
+            ["16", "17"],
+            ["17", "0"],
+            ["18", "99"],
+            ["19", "99"],
+            ["20", "0"],
+            ["21", "20"],
+            ["22", "0"],
+        ]
+    )
+    links = list(_rows(paths["links"], 2))
+    links.extend([["14", "15"], ["16", "17"], ["18", "19"], ["20", "21"]])
+    pins["detailed"] = _archive(paths["detailed"], rows)
+    pins["base"] = _archive(paths["base"], base)
+    pins["links"] = _archive(paths["links"], links)
+    monkeypatch.setattr(
+        "english_exam.m4_tatoeba_lesson_evidence.ARCHIVES",
+        {key: ((path.name,), pins[key]) for key, path in paths.items()},
+    )
+    monkeypatch.setattr("english_exam.m4_tatoeba_lesson_evidence.LIMIT", 2)
+    ledger = _ledger(
+        _draft("rebuild", "draft-1"),
+        _draft("readable", "draft-2", "adjective"),
+        _draft("repaint", "draft-3"),
+        _draft("rework", "draft-4"),
+        _draft("unlike", "draft-5", "preposition"),
+    )
+    ordinary = build(ledger, paths)
+    report = build(ledger, paths, coverage_only=True)
+    assert "coverage_by_headword" not in ordinary
+    assert "candidates" not in report
+    assert report["version"] == "tatoeba-provisional-lesson-coverage-v1"
+    assert report["rights_status"] == "UNVERIFIED"
+    assert report["candidate_count"] == ordinary["candidate_count"] == 3
+    counts = report["coverage_by_headword"]
+    assert counts["rebuild"] == {
+        "english_sentences": 8,
+        "linked_english_sentences": 7,
+        "linked_pairs": 7,
+        "direct_pairs": 5,
+        "reverse_direct_pairs": 1,
+        "other_lineage_pairs": 1,
+        "license_incompatible_pairs": 0,
+        "missing_attribution_pairs": 0,
+        "eligible_direct_pairs": 5,
+        "invalid_context_pairs": 2,
+        "valid_pairs_before_limit": 3,
+        "retained_pairs": 2,
+        "excluded_by_limit": 1,
+    }
+    assert counts["repaint"]["missing_attribution_pairs"] == 1
+    assert counts["rework"]["license_incompatible_pairs"] == 1
+    assert counts["readable"]["retained_pairs"] == 1
+    assert not any(counts["unlike"].values())
+    assert sum(row["retained_pairs"] for row in counts.values()) == report["candidate_count"]
+    payload = _json_bytes(report)
+    assert b"They rebuild" not in payload
+    assert b"alice" not in payload
+    assert report == build(ledger, paths, coverage_only=True)
