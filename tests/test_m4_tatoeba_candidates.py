@@ -53,7 +53,14 @@ def inputs(tmp_path):
         ],
         ["3", "eng", "The readable label is on the package.", "carol", "2020-01-03", "2024-01-03"],
         ["4", "pes", "برچسب خوانا روی بسته است.", "dave", "2020-01-04", "2024-01-04"],
-        ["5", "eng", "They repaint the wall every year.", r"\N", "2020-01-05", "2024-01-05"],
+        [
+            "5",
+            "eng",
+            "They repaint the wall every year.",
+            r"\N",
+            "2020-01-05",
+            "2024-01-05",
+        ],
         [
             "6",
             "pes",
@@ -200,7 +207,9 @@ def test_null_username_marker_is_normalized_for_cc0(inputs):
     cc0_author_pin = _archive(cc0_author, rows)
 
     result = _run(inputs, detailed_path=cc0_author, detailed_pin=cc0_author_pin)
-    readable = next(row for row in result["candidates"] if row["headword"] == "readable")
+    readable = next(
+        row for row in result["candidates"] if row["headword"] == "readable"
+    )
     assert readable["english"]["author"] is None
     assert readable["english"]["license"]["author"] is None
     assert result["pairs_missing_required_author_attribution"] == 1
