@@ -210,8 +210,33 @@ def test_missing_base_and_cc0_mismatch_are_not_silently_accepted(inputs):
         bad_cc0,
         [["3", "eng", "changed sentence", "2024-01-03"]],
     )
-    with pytest.raises(ValueError, match="does not match"):
+    with pytest.raises(
+        ValueError,
+        match=r"CC0 text mismatch with detailed export at CC0 row 1, sentence 3",
+    ):
         _run(inputs, cc0_path=bad_cc0, cc0_pin=bad_cc0_pin)
+
+    missing_cc0 = paths["cc0"].with_name("missing-cc0-sentence.tar.bz2")
+    missing_cc0_pin = _archive(
+        missing_cc0,
+        [["999", "eng", "Unknown sentence", "2024-01-03"]],
+    )
+    with pytest.raises(
+        ValueError,
+        match=r"CC0 sentence missing from detailed export at CC0 row 1, sentence 999",
+    ):
+        _run(inputs, cc0_path=missing_cc0, cc0_pin=missing_cc0_pin)
+
+    wrong_language_cc0 = paths["cc0"].with_name("wrong-language-cc0.tar.bz2")
+    wrong_language_cc0_pin = _archive(
+        wrong_language_cc0,
+        [["3", "pes", "The readable label is on the package.", "2024-01-03"]],
+    )
+    with pytest.raises(
+        ValueError,
+        match=r"CC0 language mismatch with detailed export at CC0 row 1, sentence 3",
+    ):
+        _run(inputs, cc0_path=wrong_language_cc0, cc0_pin=wrong_language_cc0_pin)
 
 
 def test_archive_digest_catalog_and_limits_are_pinned(inputs):
