@@ -159,9 +159,7 @@ def main(argv=None):
         targets = lesson_targets(ledger)
         if len(targets) != 57 or sum(map(len, targets.values())) != 62:
             raise ValueError("Pinned lesson count mismatch")
-        paths = {
-            key: locate_archive(args.archive_root, *ARCHIVES[key]) for key in ARCHIVE_KEYS
-        }
+        paths = {key: locate_archive(args.archive_root, *ARCHIVES[key]) for key in ARCHIVE_KEYS}
         result = build(ledger, paths)
         if digest(args.ledger) != LEDGER_PIN or any(
             digest(paths[key]) != ARCHIVES[key][1] for key in ARCHIVE_KEYS
