@@ -226,9 +226,7 @@ def test_missing_base_and_cc0_mismatch_are_not_silently_accepted(inputs):
     assert result["candidate_count"] == 2
     readable = next(row for row in result["candidates"] if row["headword"] == "readable")
     assert readable["english"]["license"]["id"] == "CC0 1.0"
-    assert all(
-        row["english"]["sentence_id"] != 999 for row in result["candidates"]
-    )
+    assert all(row["english"]["sentence_id"] != 999 for row in result["candidates"])
 
     wrong_language_cc0 = paths["cc0"].with_name("wrong-language-cc0.tar.bz2")
     wrong_language_cc0_pin = _archive(
