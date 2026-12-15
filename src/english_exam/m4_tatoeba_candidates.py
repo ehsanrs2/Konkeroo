@@ -279,9 +279,7 @@ def _load_sentence_records(con, detailed_path, base_path, cc0_path, languages):
         try:
             sentence_id = int(raw_id)
         except ValueError as exc:
-            raise ValueError(
-                f"Invalid Tatoeba sentence ID at detailed row {row_number}"
-            ) from exc
+            raise ValueError(f"Invalid Tatoeba sentence ID at detailed row {row_number}") from exc
         if sentence_id <= 0:
             raise ValueError(f"Non-positive Tatoeba sentence ID at detailed row {row_number}")
         if not text.strip():
