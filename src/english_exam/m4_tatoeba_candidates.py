@@ -249,6 +249,117 @@ def _coverage_counts(con, headwords, source_language):
     return counts
 
 
+def _load_sentence_records(con, detailed_path, base_path, cc0_path, languages):
+    """Load and validate the selected languages from the pinned source snapshots."""
+    con.execute("PRAGMA temp_store=MEMORY")
+    con.executescript(
+        """
+        CREATE TABLE sentence (
+            id INTEGER PRIMARY KEY,
+            lang TEXT NOT NULL,
+            text TEXT NOT NULL,
+            username TEXT NOT NULL,
+            date_added TEXT NOT NULL,
+            date_modified TEXT NOT NULL,
+            base_id INTEGER,
+            base_seen INTEGER NOT NULL DEFAULT 0,
+            is_cc0 INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE TABLE sentence_link (
+            english_id INTEGER NOT NULL,
+            translation_id INTEGER NOT NULL,
+            PRIMARY KEY (english_id, translation_id)
+        );
+        """
+    )
+    for row_number, row in enumerate(_rows(detailed_path, 6), start=1):
+        raw_id, lang, text, username, date_added, date_modified = row
+        if lang not in languages:
+            continue
+        try:
+            sentence_id = int(raw_id)
+        except ValueError as exc:
+            raise ValueError(
+                f"Invalid Tatoeba sentence ID at detailed row {row_number}"
+            ) from exc
+        if sentence_id <= 0:
+            raise ValueError(f"Non-positive Tatoeba sentence ID at detailed row {row_number}")
+        if not text.strip():
+            raise ValueError(
+                "Empty Tatoeba sentence text at detailed row "
+                f"{row_number}, sentence {sentence_id}, language {lang}"
+            )
+        con.execute(
+            """
+            INSERT INTO sentence(id, lang, text, username, date_added, date_modified)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (sentence_id, lang, text, username, date_added, date_modified),
+        )
+
+    selected_ids = {row[0] for row in con.execute("SELECT id FROM sentence")}
+    for raw_id, raw_base in _rows(base_path, 2):
+        sentence_id = int(raw_id)
+        if sentence_id not in selected_ids:
+            continue
+        if raw_base == r"\N":
+            base_id = None
+        else:
+            base_id = int(raw_base)
+            if base_id < 0:
+                raise ValueError("Invalid Tatoeba base ID")
+        updated = con.execute(
+            "UPDATE sentence SET base_id=?, base_seen=1 WHERE id=? AND base_seen=0",
+            (base_id, sentence_id),
+        ).rowcount
+        if (
+            updated == 0
+            and con.execute("SELECT 1 FROM sentence WHERE id=?", (sentence_id,)).fetchone()
+        ):
+            raise ValueError("Duplicate Tatoeba base record")
+
+    missing_base = con.execute("SELECT COUNT(*) FROM sentence WHERE base_seen=0").fetchone()[0]
+    if missing_base:
+        raise ValueError("Missing Tatoeba base records for selected languages")
+
+    cc0_records_absent_from_detailed = 0
+    for row_number, row in enumerate(_rows(cc0_path, 4), start=1):
+        raw_id, lang, text, _modified = row
+        if lang not in languages:
+            continue
+        try:
+            sentence_id = int(raw_id)
+        except ValueError as exc:
+            raise ValueError(f"Invalid CC0 sentence ID at row {row_number}") from exc
+        if sentence_id <= 0:
+            raise ValueError(
+                f"Non-positive CC0 sentence ID at row {row_number}, sentence {sentence_id}"
+            )
+        detailed_row = con.execute(
+            "SELECT lang, text FROM sentence WHERE id=?", (sentence_id,)
+        ).fetchone()
+        if detailed_row is None:
+            # Tatoeba exports are generated independently, not as one atomic snapshot.
+            # A CC0 row absent from Detailed cannot enter this candidate corpus.
+            cc0_records_absent_from_detailed += 1
+            continue
+        detailed_lang, detailed_text = detailed_row
+        if detailed_lang != lang:
+            raise ValueError(
+                "CC0 language mismatch with detailed export at "
+                f"CC0 row {row_number}, sentence {sentence_id}: "
+                f"CC0 {lang}, detailed {detailed_lang}"
+            )
+        if detailed_text != text:
+            raise ValueError(
+                "CC0 text mismatch with detailed export at "
+                f"CC0 row {row_number}, sentence {sentence_id}"
+            )
+        con.execute("UPDATE sentence SET is_cc0=1 WHERE id=?", (sentence_id,))
+
+    return cc0_records_absent_from_detailed
+
+
 def extract_pairs(
     headwords,
     detailed_path,
@@ -274,55 +385,10 @@ def extract_pairs(
         "sentences_cc0": _digest(cc0_path, cc0_pin),
     }
     con = sqlite3.connect(":memory:")
-    con.execute("PRAGMA temp_store=MEMORY")
-    con.executescript(
-        """
-        CREATE TABLE sentence (
-            id INTEGER PRIMARY KEY,
-            lang TEXT NOT NULL,
-            text TEXT NOT NULL,
-            username TEXT NOT NULL,
-            date_added TEXT NOT NULL,
-            date_modified TEXT NOT NULL,
-            base_id INTEGER,
-            base_seen INTEGER NOT NULL DEFAULT 0,
-            is_cc0 INTEGER NOT NULL DEFAULT 0
-        );
-        CREATE TABLE sentence_link (
-            english_id INTEGER NOT NULL,
-            translation_id INTEGER NOT NULL,
-            PRIMARY KEY (english_id, translation_id)
-        );
-        """
-    )
     try:
-        languages = {source_language, translation_language}
-        for row_number, row in enumerate(_rows(detailed_path, 6), start=1):
-            raw_id, lang, text, username, date_added, date_modified = row
-            if lang not in languages:
-                continue
-            try:
-                sentence_id = int(raw_id)
-            except ValueError as exc:
-                raise ValueError(
-                    f"Invalid Tatoeba sentence ID at detailed row {row_number}"
-                ) from exc
-            if sentence_id <= 0:
-                raise ValueError(f"Non-positive Tatoeba sentence ID at detailed row {row_number}")
-            if not text.strip():
-                raise ValueError(
-                    "Empty Tatoeba sentence text at detailed row "
-                    f"{row_number}, sentence {sentence_id}, language {lang}"
-                )
-            con.execute(
-                """
-                INSERT INTO sentence(id, lang, text, username, date_added, date_modified)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """,
-                (sentence_id, lang, text, username, date_added, date_modified),
-            )
-
-        selected_ids = {row[0] for row in con.execute("SELECT id FROM sentence")}
+        cc0_records_absent_from_detailed = _load_sentence_records(
+            con, detailed_path, base_path, cc0_path, {source_language, translation_language}
+        )
         english_ids = {
             row[0]
             for row in con.execute("SELECT id FROM sentence WHERE lang=?", (source_language,))
@@ -331,65 +397,6 @@ def extract_pairs(
             row[0]
             for row in con.execute("SELECT id FROM sentence WHERE lang=?", (translation_language,))
         }
-        for raw_id, raw_base in _rows(base_path, 2):
-            sentence_id = int(raw_id)
-            if sentence_id not in selected_ids:
-                continue
-            if raw_base == r"\N":
-                base_id = None
-            else:
-                base_id = int(raw_base)
-                if base_id < 0:
-                    raise ValueError("Invalid Tatoeba base ID")
-            updated = con.execute(
-                "UPDATE sentence SET base_id=?, base_seen=1 WHERE id=? AND base_seen=0",
-                (base_id, sentence_id),
-            ).rowcount
-            if (
-                updated == 0
-                and con.execute("SELECT 1 FROM sentence WHERE id=?", (sentence_id,)).fetchone()
-            ):
-                raise ValueError("Duplicate Tatoeba base record")
-
-        missing_base = con.execute("SELECT COUNT(*) FROM sentence WHERE base_seen=0").fetchone()[0]
-        if missing_base:
-            raise ValueError("Missing Tatoeba base records for selected languages")
-
-        cc0_records_absent_from_detailed = 0
-        for row_number, row in enumerate(_rows(cc0_path, 4), start=1):
-            raw_id, lang, text, _modified = row
-            if lang not in languages:
-                continue
-            try:
-                sentence_id = int(raw_id)
-            except ValueError as exc:
-                raise ValueError(f"Invalid CC0 sentence ID at row {row_number}") from exc
-            if sentence_id <= 0:
-                raise ValueError(
-                    f"Non-positive CC0 sentence ID at row {row_number}, sentence {sentence_id}"
-                )
-            detailed_row = con.execute(
-                "SELECT lang, text FROM sentence WHERE id=?", (sentence_id,)
-            ).fetchone()
-            if detailed_row is None:
-                # Tatoeba exports are generated independently, not as one atomic snapshot.
-                # A CC0 row absent from Detailed cannot enter this candidate corpus.
-                cc0_records_absent_from_detailed += 1
-                continue
-            detailed_lang, detailed_text = detailed_row
-            if detailed_lang != lang:
-                raise ValueError(
-                    "CC0 language mismatch with detailed export at "
-                    f"CC0 row {row_number}, sentence {sentence_id}: "
-                    f"CC0 {lang}, detailed {detailed_lang}"
-                )
-            if detailed_text != text:
-                raise ValueError(
-                    "CC0 text mismatch with detailed export at "
-                    f"CC0 row {row_number}, sentence {sentence_id}"
-                )
-            con.execute("UPDATE sentence SET is_cc0=1 WHERE id=?", (sentence_id,))
-
         for raw_english_id, raw_translation_id in _rows(links_path, 2):
             english_id = int(raw_english_id)
             translation_id = int(raw_translation_id)
