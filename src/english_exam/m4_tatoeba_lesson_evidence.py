@@ -13,6 +13,7 @@ from english_exam.m4_nonkid_import import write_private
 from english_exam.m4_oewn_affix_ledger import FILES, PROVISIONAL
 from english_exam.m4_oewn_context_forms import TOKEN, digest
 from english_exam.m4_tatoeba_candidates import extract_pairs
+from english_exam.m4_tatoeba_coverage import CoverageProbe
 
 LEDGER_PIN = FILES["ledger"][1]
 ARCHIVES = {
@@ -77,8 +78,9 @@ def locate_archive(root, names, pin):
     raise ValueError("Pinned Tatoeba archive not found")
 
 
-def build(ledger, paths):
+def build(ledger, paths, *, coverage_only=False):
     targets = lesson_targets(ledger)
+    coverage = CoverageProbe(targets, ledger["lesson_drafts"]) if coverage_only else None
     result = extract_pairs(
         targets,
         paths["detailed"],
@@ -93,7 +95,28 @@ def build(ledger, paths):
         "eng",
         "pes",
         LIMIT,
+        coverage=coverage,
     )
+    if coverage is not None:
+        result.pop("candidates")
+        return {
+            "version": "tatoeba-coverage-diagnostics-r1",
+            "status": "PRIVATE_DIAGNOSTICS_NOT_APPROVAL",
+            "rights_status": "UNVERIFIED",
+            "scope": "PRIVATE_RESEARCH_NOT_CATALOG",
+            "ledger_sha256": LEDGER_PIN,
+            "lesson_count": sum(map(len, targets.values())),
+            "limitations": [
+                "Exact spelling and regular-form probes do not establish meaning or POS.",
+                "Regular forms are incomplete spelling hypotheses; no irregular forms validated.",
+                "Sentence counts are unique by English ID; pair counts may share sentences.",
+                "A pair can count for multiple headwords; per-word totals are not corpus totals.",
+                "Any-direction links are diagnostic only; selection still requires a forward link.",
+                "No source text, sentence IDs, usernames, or approvals are exported.",
+            ],
+            "coverage": coverage.report(),
+            **result,
+        }
     for row in result["candidates"]:
         row["candidate_lesson_ids"] = row.pop("candidate_target_ids")
         row["status"] = "NEEDS_BILINGUAL_AND_LESSON_MEANING_REVIEW"
@@ -122,6 +145,7 @@ def main(argv=None):
     parser.add_argument("--ledger", type=Path, required=True)
     parser.add_argument("--archive-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--coverage-only", action="store_true")
     args = parser.parse_args(argv)
     try:
         if args.output.exists() or not args.archive_root.is_dir():
@@ -136,7 +160,7 @@ def main(argv=None):
             key: locate_archive(args.archive_root, names, pin)
             for key, (names, pin) in ARCHIVES.items()
         }
-        result = build(ledger, paths)
+        result = build(ledger, paths, coverage_only=args.coverage_only)
         if digest(args.ledger) != LEDGER_PIN or any(
             digest(paths[key]) != pin for key, (_, pin) in ARCHIVES.items()
         ):
@@ -177,7 +201,10 @@ def main(argv=None):
             sort_keys=True,
         )
     )
-    print("TATOEBA_PROVISIONAL_LESSON_EVIDENCE_R1_COMPLETE")
+    if args.coverage_only:
+        print("TATOEBA_COVERAGE_DIAGNOSTICS_R1_COMPLETE")
+    else:
+        print("TATOEBA_PROVISIONAL_LESSON_EVIDENCE_R1_COMPLETE")
     return 0
 
 

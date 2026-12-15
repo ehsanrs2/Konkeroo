@@ -135,3 +135,30 @@ Next: run the extractor against one owner-approved local export, review
 candidate sentence pairs and translations in small batches, and retain
 only approved examples with full attribution. The 504 book's own
 sentences remain excluded unless their specific rights allow reuse.
+
+## Coverage diagnostics for the pinned provisional lesson ledger
+
+Run the same pinned offline scanner with a separate, fresh report path:
+
+```bash
+root="$HOME/konkeroo-private"
+uv run --locked --no-sync python -m english_exam.m4_tatoeba_lesson_evidence \
+  --ledger "$root/artifacts/oewn-affix-review-ledger-r1.json" \
+  --archive-root "$root" \
+  --coverage-only \
+  --output "$root/artifacts/tatoeba-coverage-diagnostics-r1.json"
+```
+
+The count-only private report includes all target headwords (including
+zeros), unique English sentence counts, links in either direction,
+forward-link sentence counts, direct pair counts and sequential losses
+to license, attribution, context validation and the candidate cap.
+A pair containing multiple headwords contributes to each word. Regular
+noun and verb spelling variants are counted separately, only in
+sentences without that exact headword. They are exploratory hypotheses,
+not verified inflections, senses or eligible candidates; irregular and
+other forms are not exhaustively covered. Reverse-only links are
+diagnostic and do not alter extraction eligibility. No original text,
+translations, contributor names or sentence IDs are exported.
+The default extraction mode and its candidate ordering are unchanged.
+The report is private, deterministic, pinned and exclusively created.
