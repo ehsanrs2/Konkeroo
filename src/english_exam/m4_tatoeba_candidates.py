@@ -78,7 +78,7 @@ def _sentence_url(sentence_id):
 def _license(is_cc0, author):
     license_data = CC0 if is_cc0 else CC_BY
     normalized_author = author.strip()
-    if normalized_author in {"", r"\\N"}:
+    if normalized_author in {"", r"\N"}:
         normalized_author = None
     if license_data["attribution_required"] and normalized_author is None:
         return None
