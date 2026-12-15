@@ -174,6 +174,47 @@ validated-form diagnostic is needed before comparing morphological
 coverage. This opt-in scan adds time; it uses the existing in-memory
 database rather than writing an extra sentence database to disk.
 
+## Original English-only lesson evidence
+
+The pinned provisional lesson ledger can also be used without a
+Persian link. This separate scanner requires the pinned Detailed,
+Base and CC0 captures, not Links:
+
+```bash
+root="$HOME/konkeroo-private"
+uv run --locked --no-sync python -m english_exam.m4_tatoeba_english_evidence \
+  --ledger "$root/artifacts/oewn-affix-review-ledger-r1.json" \
+  --archive-root "$root" \
+  --output "$root/artifacts/tatoeba-original-english-lesson-evidence-r1.json"
+```
+
+Only original English records (base ID zero) qualify. Translations
+into English and records with unknown base are excluded rather than
+assuming their upstream rights. The same complete-sentence, exact-token,
+CC0 overlap and required-attribution checks apply. For each headword,
+deduplicate eligible sentences by casefolded whitespace-normalized text,
+retaining the original record with the lowest ID. Cap at five distinct
+contexts per headword in ascending ID order; this is not a pedagogical
+ranking. Punctuation remains part of the deduplication key.
+
+The report includes per-headword counts of matches, non-original records,
+missing attribution, invalid context, duplicates, valid unique records
+before the cap, cap exclusions and retained records. Counts overlap when
+a sentence contains multiple targets. Each retained row preserves exact
+English text, offsets, source sentence ID, contributor, modification
+date, URL, declared license, base ID and proposed lesson IDs. Translation
+and selected lesson ID remain null. A later Persian translation must
+record its separate authorship and modification provenance, not be
+attributed to the English contributor or represented as a Tatoeba
+translation.
+
+The output is private, exclusive and mode 0600; no archive or sentence
+content is committed. The original-English path is not a rights audit:
+base zero is an export claim, not proof of independent authorship.
+Review the source and applicable terms before reuse. No runtime catalog,
+learning state, grading or scheduling changes. The bilingual extractor
+and its coverage report remain separate.
+
 ## Official references
 
 - Tatoeba [Downloads](https://tatoeba.org/en/downloads): export fields,
