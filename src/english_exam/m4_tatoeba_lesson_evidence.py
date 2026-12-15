@@ -77,7 +77,7 @@ def locate_archive(root, names, pin):
     raise ValueError("Pinned Tatoeba archive not found")
 
 
-def build(ledger, paths):
+def build(ledger, paths, *, coverage_only=False):
     targets = lesson_targets(ledger)
     result = extract_pairs(
         targets,
@@ -93,13 +93,14 @@ def build(ledger, paths):
         "eng",
         "pes",
         LIMIT,
+        coverage=coverage_only,
     )
     for row in result["candidates"]:
         row["candidate_lesson_ids"] = row.pop("candidate_target_ids")
         row["status"] = "NEEDS_BILINGUAL_AND_LESSON_MEANING_REVIEW"
         row["selected_lesson_id"] = None
     covered = {row["headword"] for row in result["candidates"]}
-    return {
+    packet = {
         "version": "tatoeba-provisional-lesson-evidence-v1",
         "status": "UNREVIEWED_PRIVATE_CANDIDATES",
         "rights_status": "UNVERIFIED",
@@ -115,6 +116,19 @@ def build(ledger, paths):
         ],
         **result,
     }
+    if coverage_only:
+        packet.pop("candidates")
+        packet["version"] = "tatoeba-provisional-lesson-coverage-v1"
+        packet["status"] = "EXACT_TOKEN_DIAGNOSTICS_NOT_APPROVAL"
+        packet["limitations"].extend(
+            [
+                "Links count distinct English-to-Persian link rows, not inferred translations.",
+                "Other lineage includes unknown bases; no transitive link inference.",
+                "Inflected forms are not counted; exact token matching only.",
+                "Per-headword pair counts can overlap across headwords.",
+            ]
+        )
+    return packet
 
 
 def main(argv=None):
@@ -122,6 +136,7 @@ def main(argv=None):
     parser.add_argument("--ledger", type=Path, required=True)
     parser.add_argument("--archive-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--coverage-only", action="store_true", help="Emit counts, not sentences")
     args = parser.parse_args(argv)
     try:
         if args.output.exists() or not args.archive_root.is_dir():
@@ -136,7 +151,7 @@ def main(argv=None):
             key: locate_archive(args.archive_root, names, pin)
             for key, (names, pin) in ARCHIVES.items()
         }
-        result = build(ledger, paths)
+        result = build(ledger, paths, coverage_only=args.coverage_only)
         if digest(args.ledger) != LEDGER_PIN or any(
             digest(paths[key]) != pin for key, (_, pin) in ARCHIVES.items()
         ):
@@ -177,7 +192,10 @@ def main(argv=None):
             sort_keys=True,
         )
     )
-    print("TATOEBA_PROVISIONAL_LESSON_EVIDENCE_R1_COMPLETE")
+    if args.coverage_only:
+        print("TATOEBA_PROVISIONAL_LESSON_COVERAGE_R1_COMPLETE")
+    else:
+        print("TATOEBA_PROVISIONAL_LESSON_EVIDENCE_R1_COMPLETE")
     return 0
 
 

@@ -122,6 +122,58 @@ No actual Tatoeba archive or 504 textbook content has been imported in
 this milestone. No new learning units, scheduler, grading, XP, learner
 database, eligibility gate, schema or release behavior changes.
 
+## Provisional lesson coverage diagnostics
+
+For the pinned owner-only affix ledger and its four captured archives,
+run the same lesson evidence scanner with `--coverage-only`:
+
+```bash
+root="$HOME/konkeroo-private"
+uv run --locked --no-sync python -m english_exam.m4_tatoeba_lesson_evidence \
+  --ledger "$root/artifacts/oewn-affix-review-ledger-r1.json" \
+  --archive-root "$root" \
+  --coverage-only \
+  --output "$root/artifacts/tatoeba-lesson-coverage-r1.json"
+```
+
+The opt-in mode writes a fresh mode-0600 counts-only report, version
+`tatoeba-provisional-lesson-coverage-v1`. It reuses the same archive
+validation, tokenizer, direction of links, context checks and cap as
+ordinary candidate extraction. Ordinary evidence output is unchanged.
+It does not emit sentence text, sentence IDs, contributor names or
+candidate records. Keep the report private because it identifies the
+owner's target inventory and capture hashes.
+
+Each headword has explicit zero-initialized counters:
+
+- `english_sentences`: distinct English Detailed records containing the
+  exact case-insensitive target token, regardless of context validity.
+- `linked_english_sentences`: distinct matching English records with at
+  least one explicit English-to-Persian link to a Detailed record.
+- `linked_pairs`: distinct matching link pairs; reciprocal-only rows
+  are not inferred or used, and repeated link rows are deduplicated.
+- `direct_pairs`, `reverse_direct_pairs`, `other_lineage_pairs`:
+  mutually exclusive partitions of linked pairs. Direct requires an
+  original English sentence with Persian translated from it; reverse
+  requires the opposite. Other includes unknown and shared base IDs.
+  Reverse and other pairs are counted but never admitted.
+- `license_incompatible_pairs`, `missing_attribution_pairs`,
+  `eligible_direct_pairs`: partition of direct pairs, in filter order.
+- `invalid_context_pairs`, `valid_pairs_before_limit`: partition of
+  eligible direct pairs after the existing complete-sentence check.
+- `retained_pairs`, `excluded_by_limit`: partition of valid pairs.
+  Retained counts must agree with the ordinary candidate selection.
+
+Counts are per headword, not per lesson or sense. A pair containing
+multiple targets contributes to each applicable headword. Sentence
+counts are distinct record IDs, not deduplicated text. A linked pair
+is not evidence of a correct translation, and counts do not imply
+rights or sense approval. No inflections, derived words or transitive
+links are inferred in this exact-token baseline. A separate
+validated-form diagnostic is needed before comparing morphological
+coverage. This opt-in scan adds time; it uses the existing in-memory
+database rather than writing an extra sentence database to disk.
+
 ## Official references
 
 - Tatoeba [Downloads](https://tatoeba.org/en/downloads): export fields,
