@@ -111,7 +111,9 @@ def build(ledger, paths, *, ranked=False):
     if ranked:
         rankings, retained = rank_lessons(ledger, candidates, LIMIT)
         candidates = [
-            row for row in candidates if (row["headword"], row["english"]["sentence_id"]) in retained
+            row
+            for row in candidates
+            if (row["headword"], row["english"]["sentence_id"]) in retained
         ]
         for word, row in counts.items():
             row["retained_records"] = sum(1 for target, _ in retained if target == word)
