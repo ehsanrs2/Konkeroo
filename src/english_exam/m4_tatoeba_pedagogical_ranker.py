@@ -139,6 +139,7 @@ def rank_lessons(ledger, candidates, limit):
         pool_size = len(pool)
         choices = []
         selected_contexts = []
+
         def order(item, contexts=selected_contexts):
             sentence_id, features, content = item
             similarity = max((_similarity(content, prior) for prior in contexts), default=0)
