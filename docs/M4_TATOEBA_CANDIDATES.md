@@ -215,6 +215,51 @@ Review the source and applicable terms before reuse. No runtime catalog,
 learning state, grading or scheduling changes. The bilingual extractor
 and its coverage report remain separate.
 
+## Lesson-specific heuristic shortlist
+
+Pass `--ranked` to the original English-only scanner, writing a new
+private output file. The default mode preserves the original baseline.
+The ranked version evaluates every structurally eligible unique
+headword/record pair before applying a limit of five per lesson,
+rather than five per headword. It uses each lesson's provisional
+study and practice English examples as its reference. No additional
+download, model, dependency, or private content in Git is required.
+
+The deterministic base score is a deliberately uncalibrated heuristic:
+
+- 30 points for 7–16 tokens, 20 for other lengths from 4–24, zero otherwise.
+- 15 points per shared non-stopword reference token, capped at 45.
+- 15 points if a simple punctuation-boundary proxy finds no internal
+  sentence boundary (abbreviations can cause false positives).
+- Two points per distinct non-stopword context token, capped at 10.
+
+The target itself is excluded from overlap and diversity. After each
+selection, subtract up to 30 points according to maximum Jaccard
+similarity of content token sets with already selected contexts.
+Ties prefer the lower sentence ID. All quantities are integer and
+each choice exposes the components, shared tokens, penalty, and rank.
+These signals do not establish meaning, naturalness, CEFR difficulty,
+domain relevance, or source rights. The examples used as references
+are themselves provisional. No semantic or legal acceptance is made.
+
+The separate ranked schema contains a deduplicated candidate table
+(key: headword plus sentence ID), and `lesson_rankings` with references
+to this table, including empty shortlists. Multiple lessons may select
+the same row. Headword coverage retains the union across lessons;
+`lesson_shortlist_count` counts assignments to shortlists, not unique
+rows. Coverage filters before the cap are unchanged. The maximum is
+five per lesson, not a global five per word. Every selected lesson ID,
+selected Sense ID and translation remains null. Owners must review
+the proposed matches, original provenance, translation and rights.
+
+```bash
+root="$HOME/konkeroo-private"
+uv run --locked --no-sync python -m english_exam.m4_tatoeba_english_evidence \
+  --ledger "$root/artifacts/oewn-affix-review-ledger-r1.json" \
+  --archive-root "$root" --ranked \
+  --output "$root/artifacts/tatoeba-ranked-english-lesson-evidence-r1.json"
+```
+
 ## Official references
 
 - Tatoeba [Downloads](https://tatoeba.org/en/downloads): export fields,
