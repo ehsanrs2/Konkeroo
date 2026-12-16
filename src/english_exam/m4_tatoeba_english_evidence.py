@@ -31,6 +31,9 @@ from english_exam.m4_tatoeba_lesson_evidence import (
     locate_archive,
 )
 
+from english_exam.m4_tatoeba_pedagogical_ranker import VERSION as RANKING_VERSION
+from english_exam.m4_tatoeba_pedagogical_ranker import rank_lessons
+
 ARCHIVE_KEYS = ("detailed", "base", "cc0")
 COUNT_FIELDS = (
     "matching_english_records",
@@ -44,7 +47,7 @@ COUNT_FIELDS = (
 )
 
 
-def build(ledger, paths):
+def build(ledger, paths, *, ranked=False):
     """Keep original English examples, with no inferred translation or Sense."""
     targets = lesson_targets(ledger)
     pins = {key: _digest(paths[key], ARCHIVES[key][1]) for key in ARCHIVE_KEYS}
@@ -80,7 +83,7 @@ def build(ledger, paths):
                     continue
                 seen[word].add(normalized)
                 row["valid_records_before_limit"] += 1
-                if len(selected[word]) >= LIMIT:
+                if not ranked and len(selected[word]) >= LIMIT:
                     row["excluded_by_limit"] += 1
                     continue
                 row["retained_records"] += 1
@@ -105,7 +108,16 @@ def build(ledger, paths):
                     }
                 )
     candidates = [row for word in sorted(selected) for row in selected[word]]
-    return {
+    rankings = None
+    if ranked:
+        rankings, retained = rank_lessons(ledger, candidates, LIMIT)
+        candidates = [
+            row for row in candidates if (row["headword"], row["english"]["sentence_id"]) in retained
+        ]
+        for word, row in counts.items():
+            row["retained_records"] = sum(1 for target, _ in retained if target == word)
+            row["excluded_by_limit"] = row["valid_records_before_limit"] - row["retained_records"]
+    report = {
         "version": "tatoeba-original-english-lesson-evidence-v1",
         "status": "UNREVIEWED_PRIVATE_CANDIDATES",
         "scope": "PRIVATE_RESEARCH_NOT_CATALOG",
@@ -142,6 +154,25 @@ def build(ledger, paths):
             "Exact archive hashes identify capture; release date unconfirmed.",
         ],
     }
+    if ranked:
+        report["version"] = "tatoeba-ranked-english-lesson-evidence-v1"
+        del report["max_per_headword"]
+        report["max_per_lesson"] = LIMIT
+        report["ranking_version"] = RANKING_VERSION
+        report["lesson_rankings"] = rankings
+        report["lesson_shortlist_count"] = sum(row["shortlist_count"] for row in rankings)
+        report["lessons_with_shortlists"] = sum(bool(row["shortlist"]) for row in rankings)
+        report["lessons_without_shortlists"] = [
+            row["lesson_id"] for row in rankings if not row["shortlist"]
+        ]
+        report["limitations"][3] = (
+            "Per-lesson heuristic shortlist uses authored context token overlap, length, "
+            "boundary proxy and lexical diversity; no validated semantic or quality score."
+        )
+        report["limitations"].append(
+            "Counts refer to distinct headword/sentence rows; lesson shortlists can share rows."
+        )
+    return report
 
 
 def main(argv=None):
@@ -149,10 +180,13 @@ def main(argv=None):
     parser.add_argument("--ledger", type=Path, required=True)
     parser.add_argument("--archive-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--ranked", action="store_true", help="Rank before the per-lesson cap")
     args = parser.parse_args(argv)
     try:
-        if args.output.exists() or not args.archive_root.is_dir():
-            raise ValueError("Expected new output and existing archive directory")
+        if args.output.exists():
+            raise ValueError("Expected new output; output already exists")
+        if not args.archive_root.is_dir():
+            raise ValueError("Expected existing archive directory")
         if digest(args.ledger) != LEDGER_PIN:
             raise ValueError("Ledger digest mismatch")
         ledger = json.loads(args.ledger.read_bytes())
@@ -160,7 +194,7 @@ def main(argv=None):
         if len(targets) != 57 or sum(map(len, targets.values())) != 62:
             raise ValueError("Pinned lesson count mismatch")
         paths = {key: locate_archive(args.archive_root, *ARCHIVES[key]) for key in ARCHIVE_KEYS}
-        result = build(ledger, paths)
+        result = build(ledger, paths, ranked=args.ranked)
         if digest(args.ledger) != LEDGER_PIN or any(
             digest(paths[key]) != ARCHIVES[key][1] for key in ARCHIVE_KEYS
         ):
@@ -196,7 +230,10 @@ def main(argv=None):
             sort_keys=True,
         )
     )
-    print("TATOEBA_ORIGINAL_ENGLISH_LESSON_EVIDENCE_R1_COMPLETE")
+    if args.ranked:
+        print("TATOEBA_RANKED_ENGLISH_LESSON_EVIDENCE_R1_COMPLETE")
+    else:
+        print("TATOEBA_ORIGINAL_ENGLISH_LESSON_EVIDENCE_R1_COMPLETE")
     return 0
 
 
