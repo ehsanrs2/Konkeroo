@@ -30,7 +30,6 @@ from english_exam.m4_tatoeba_lesson_evidence import (
     lesson_targets,
     locate_archive,
 )
-
 from english_exam.m4_tatoeba_pedagogical_ranker import VERSION as RANKING_VERSION
 from english_exam.m4_tatoeba_pedagogical_ranker import rank_lessons
 
