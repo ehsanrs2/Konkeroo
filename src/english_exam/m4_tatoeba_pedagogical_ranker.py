@@ -7,12 +7,80 @@ from english_exam.m4_context_bank import TOKEN
 
 VERSION = "tatoeba-lesson-context-heuristics-v1"
 STOP_WORDS = frozenset(
-    """
-    a an the and or but if then as at by for from in into of on onto to with without
-    is am are was were be been being do does did have has had can could may might
-    must shall should will would it its this that these those i me my we us our
-    you your he him his she her they them their there here not no so very
-    """.split()
+    {
+        "a",
+        "an",
+        "the",
+        "and",
+        "or",
+        "but",
+        "if",
+        "then",
+        "as",
+        "at",
+        "by",
+        "for",
+        "from",
+        "in",
+        "into",
+        "of",
+        "on",
+        "onto",
+        "to",
+        "with",
+        "without",
+        "is",
+        "am",
+        "are",
+        "was",
+        "were",
+        "be",
+        "been",
+        "being",
+        "do",
+        "does",
+        "did",
+        "have",
+        "has",
+        "had",
+        "can",
+        "could",
+        "may",
+        "might",
+        "must",
+        "shall",
+        "should",
+        "will",
+        "would",
+        "it",
+        "its",
+        "this",
+        "that",
+        "these",
+        "those",
+        "i",
+        "me",
+        "my",
+        "we",
+        "us",
+        "our",
+        "you",
+        "your",
+        "he",
+        "him",
+        "his",
+        "she",
+        "her",
+        "they",
+        "them",
+        "their",
+        "there",
+        "here",
+        "not",
+        "no",
+        "so",
+        "very",
+    }
 )
 BOUNDARY = re.compile(r"[.!?][\"'’”]*\s+")
 
@@ -34,13 +102,16 @@ def _features(text, target, reference):
         "boundary_points": 0 if multiple else 15,
         "context_token_points": min(10, 2 * len(content)),
     }
-    return {
-        "token_count": length,
-        "shared_reference_tokens": overlap,
-        "possible_multiple_sentences": multiple,
-        "components": components,
-        "base_score": sum(components.values()),
-    }, content
+    return (
+        {
+            "token_count": length,
+            "shared_reference_tokens": overlap,
+            "possible_multiple_sentences": multiple,
+            "components": components,
+            "base_score": sum(components.values()),
+        },
+        content,
+    )
 
 
 def _similarity(left, right):
@@ -68,15 +139,13 @@ def rank_lessons(ledger, candidates, limit):
         pool_size = len(pool)
         choices = []
         selected_contexts = []
-        while pool and len(choices) < limit:
-            def order(item):
-                sentence_id, features, content = item
-                similarity = max(
-                    (_similarity(content, prior) for prior in selected_contexts), default=0
-                )
-                penalty = 30 * similarity // 100
-                return (-features["base_score"] + penalty, sentence_id)
+        def order(item, contexts=selected_contexts):
+            sentence_id, features, content = item
+            similarity = max((_similarity(content, prior) for prior in contexts), default=0)
+            penalty = 30 * similarity // 100
+            return (-features["base_score"] + penalty, sentence_id)
 
+        while pool and len(choices) < limit:
             best = min(pool, key=order)
             pool.remove(best)
             sentence_id, features, content = best
