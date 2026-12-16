@@ -557,3 +557,29 @@ def test_english_evidence_without_links_preserves_provenance(inputs, monkeypatch
     readable = next(row for row in report["candidates"] if row["headword"] == "readable")
     assert readable["english"]["license"]["id"] == "CC0 1.0"
     assert report == build_english(ledger, paths)
+
+    monkeypatch.setattr("english_exam.m4_tatoeba_english_evidence.LIMIT", 1)
+    for lesson in ledger["lesson_drafts"]:
+        word = lesson["headword"]
+        lesson["study_en"] = f"They {word} another bridge today."
+        lesson["practice_en"] = f"They {word} another bridge tomorrow."
+    ledger["lesson_drafts"][1]["study_en"] = "They rebuild the school every year."
+    ledger["lesson_drafts"][1]["practice_en"] = "They rebuild another school every year."
+    ranked = build_english(ledger, paths, ranked=True)
+    assert ranked["version"] == "tatoeba-ranked-english-lesson-evidence-v1"
+    assert ranked["max_per_lesson"] == 1
+    assert "max_per_headword" not in ranked
+    assert ranked["lesson_shortlist_count"] == 3
+    assert ranked["lessons_with_shortlists"] == 3
+    assert ranked["lessons_without_shortlists"] == ["draft-4", "draft-5"]
+    by_lesson = {row["lesson_id"]: row for row in ranked["lesson_rankings"]}
+    assert by_lesson["draft-1"]["eligible_pool_count"] == 3
+    assert by_lesson["draft-1"]["shortlist"][0]["sentence_id"] == 15
+    assert by_lesson["draft-2"]["shortlist"][0]["sentence_id"] == 18
+    assert by_lesson["draft-1"]["selected_sense_id"] is None
+    assert ranked["coverage_by_headword"]["rebuild"]["retained_records"] == 2
+    assert ranked["coverage_by_headword"]["rebuild"]["excluded_by_limit"] == 1
+    assert ranked["candidate_count"] == 3
+    assert all(row["selected_lesson_id"] is None for row in ranked["candidates"])
+    assert all(row["translation"] is None for row in ranked["candidates"])
+    assert ranked == build_english(ledger, paths, ranked=True)
