@@ -558,7 +558,6 @@ def test_english_evidence_without_links_preserves_provenance(inputs, monkeypatch
     assert readable["english"]["license"]["id"] == "CC0 1.0"
     assert report == build_english(ledger, paths)
 
-
     monkeypatch.setattr("english_exam.m4_tatoeba_english_evidence.LIMIT", 1)
     for lesson in ledger["lesson_drafts"]:
         word = lesson["headword"]
