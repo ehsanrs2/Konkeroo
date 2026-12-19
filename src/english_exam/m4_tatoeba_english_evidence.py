@@ -32,6 +32,8 @@ from english_exam.m4_tatoeba_lesson_evidence import (
 )
 from english_exam.m4_tatoeba_pedagogical_ranker import VERSION as RANKING_VERSION
 from english_exam.m4_tatoeba_pedagogical_ranker import rank_lessons
+from english_exam.m4_tatoeba_sense_ranker import VERSION as SENSE_VERSION
+from english_exam.m4_tatoeba_sense_ranker import rank_senses
 
 ARCHIVE_KEYS = ("detailed", "base", "cc0")
 COUNT_FIELDS = (
@@ -46,8 +48,9 @@ COUNT_FIELDS = (
 )
 
 
-def build(ledger, paths, *, ranked=False):
+def build(ledger, paths, *, ranked=False, profiles=None):
     """Keep original English examples, with no inferred translation or Sense."""
+    ranked = ranked or profiles is not None
     targets = lesson_targets(ledger)
     pins = {key: _digest(paths[key], ARCHIVES[key][1]) for key in ARCHIVE_KEYS}
     counts = {word: dict.fromkeys(COUNT_FIELDS, 0) for word in sorted(targets)}
@@ -109,7 +112,18 @@ def build(ledger, paths, *, ranked=False):
     candidates = [row for word in sorted(selected) for row in selected[word]]
     rankings = None
     if ranked:
-        rankings, retained = rank_lessons(ledger, candidates, LIMIT)
+        if profiles is None:
+            rankings, retained = rank_lessons(ledger, candidates, LIMIT)
+        else:
+            rankings, retained = rank_senses(ledger, candidates, profiles, LIMIT)
+            # Preserve the original ID-order and structural shortlists.
+            _, structural = rank_lessons(ledger, candidates, LIMIT)
+            retained.update(structural)
+            retained.update(
+                (word, row["english"]["sentence_id"])
+                for word, rows in selected.items()
+                for row in rows[:LIMIT]
+            )
         candidates = [
             row
             for row in candidates
@@ -173,6 +187,15 @@ def build(ledger, paths, *, ranked=False):
         report["limitations"].append(
             "Counts refer to distinct headword/sentence rows; lesson shortlists can share rows."
         )
+    if profiles is not None:
+        report["version"] = "tatoeba-sense-evidence-report-v1"
+        report["ranking_version"] = SENSE_VERSION
+        report["limitations"].append(
+            "Candidate table preserves both baselines; only lesson shortlists use lexical gates."
+        )
+        report["limitations"].append(
+            "Explicit provisional phrase profiles are not POS or sense verification."
+        )
     return report
 
 
@@ -182,6 +205,7 @@ def main(argv=None):
     parser.add_argument("--archive-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--ranked", action="store_true", help="Rank before the per-lesson cap")
+    parser.add_argument("--sense-profiles", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.output.exists():
@@ -195,7 +219,25 @@ def main(argv=None):
         if len(targets) != 57 or sum(map(len, targets.values())) != 62:
             raise ValueError("Pinned lesson count mismatch")
         paths = {key: locate_archive(args.archive_root, *ARCHIVES[key]) for key in ARCHIVE_KEYS}
-        result = build(ledger, paths, ranked=args.ranked)
+        profiles = None
+        if args.sense_profiles is not None:
+            profile_bytes = args.sense_profiles.read_bytes()
+            profiles = json.loads(profile_bytes)
+            if not isinstance(profiles, dict):
+                raise TypeError("Expected lesson profile mapping")
+            for profile in profiles.values():
+                if not isinstance(profile, dict) or set(profile) != {"positive", "competing"}:
+                    raise ValueError("Invalid evidence profile")
+                for phrases in profile.values():
+                    if not isinstance(phrases, list) or not all(
+                        isinstance(phrase, str) and phrase.strip() for phrase in phrases
+                    ):
+                        raise ValueError("Invalid evidence phrases")
+        result = build(ledger, paths, ranked=args.ranked, profiles=profiles)
+        if args.sense_profiles is not None:
+            if args.sense_profiles.read_bytes() != profile_bytes:
+                raise ValueError("Evidence profiles changed during extraction")
+            result["profile_sha256"] = digest(args.sense_profiles)
         if digest(args.ledger) != LEDGER_PIN or any(
             digest(paths[key]) != ARCHIVES[key][1] for key in ARCHIVE_KEYS
         ):
@@ -231,7 +273,9 @@ def main(argv=None):
             sort_keys=True,
         )
     )
-    if args.ranked:
+    if args.sense_profiles is not None:
+        print("TATOEBA_SENSE_EVIDENCE_R1_COMPLETE")
+    elif args.ranked:
         print("TATOEBA_RANKED_ENGLISH_LESSON_EVIDENCE_R1_COMPLETE")
     else:
         print("TATOEBA_ORIGINAL_ENGLISH_LESSON_EVIDENCE_R1_COMPLETE")
