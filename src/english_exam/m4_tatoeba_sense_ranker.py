@@ -14,9 +14,7 @@ def evidence(text, positive, competing):
         found = []
         for phrase in phrases:
             parts = tuple(TOKEN.findall(phrase.lower()))
-            if parts and any(
-                tokens[i : i + len(parts)] == parts for i in range(len(tokens))
-            ):
+            if parts and any(tokens[i : i + len(parts)] == parts for i in range(len(tokens))):
                 found.append(phrase)
         return sorted(set(found))
 
