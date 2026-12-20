@@ -7,9 +7,10 @@ def test_evidence():
     assert evidence("Program execution ended.", positive, competing)["status"] == "SUPPORT_ONLY"
     assert evidence("Public execution ended.", positive, competing)["status"] == "COMPETING"
     assert evidence("Execution ended.", positive, competing)["status"] == "INSUFFICIENT"
-    assert evidence(
-        "Program execution and public execution.", positive, competing
-    )["status"] == "CONFLICT"
+    assert (
+        evidence("Program execution and public execution.", positive, competing)["status"]
+        == "CONFLICT"
+    )
 
 
 def test_rank_senses_abstains_without_profile():
