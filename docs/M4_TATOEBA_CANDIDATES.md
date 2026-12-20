@@ -273,3 +273,19 @@ Next: run the extractor against one owner-approved local export, review
 candidate sentence pairs and translations in small batches, and retain
 only approved examples with full attribution. The 504 book's own
 sentences remain excluded unless their specific rights allow reuse.
+
+## Experimental sense evidence gate
+
+Use `--sense-profiles /private/profiles.json` with the English scanner.
+The private JSON maps lesson IDs to objects containing two arrays of
+strings: `positive` and `competing`. Profiles are provisional owner
+inputs, not inferred OEWN definitions. Missing profiles abstain.
+Only positive evidence without competing evidence enters the lesson
+shortlist. Matching uses contiguous case-insensitive tokenizer tokens,
+not POS tagging or validated sense disambiguation. Conflicts and absent
+evidence abstain. The original and structural baseline candidate rows
+remain in the output table alongside new selections; only the lesson
+shortlists are gated. No translation or rights approval is inferred.
+Keep the profiles and output private. The report records the profile
+digest and per-lesson evidence counts. The five-per-lesson limit applies
+to the gated shortlist, not the combined candidate table.
