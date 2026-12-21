@@ -3,6 +3,16 @@
 Status as of 2026-12-21. Starting revision `290da8511e23669f436dc34a1af371daba0558f0`.
 The checkout had a pre-existing change to `source/91.pdf`. Preserve it.
 
+Latest continuation verification was run on branch `codex/core-completion-checkpoint`
+at `984073f` (the source change remains untouched). The real-data checkpoint
+command below passed again: 535 Tatoeba candidate rows, 62 draft lessons, 43
+shortlisted lessons, 40 pending context entries and 14 pending transfer probes;
+the disposable continuity run passed. The full suite passed: 1,030 tests in
+23.08 seconds. Initially the existing `.venv` interpreter symlink targeted a
+missing path under a different checkout. `uv sync --offline --locked` restored
+the project environment without changing the lockfile. No repository code
+changed during this continuation.
+
 ## Baseline and decisions
 
 - The examination pipeline preserves layout and source provenance. Editorial and
@@ -85,11 +95,15 @@ example received Ruff's formatting update.
 
 ## Next implementation step
 
-Build a held-out evaluation set that includes abstained candidates and
-separately labels sense fit, pedagogical use and translation quality. Add
-source-backed curriculum selection reasons to the adaptive pilot using the
-existing priority policy. Establish an explicit eligible-review catalog
-contract before contextual or transfer outcomes can change scheduling.
+Build an auditable, lesson-level held-out evaluation set that samples from the
+full candidate pool, including candidates abstained by both rankers. Record
+sense fit, pedagogical suitability and translation quality as separate fields,
+with reviewer identity and evidence provenance; do not promote provisional
+content based on the single-assistant sample. Then compare the current fixed-
+budget shadow policy over sequential sessions with paired learner histories,
+keeping synthetic-response simulation distinct from learner outcomes. Continue
+to keep context and transfer outside adaptive scheduling until an explicit
+eligible-review content contract and reviewed content are available.
 
 ## Source backed session reasons
 
