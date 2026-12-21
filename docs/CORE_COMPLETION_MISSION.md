@@ -77,10 +77,9 @@ mastery or inform the existing scheduler. Scope is one learner and content pin.
 
 ## Engineering checks
 
-The full local suite passed with 1025 tests using Python 3.12 and temporary
-fixtures under `/dev/shm`. Ruff lint, Ruff formatting, offline uv lock
-validation, and Git whitespace checks passed. The existing Quest documentation
-example received Ruff's formatting update.
+The full suite passed after this increment: 1,035 tests using Python 3.12.
+Ruff lint, Ruff formatting, offline uv lock validation, and Git whitespace
+checks passed.
 
 ## Ordered acceptance checks
 
@@ -88,22 +87,85 @@ example received Ruff's formatting update.
 | --- | --- | --- |
 | Verify local inputs and legacy path | Pinned artifact joins and disposable real practice across restart | Passed for R1 evidence and rubric V1 to V2 |
 | Connect contextual and morphology study to the core | Resolve context, target and source anchors to eligible snapshot units; persist contextual and transfer activity independently | Real pending catalog binding and separate terminal activity persistence passed; eligible scheduling open |
-| Evaluate contextual candidate selection | Compare exact lesson-context pairs over a fixed pool with abstention and independent provisional labels; track translation quality separately | Blind 36-pair provisional comparison completed; independent held-out evaluation open |
+| Evaluate contextual candidate selection | Compare exact lesson-context pairs over a fixed pool with abstention and independent provisional labels; track translation quality separately | Deterministic 160-row four-stratum blind packet generated; review and independent evaluation remain open |
 | Expand and explain curriculum | Cover vocabulary, Cloze, Reading and morphology with source-linked reasons; compare fixed budgets and prevent year leakage | Existing exam practice and shadow evaluation; integrated expansion open |
-| Validate scheduler and assessment | Replay existing history; distinguish review workload, unknown responses, delayed recall and transfer; compare deterministic scheduler baselines | Continuity and delayed review reporting passed; broader evaluation open |
+| Validate scheduler and assessment | Replay existing history; distinguish review workload, unknown responses, delayed recall and transfer; compare deterministic scheduler baselines | Paired 300-run sequential synthetic shadow replay implemented; assessment and broader scheduler evaluation remain open |
 | Consolidate pipeline | Discover and reuse valid inputs; build new versioned outputs; run real validation and learning smoke from one local entry point | Checkpoint CLI implemented; generation orchestration open |
+
+## Full-pool blind context evaluation packet
+
+`m4_context_evaluation` adds a deterministic lesson-level sampling and review
+contract over the union of candidates from the two pinned rankers. Candidate
+references are checked against the lesson ledger and exact target headword.
+Membership strata are `both`, `sense_only`, `structural_only`, and `neither`;
+selection membership is written to a separate private key. The review form
+requires independent sense-fit, pedagogical-suitability and translation-quality
+labels, a reviewer identity, and a rationale. If the source candidate has no
+Persian translation, only `not_available` is valid. Validation reports that
+labels are structurally valid and does not approve or promote content.
+
+The private run sampled 40 rows per stratum from 609 lesson/sentence pairs:
+61 in both shortlists, 101 sense-only, 224 structural-only, and 223 in neither.
+It created a 160-row packet and separate membership key in
+`$HOME/konkeroo-private/evaluation/core-mission-r1/`, both mode 0600. The
+packet has no review labels yet. These counts describe the pool and sample,
+not candidate quality or ranker performance. Existing assistant-only reviews
+are not used as held-out truth. No semantic, pedagogical, or translation
+evaluation result is claimed.
+
+```bash
+evaluation_dir="$HOME/konkeroo-private/evaluation/core-mission-r1"
+.venv/bin/python -m english_exam.m4_context_evaluation \
+  --packet "$evaluation_dir/context-evaluation-blind-v1.json" --per-stratum 40
+.venv/bin/python -m english_exam.m4_context_evaluation \
+  --validate "$evaluation_dir/context-evaluation-blind-v1.json" \
+  "$evaluation_dir/context-evaluation-blind-v1.review.json"
+```
+
+The validation command is expected to reject the packet until every row has
+separate labels, reviewer identity and rationale. Sampling is deterministic
+SHA-256 order within strata, not a random population sample. A subsequent
+evaluation must preserve reviewer blinding until labels are locked and should
+use independent review if results are used to compare rankers.
+
+## Sequential scheduler shadow replay
+
+`m4_priority_sequential` replays the current `adaptive-v1` and bounded lexical
+range shadow policies against the pinned 797-unit catalog. Each scenario/seed
+uses the same initial history for both policies, 30 sessions, due limit 20,
+and new limit 10. The three initial-history scenarios are empty, sparse due,
+and overdue backlog. Every selected item receives fixed synthetic `good`
+feedback. The private report contains 300 paired runs, pin identities, coverage,
+selected due/new counts and due backlog summaries; it is mode 0600. It is not a
+learner outcome and does not change the live scheduler.
+
+The 100-seed replay found equal due-review and new-item totals in the empty and
+overdue scenarios; the shadow selected two more feature-mapped new units in
+each empty-history pair. In sparse-due pairs, average selected due count
+differed by 0.02 and mean due backlog by -0.0873; in overdue pairs, due count
+was equal and mean due backlog differed by -0.0453. In these scenarios the
+range ordering has little effect after due reviews dominate; these proxies do
+not establish educational utility. The current report is mode 0600, 284370
+bytes, SHA-256
+`5bc2c5ca00559ea7aecdeb923df563548f7446c64a5ef410302fa59154b677a1`.
+
+Reproduce to a new private output path (the CLI refuses to overwrite):
+
+```bash
+evaluation_dir="$HOME/konkeroo-private/evaluation/core-mission-r1"
+.venv/bin/python -m english_exam.m4_priority_sequential \
+  --output "$evaluation_dir/sequential-shadow-v3.json" --sessions 30 --seeds 100
+```
 
 ## Next implementation step
 
-Build an auditable, lesson-level held-out evaluation set that samples from the
-full candidate pool, including candidates abstained by both rankers. Record
-sense fit, pedagogical suitability and translation quality as separate fields,
-with reviewer identity and evidence provenance; do not promote provisional
-content based on the single-assistant sample. Then compare the current fixed-
-budget shadow policy over sequential sessions with paired learner histories,
-keeping synthetic-response simulation distinct from learner outcomes. Continue
-to keep context and transfer outside adaptive scheduling until an explicit
-eligible-review content contract and reviewed content are available.
+An independent reviewer is needed to label the blind context packet; the
+owner can provide that review or delegate it. Before any ranker comparison,
+lock labels and calculate reviewer agreement separately for sense fit,
+pedagogical suitability and translation quality. In parallel, broaden the
+scheduler replay beyond this single bounded reordering and evaluate assessment
+error cases. Keep context and transfer out of adaptive scheduling until an
+explicit eligible-review content contract and reviewed content are available.
 
 ## Source backed session reasons
 
