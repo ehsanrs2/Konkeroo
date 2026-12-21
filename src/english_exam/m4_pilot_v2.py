@@ -15,6 +15,7 @@ from uuid import uuid4
 from english_exam.m4_achievements import AwardScope, DayPolicy
 from english_exam.m4_adaptive import AdaptiveQueue, build_adaptive_queue
 from english_exam.m4_assessment import normalize_fa
+from english_exam.m4_delayed_recall import delayed_recall
 from english_exam.m4_evidence import EvidenceEventStore, RecordedEvidence, RecordedRetrievalSession
 from english_exam.m4_pilot import SessionConfig
 from english_exam.m4_practice import Feedback, Rating
@@ -254,6 +255,12 @@ def run_session(
     write("Cumulative summary for this learner and content snapshot:")
     _progress(write, final)
     _evidence_summary(write, records, final.progress.events)
+    delayed = delayed_recall(store.history(config.learner_id), records)
+    write(
+        f"Repeat reviews after at least 24h | Typed matches: {delayed.matched}, "
+        f"known incorrect: {delayed.known_incorrect}, unknown: {delayed.unknown}, "
+        f"without typed assessment: {delayed.ungraded}"
+    )
     for kind, progress in final.by_kind:
         write(f"{kind}: reviewed {progress.reviewed}/{progress.eligible}, due {progress.due}")
     return completed

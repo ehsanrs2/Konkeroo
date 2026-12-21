@@ -409,3 +409,21 @@ def test_invalid_cli_limit_and_path_alias(files):
     args[args.index("--learner-db") + 1] = str(files[3])
     assert main(args) == 1
     assert _sha(files[3].read_bytes()) == files[4]
+
+
+def test_delayed_recall_uses_last_review_and_initial_response(store):
+    config = replace(CONFIG, new_limit=1)
+    for now, answer, expected in (
+        (100, "بدقول", (0, 0, 0)),
+        (86499, "خوش قول", (0, 0, 0)),
+        (172899, "بدقول", (0, 1, 0)),
+        (259299, "unlisted", (0, 1, 1)),
+        (345699, "خوش قول", (1, 1, 1)),
+    ):
+        count, output = _run(store, [answer, ":reveal", "again"], config=config, now=now)
+        assert count == 1
+        matched, incorrect, unknown = expected
+        assert (
+            f"Repeat reviews after at least 24h | Typed matches: {matched}, "
+            f"known incorrect: {incorrect}, unknown: {unknown}, without typed assessment: 0"
+        ) in output
