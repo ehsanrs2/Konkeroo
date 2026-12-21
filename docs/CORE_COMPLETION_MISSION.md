@@ -3,15 +3,10 @@
 Status as of 2026-12-21. Starting revision `290da8511e23669f436dc34a1af371daba0558f0`.
 The checkout had a pre-existing change to `source/91.pdf`. Preserve it.
 
-Latest continuation verification was run on branch `codex/core-completion-checkpoint`
-at `984073f` (the source change remains untouched). The real-data checkpoint
-command below passed again: 535 Tatoeba candidate rows, 62 draft lessons, 43
-shortlisted lessons, 40 pending context entries and 14 pending transfer probes;
-the disposable continuity run passed. The full suite passed: 1,030 tests in
-23.08 seconds. Initially the existing `.venv` interpreter symlink targeted a
-missing path under a different checkout. `uv sync --offline --locked` restored
-the project environment without changing the lockfile. No repository code
-changed during this continuation.
+Latest code checkpoint is `bcd4abf` on `codex/core-completion-checkpoint`;
+the pre-existing `source/91.pdf` change remains untouched. The full suite most
+recently passed with 1,035 tests. The pinned real-data knowledge and disposable
+continuity check passed again through the new pipeline command.
 
 ## Baseline and decisions
 
@@ -77,7 +72,7 @@ mastery or inform the existing scheduler. Scope is one learner and content pin.
 
 ## Engineering checks
 
-The full suite passed after this increment: 1,035 tests using Python 3.12.
+The full suite passed after this increment: 1,036 tests using Python 3.12.
 Ruff lint, Ruff formatting, offline uv lock validation, and Git whitespace
 checks passed.
 
@@ -90,7 +85,7 @@ checks passed.
 | Evaluate contextual candidate selection | Compare exact lesson-context pairs over a fixed pool with abstention and independent provisional labels; track translation quality separately | Deterministic 160-row four-stratum blind packet generated; review and independent evaluation remain open |
 | Expand and explain curriculum | Cover vocabulary, Cloze, Reading and morphology with source-linked reasons; compare fixed budgets and prevent year leakage | Existing exam practice and shadow evaluation; integrated expansion open |
 | Validate scheduler and assessment | Replay existing history; distinguish review workload, unknown responses, delayed recall and transfer; compare deterministic scheduler baselines | Paired 300-run sequential synthetic shadow replay implemented; assessment and broader scheduler evaluation remain open |
-| Consolidate pipeline | Discover and reuse valid inputs; build new versioned outputs; run real validation and learning smoke from one local entry point | Checkpoint CLI implemented; generation orchestration open |
+| Consolidate pipeline | Discover and reuse valid inputs; build new versioned outputs; run real validation and learning smoke from one local entry point | Pinned private validation/evaluation orchestration passed twice with output reuse; source-derived artifact generation remains open |
 
 ## Full-pool blind context evaluation packet
 
@@ -157,15 +152,41 @@ evaluation_dir="$HOME/konkeroo-private/evaluation/core-mission-r1"
   --output "$evaluation_dir/sequential-shadow-v3.json" --sessions 30 --seeds 100
 ```
 
+## Private core pipeline entry point
+
+`m4_core_pipeline` verifies the pinned exam/knowledge, rubric and lexical-profile
+inputs, runs the private checkpoint with context joins and the disposable V1 to
+V2 learner continuity check, then creates or byte-reuses the blind packet and
+the paired sequential shadow report. It writes a versioned digest report and
+uses mode 0700 for the output directory and 0600 for files. A conflicting
+version is preserved and a new filename is selected. This consolidates the
+private validation and evaluation stages; it does not regenerate the pinned
+source-derived catalogs.
+
+```bash
+.venv/bin/python -m english_exam.m4_core_pipeline
+```
+
+The real private run passed twice. On the second run it reused byte-identical
+160-row blind packet, separate membership key, and 300-pair scheduler report;
+the pipeline wrote a new run report with the current `created`/`reused` states.
+The first report is
+`$HOME/konkeroo-private/evaluation/core-pipeline/core-pipeline-run-v1.json`
+with SHA-256
+`ca8175c8e3bfcdd613af6a052469fb893e8777faf1e511e0653ebf3a75b0cb97`.
+The run report stores aggregate validation evidence and output hashes, not
+private sentence content.
+
 ## Next implementation step
 
 An independent reviewer is needed to label the blind context packet; the
 owner can provide that review or delegate it. Before any ranker comparison,
 lock labels and calculate reviewer agreement separately for sense fit,
-pedagogical suitability and translation quality. In parallel, broaden the
-scheduler replay beyond this single bounded reordering and evaluate assessment
-error cases. Keep context and transfer out of adaptive scheduling until an
-explicit eligible-review content contract and reviewed content are available.
+pedagogical suitability and translation quality. Continue the pipeline to
+incremental source-derived catalog generation and add assessments for Cloze,
+Reading, semantic discrimination and transfer. Keep provisional context and
+transfer out of adaptive scheduling until an explicit eligible-review content
+contract and reviewed content are available.
 
 ## Source backed session reasons
 
