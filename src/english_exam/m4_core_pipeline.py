@@ -10,12 +10,20 @@ import sqlite3
 import stat
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from english_exam import m4_core_check
 from english_exam.m4_context_evaluation import build_packet
 from english_exam.m4_core_check import CONTENT_PIN, V1_PIN, V2_PIN, pinned_json
+from english_exam.m4_events import LearnerEventStore
 from english_exam.m4_priority_queue_eval import PROFILE_PIN
 from english_exam.m4_priority_sequential import evaluate as evaluate_sequential
+from english_exam.m4_unit_exam_evidence import (
+    build_profile as build_exam_profile,
+)
+from english_exam.m4_unit_exam_evidence import (
+    validate_profile as validate_exam_profile,
+)
 
 SENSE_PIN = m4_core_check.SENSE_PIN
 STRUCTURAL_PIN = m4_core_check.STRUCTURAL_PIN
@@ -124,6 +132,37 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
     sequential_path, sequential_state = _write_or_reuse(
         output_dir / "sequential-shadow-v1.json", _encoded(sequential)
     )
+    exam_profile = build_exam_profile(
+        root / "konkeroo_m4_sense_reviewed.sqlite3",
+        CONTENT_PIN,
+        m4_core_check.REVIEW_PIN,
+        m4_core_check.AUDIT_PIN,
+    )
+    with TemporaryDirectory(prefix="konkeroo-exam-profile-check-") as temp_dir:
+        store = LearnerEventStore(
+            root / "konkeroo_m4_sense_reviewed.sqlite3",
+            CONTENT_PIN,
+            Path(temp_dir) / "disposable.db",
+        )
+        try:
+            eligible_keys = {
+                item.key
+                for item in store.adaptive_catalog(
+                    m4_core_check.REVIEW_PIN, m4_core_check.AUDIT_PIN
+                )
+            }
+        finally:
+            store.close()
+    validate_exam_profile(
+        exam_profile,
+        CONTENT_PIN,
+        m4_core_check.REVIEW_PIN,
+        m4_core_check.AUDIT_PIN,
+        eligible_keys,
+    )
+    exam_profile_path, exam_profile_state = _write_or_reuse(
+        output_dir / "unit-exam-evidence-v1.json", _encoded(exam_profile)
+    )
     report = {
         "version": VERSION,
         "status": "PRIVATE_CHECKPOINT_PASSED",
@@ -151,6 +190,14 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
                 "sha256": _digest(sequential_path.read_bytes()),
                 "paired_runs": len(sequential["pairs"]),
                 "state": sequential_state,
+            },
+            "unit_exam_evidence": {
+                "path": exam_profile_path.name,
+                "sha256": _digest(exam_profile_path.read_bytes()),
+                "eligible_units": exam_profile["eligible_units"],
+                "units_with_source_questions": exam_profile["units_with_source_questions"],
+                "source_question_links": exam_profile["source_question_links"],
+                "state": exam_profile_state,
             },
         },
         "output_permissions": {

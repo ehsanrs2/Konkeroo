@@ -1,6 +1,7 @@
 """Append-only private practice events; no scheduler or mastery inference."""
 
 import hashlib
+import os
 import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -85,6 +86,15 @@ class LearnerEventStore:
         blob = content_path.read_bytes()
         if hashlib.sha256(blob).hexdigest() != expected_sha256:
             raise ValueError("Content snapshot digest mismatch")
+        flags = os.O_CREAT | os.O_EXCL | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+        try:
+            descriptor = os.open(learner_path, flags, 0o600)
+        except FileExistsError:
+            # Learner history is private; tighten an existing file without
+            # changing its contents or schema before SQLite opens it.
+            os.chmod(learner_path, 0o600)
+        else:
+            os.close(descriptor)
         self._snapshot_sha256 = expected_sha256
         self._content = sqlite3.connect(":memory:")
         try:

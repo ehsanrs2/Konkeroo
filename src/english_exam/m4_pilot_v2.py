@@ -24,6 +24,7 @@ from english_exam.m4_practice import Feedback, Rating
 from english_exam.m4_quest_plans import parse_zone, retained_daily_plan
 from english_exam.m4_quests import DailyPlan, evaluate_from_store
 from english_exam.m4_scheduler import replay_state
+from english_exam.m4_unit_exam_evidence import validate_profile
 
 Read = Callable[[str], str]
 Write = Callable[[str], None]
@@ -143,14 +144,41 @@ def _queue(store: EvidenceEventStore, config: SessionConfig, now: int) -> Adapti
     )
 
 
-def _priority_reason(unit: str, features: dict | None) -> str:
-    if features is None:
-        return "Curriculum evidence unavailable for this unit; selected by the current queue."
-    years = features["year_counts"]
-    return (
-        f"Exam evidence: {sum(years.values())} occurrences across {len(years)} exam years; "
-        "selected by the current queue."
-    )
+def _priority_reason(unit: str, features: dict | None, exam_evidence: dict | None = None) -> str:
+    reasons = []
+    if exam_evidence is not None:
+        questions = exam_evidence["source_questions"]
+        if questions:
+            sections = ", ".join(
+                f"{section} {count}"
+                for section, count in sorted(exam_evidence["section_counts"].items())
+            )
+            refs = [row["question_id"] for row in questions[:4]]
+            reference_text = ", ".join(refs)
+            if len(questions) > len(refs):
+                reference_text += f", and {len(questions) - len(refs)} more"
+            reasons.append(
+                f"Source-linked exam questions: {len(questions)} across "
+                f"{len(exam_evidence['year_counts'])} years ({sections}); "
+                f"question IDs: {reference_text}."
+            )
+            pending = sum(
+                row["question_review_status"] == "PENDING_OWNER_REVIEW" for row in questions
+            )
+            if pending:
+                reasons.append(f"{pending} linked question records remain pending review.")
+        else:
+            reasons.append("No direct source-question link is recorded in this snapshot.")
+    if features is not None:
+        years = features["year_counts"]
+        reasons.append(
+            f"Exact surface evidence: {sum(years.values())} occurrences across "
+            f"{len(years)} exam years."
+        )
+    if not reasons:
+        reasons.append("Curriculum evidence unavailable for this unit.")
+    reasons.append("Selected by the current queue.")
+    return " ".join(reasons)
 
 
 def _progress(write: Write, queue: AdaptiveQueue) -> None:
@@ -202,6 +230,7 @@ def run_session(
     write: Write,
     clock: Callable[[], int],
     priority_features: dict | None = None,
+    priority_exam_evidence: dict | None = None,
 ) -> int:
     """Use the unchanged fixed adaptive queue; persist only completed assessments."""
     queue = _queue(store, config, clock())
@@ -223,6 +252,9 @@ def run_session(
                         None
                         if priority_features is None
                         else priority_features.get((artifact, unit)),
+                        None
+                        if priority_exam_evidence is None
+                        else priority_exam_evidence.get((artifact, unit)),
                     )
                 )
             if store.has_rubric(artifact, unit):
@@ -336,12 +368,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--unit-profile", type=Path)
     parser.add_argument("--unit-profile-sha256")
+    parser.add_argument("--exam-profile", type=Path)
+    parser.add_argument("--exam-profile-sha256")
     parser.add_argument("--quest-dir", type=Path)
     parser.add_argument("--zone", type=parse_zone, action="append")
     parser.add_argument("--quest-limit", type=int, choices=range(11))
     args = parser.parse_args(argv)
     if (args.unit_profile is None) != (args.unit_profile_sha256 is None):
         parser.error("Both unit-profile path and digest are required")
+    if (args.exam_profile is None) != (args.exam_profile_sha256 is None):
+        parser.error("Both exam-profile path and digest are required")
     if args.quest_dir is not None and not args.zone:
         parser.error("--quest-dir requires explicit --zone")
     if args.quest_dir is None and (args.zone or args.quest_limit is not None):
@@ -396,6 +432,7 @@ def main(argv: list[str] | None = None) -> int:
                 if plan is not None:
                     _quest_summary(store, plan, _now())
             priority_features = None
+            priority_exam_evidence = None
             if args.unit_profile is not None:
                 blob = args.unit_profile.read_bytes()
                 if hashlib.sha256(blob).hexdigest() != args.unit_profile_sha256:
@@ -413,6 +450,19 @@ def main(argv: list[str] | None = None) -> int:
                     for row in profile["units"]
                     if row["status"] == "exact_label_candidate"
                 }
+            if args.exam_profile is not None:
+                blob = args.exam_profile.read_bytes()
+                if hashlib.sha256(blob).hexdigest() != args.exam_profile_sha256:
+                    raise ValueError("Exam evidence profile digest mismatch")
+                profile = json.loads(blob)
+                catalog_units = store.adaptive_catalog(args.review_sha256, args.audit_sha256)
+                priority_exam_evidence = validate_profile(
+                    profile,
+                    store.snapshot_sha256,
+                    args.review_sha256,
+                    args.audit_sha256,
+                    {item.key for item in catalog_units},
+                )
             run_session(
                 store,
                 config,
@@ -420,6 +470,7 @@ def main(argv: list[str] | None = None) -> int:
                 write=_write,
                 clock=_now,
                 priority_features=priority_features,
+                priority_exam_evidence=priority_exam_evidence,
             )
             if plan is not None:
                 _quest_summary(store, plan, _now())

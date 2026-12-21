@@ -129,7 +129,9 @@ def store(files):
         instance.close()
 
 
-def _run(store, answers, *, config=CONFIG, now=100, priority_features=None):
+def _run(
+    store, answers, *, config=CONFIG, now=100, priority_features=None, priority_exam_evidence=None
+):
     outputs = []
     inputs = iter(answers)
 
@@ -146,6 +148,7 @@ def _run(store, answers, *, config=CONFIG, now=100, priority_features=None):
         write=outputs.append,
         clock=lambda: now,
         priority_features=priority_features,
+        priority_exam_evidence=priority_exam_evidence,
     )
     return completed, outputs
 
@@ -446,3 +449,40 @@ def test_new_unit_explains_pinned_priority_evidence(store):
     )
     assert count == 1
     assert any("9 occurrences across 2 exam years" in line for line in output)
+
+
+def test_new_unit_explains_linked_exam_question_without_revealing_source_text(store):
+    profile = {
+        ("a" * 64, "a"): {
+            "source_question_count": 2,
+            "year_counts": {"1395": 1, "1400": 1},
+            "section_counts": {"reading": 1, "vocabulary": 1},
+            "source_questions": [
+                {
+                    "question_id": "1395-510A-Q03",
+                    "year": 1395,
+                    "section": "vocabulary",
+                    "question_review_status": "OWNER_CONFIRMED_TRANSCRIPTION",
+                },
+                {
+                    "question_id": "1400-510A-Q18",
+                    "year": 1400,
+                    "section": "reading",
+                    "question_review_status": "PENDING_OWNER_REVIEW",
+                },
+            ],
+        }
+    }
+    count, output = _run(
+        store,
+        ["خوش قول", ":reveal", "good"],
+        config=replace(CONFIG, due_limit=0, new_limit=1),
+        priority_exam_evidence=profile,
+    )
+    assert count == 1
+    reason = next(line for line in output if line.startswith("Source-linked exam questions:"))
+    assert "2 across 2 years" in reason
+    assert "reading 1, vocabulary 1" in reason
+    assert "1395-510A-Q03" in reason and "1400-510A-Q18" in reason
+    assert any("1 linked question records remain pending review" in line for line in output)
+    assert "source excerpt" not in reason.lower()

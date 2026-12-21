@@ -72,7 +72,7 @@ mastery or inform the existing scheduler. Scope is one learner and content pin.
 
 ## Engineering checks
 
-The full suite passed after this increment: 1,036 tests using Python 3.12.
+The full suite passed after this increment: 1,040 tests using Python 3.12.
 Ruff lint, Ruff formatting, offline uv lock validation, and Git whitespace
 checks passed.
 
@@ -83,7 +83,7 @@ checks passed.
 | Verify local inputs and legacy path | Pinned artifact joins and disposable real practice across restart | Passed for R1 evidence and rubric V1 to V2 |
 | Connect contextual and morphology study to the core | Resolve context, target and source anchors to eligible snapshot units; persist contextual and transfer activity independently | Real pending catalog binding and separate terminal activity persistence passed; eligible scheduling open |
 | Evaluate contextual candidate selection | Compare exact lesson-context pairs over a fixed pool with abstention and independent provisional labels; track translation quality separately | Deterministic 160-row four-stratum blind packet generated; review and independent evaluation remain open |
-| Expand and explain curriculum | Cover vocabulary, Cloze, Reading and morphology with source-linked reasons; compare fixed budgets and prevent year leakage | Existing exam practice and shadow evaluation; integrated expansion open |
+| Expand and explain curriculum | Cover vocabulary, Cloze, Reading and morphology with source-linked reasons; compare fixed budgets and prevent year leakage | Exact per-unit source references now span Vocabulary, Cloze and Reading; morphology and broader curriculum prioritization remain open |
 | Validate scheduler and assessment | Replay existing history; distinguish review workload, unknown responses, delayed recall and transfer; compare deterministic scheduler baselines | Paired 300-run sequential synthetic shadow replay implemented; assessment and broader scheduler evaluation remain open |
 | Consolidate pipeline | Discover and reuse valid inputs; build new versioned outputs; run real validation and learning smoke from one local entry point | Pinned private validation/evaluation orchestration passed twice with output reuse; source-derived artifact generation remains open |
 
@@ -156,26 +156,51 @@ evaluation_dir="$HOME/konkeroo-private/evaluation/core-mission-r1"
 
 `m4_core_pipeline` verifies the pinned exam/knowledge, rubric and lexical-profile
 inputs, runs the private checkpoint with context joins and the disposable V1 to
-V2 learner continuity check, then creates or byte-reuses the blind packet and
-the paired sequential shadow report. It writes a versioned digest report and
-uses mode 0700 for the output directory and 0600 for files. A conflicting
-version is preserved and a new filename is selected. This consolidates the
-private validation and evaluation stages; it does not regenerate the pinned
-source-derived catalogs.
+V2 learner continuity check, then creates or byte-reuses the blind packet, the
+paired sequential shadow report, and the exact per-unit exam evidence profile.
+It checks that profile against the complete eligible learner catalog. It writes
+a versioned digest report and uses mode 0700 for the output directory and 0600
+for files. A conflicting version is preserved and a new filename is selected.
+This consolidates the private validation and evaluation stages; it does not
+regenerate the pinned source-derived catalogs.
 
 ```bash
 .venv/bin/python -m english_exam.m4_core_pipeline
 ```
 
-The real private run passed twice. On the second run it reused byte-identical
-160-row blind packet, separate membership key, and 300-pair scheduler report;
-the pipeline wrote a new run report with the current `created`/`reused` states.
-The first report is
-`$HOME/konkeroo-private/evaluation/core-pipeline/core-pipeline-run-v1.json`
-with SHA-256
-`ca8175c8e3bfcdd613af6a052469fb893e8777faf1e511e0653ebf3a75b0cb97`.
-The run report stores aggregate validation evidence and output hashes, not
-private sentence content.
+The real private run passed repeatedly. It reused the byte-identical 160-row
+blind packet, separate membership key, 300-pair scheduler report and exam
+evidence profile. The profile covers 797 exact eligible revisions; 571 have
+572 source-question links across Vocabulary, Cloze and Reading. Each linked
+question retains year, section, source kind and question-transcription review
+state. The profile contains no question stem, option or answer text. The run
+report stores aggregate validation evidence and output hashes, not private
+sentence content.
+
+## Source-linked learner selection reasons
+
+`m4_unit_exam_evidence` joins eligible learning-unit concept identities to
+`SOURCE_ANCHORED_CONCEPT` question links using the exact knowledge artifact
+digest and concept ID. It omits authored guidance and does not infer a link
+from a matching word string. The optional `m4_pilot_v2 --exam-profile PATH
+--exam-profile-sha256 DIGEST` input is checked against every eligible unit
+revision, the content snapshot and review/audit pins. For each new item the
+pilot can show linked question IDs, sections, years and any pending
+transcription-review count. It shows no exam text. These are provenance reasons;
+they do not independently establish pedagogical value or change queue order.
+The current profile digest is
+`3a76fcf938b2de09849f8e5baa558eeab73dc405d6026ea7cad6ac14e64e6f6f`.
+
+A real disposable V2 session consumed this profile alongside the existing
+lexical profile, selected one new unit, displayed its linked vocabulary
+question, and persisted one event. The disposable SQLite database passed
+integrity checks and had mode 0600. The event and database were not the owner's
+learner history.
+
+New learner databases are now created with mode 0600. Existing learner database
+files are tightened to 0600 when opened; their contents and schema are not
+changed by this permission adjustment. A regression test covers creation and
+reopen.
 
 ## Next implementation step
 
