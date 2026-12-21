@@ -52,3 +52,35 @@ def test_review_overlap_requires_exact_context_text():
     result = core.compare_review(ranking, ranking, review)
     assert result["review_overlap"]["both"] == {"RECOMMEND": 1}
     assert result["review_overlap"]["neither"] == {"REJECT": 1}
+
+
+def test_blind_sampler_hides_membership_and_is_reproducible():
+    from english_exam.m4_context_sample import sample
+
+    lesson = {"lesson_id": "draft", "headword": "sample", "pos": "noun", "meaning_fa": "meaning"}
+
+    def report(ids):
+        return {
+            "ledger_sha256": "ledger",
+            "candidates": [
+                {"headword": "sample", "english": {"sentence_id": i, "text": f"Sentence {i}."}}
+                for i in ids
+            ],
+            "lesson_rankings": [
+                {
+                    "headword": "sample",
+                    "lesson_id": "draft",
+                    "shortlist": [{"sentence_id": i} for i in ids],
+                }
+            ],
+        }
+
+    ledger = {"lesson_drafts": [lesson]}
+    packet, membership = sample(report([1, 2]), report([2, 3]), ledger, 1)
+    assert (packet, membership) == sample(report([2, 1]), report([3, 2]), ledger, 1)
+    assert set(membership.values()) == {"sense_only", "structural_only", "both"}
+    assert {row["id"] for row in packet["rows"]} == set(membership)
+    assert all(
+        set(row) == {"id", "headword", "pos", "target_meaning_fa", "sentence"}
+        for row in packet["rows"]
+    )

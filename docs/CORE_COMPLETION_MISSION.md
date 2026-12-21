@@ -77,21 +77,81 @@ example received Ruff's formatting update.
 | Work | Acceptance check | State |
 | --- | --- | --- |
 | Verify local inputs and legacy path | Pinned artifact joins and disposable real practice across restart | Passed for R1 evidence and rubric V1 to V2 |
-| Connect contextual and morphology study to the core | Resolve context, target and source anchors to eligible snapshot units; persist contextual and transfer activity independently | Real pending catalog binding passed; activity persistence open |
-| Evaluate contextual candidate selection | Compare exact lesson-context pairs over a fixed pool with abstention and independent provisional labels; track translation quality separately | Historical overlap measured; matched evaluation open |
+| Connect contextual and morphology study to the core | Resolve context, target and source anchors to eligible snapshot units; persist contextual and transfer activity independently | Real pending catalog binding and separate terminal activity persistence passed; eligible scheduling open |
+| Evaluate contextual candidate selection | Compare exact lesson-context pairs over a fixed pool with abstention and independent provisional labels; track translation quality separately | Blind 36-pair provisional comparison completed; independent held-out evaluation open |
 | Expand and explain curriculum | Cover vocabulary, Cloze, Reading and morphology with source-linked reasons; compare fixed budgets and prevent year leakage | Existing exam practice and shadow evaluation; integrated expansion open |
 | Validate scheduler and assessment | Replay existing history; distinguish review workload, unknown responses, delayed recall and transfer; compare deterministic scheduler baselines | Continuity and delayed review reporting passed; broader evaluation open |
 | Consolidate pipeline | Discover and reuse valid inputs; build new versioned outputs; run real validation and learning smoke from one local entry point | Checkpoint CLI implemented; generation orchestration open |
 
 ## Next implementation step
 
-Add a private review activity to the terminal pilot using the bound context
-catalog. Keep pending material out of automatic scheduling. For material with
-eligible review evidence, carry the activity type and exact content revision
-into persistence, so contextual recall and transfer remain separately
-observable. Test feedback order, interrupted attempts, restart and legacy
-history replay against the actual pilot entry point. In parallel, prepare a
-shared candidate sample from the two shortlists for semantic comparison.
+Build a held-out evaluation set that includes abstained candidates and
+separately labels sense fit, pedagogical use and translation quality. Add
+source-backed curriculum selection reasons to the adaptive pilot using the
+existing priority policy. Establish an explicit eligible-review catalog
+contract before contextual or transfer outcomes can change scheduling.
 
 Publication, legal review, production Android, and efficacy studies are outside
 this mission.
+
+## Context pilot and matched review checkpoint
+
+The private terminal context pilot uses the same pinned practice snapshot and
+eligible unit catalog as the exam pilot. It presents an authored study
+sentence, a distinct contextual recall sentence, and an optional morphology
+probe using a different word. The meaning and feedback require an explicit
+reveal. Skipped and interrupted activities produce no evidence. A completed
+recall remains recorded if the learner exits during transfer.
+
+The context database records the learner, exact exam unit, snapshot, bank,
+follow-up and (for transfer) sidecar digests, activity, self-assessment and
+UTC time. New files use mode 0600. It accepts only its own database schema
+and does not open the normal learner history. The context lessons and
+outcomes are provisional. They are outside due review, XP, mastery
+calculations and automatic grading.
+
+Run the private pilot with the pinned local R1 input files. Omit
+`--lesson 2` to list lessons and load the persisted activity totals.
+
+```bash
+private_root="$HOME/konkeroo-private"
+context_dir="$private_root/contextual"
+.venv/bin/python -m english_exam.m4_context_pilot \
+  --content "$private_root/corpus/konkeroo_m4_sense_reviewed.sqlite3" \
+  --content-sha256 5fc1d3b11135092bc82dec3a9ab0ee14ca048e1105ae6678d05ecad26421aa2a \
+  --review-sha256 e130c0f33a10fb73ffc205621520ded991fb71095c9bace3d3f292cb27eeb68b \
+  --audit-sha256 22dd735066d96c1843bd09102fde8342d463f08e032968f690d86b7ea370a158 \
+  --bank "$context_dir/konkeroo_context_lesson_bank_private_rebuild_r1.json" \
+  --bank-sha256 aa7855a83eee4021c99a31f1144603f81c242a7acb874808a56c011d90892808 \
+  --followup "$context_dir/konkeroo_context_followup_private_rebuild_r1.json" \
+  --followup-sha256 df3d051b3405acff097953ef315e07150ebf976736ba5d3e14607ee5bdb4c4f5 \
+  --transfer "$context_dir/konkeroo_context_transfer_private_rebuild_r1.json" \
+  --transfer-sha256 b404e9f72254e418ecf5a1c3d9dd55b42f8cb1de370ddf625142ccd227142edb \
+  --evidence-db "$private_root/context-pilot-v1.sqlite3" --learner-id local --lesson 2
+```
+
+A scripted real CLI run on lesson 2 stored one `partial` recall and one
+`recalled` transfer and reported each after reopening in a new process.
+The disposable SQLite database passed integrity checking. No owner learner
+database was used. Synthetic CLI tests cover reveal order, interruption,
+reopen, file permissions and foreign-database rejection.
+
+`m4_context_sample` draws a deterministic blind packet from the intersection
+and the two differences between the pinned sense and structural shortlists.
+It keys rows by lesson, exact sentence text and sentence ID, then withholds
+ranker membership until review. The private R1 evaluation directory contains
+the 36-row packet and its digest-bound assistant review. Both use mode 0600.
+
+| Shortlist membership | Pairs | Target sense fit | Competing sense | Uncertain | Promising for teaching |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Shared | 12 | 12 | 0 | 0 | 9 |
+| Sense only | 12 | 12 | 0 | 0 | 9 |
+| Structural only | 12 | 8 | 3 | 1 | 5 |
+
+The counts describe the selected rows. One assistant reviewed the data,
+translation was absent, and the sample excludes candidates outside both
+shortlists. These results cannot estimate recall or population precision.
+No labels authorize content promotion. Test the next ranking change on new
+lesson-level holdouts, including candidates from neither shortlist and
+explicit translation-quality evidence. Carry eligible contextual activities
+into session planning only after the content status permits it.
