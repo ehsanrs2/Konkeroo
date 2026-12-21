@@ -3,7 +3,7 @@
 Status as of 2026-12-21. Starting revision `290da8511e23669f436dc34a1af371daba0558f0`.
 The checkout had a pre-existing change to `source/91.pdf`. Preserve it.
 
-Latest code checkpoint before this increment is `46f62c9` on `codex/core-completion-checkpoint`;
+Latest code checkpoint is `9b1498f` on `codex/core-completion-checkpoint`;
 the pre-existing `source/91.pdf` change remains untouched. The full suite most
 recently passed with 1,040 tests. The pinned real-data knowledge and disposable
 continuity check passed again through the new pipeline command.
