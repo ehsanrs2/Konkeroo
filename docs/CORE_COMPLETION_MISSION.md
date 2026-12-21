@@ -3,7 +3,7 @@
 Status as of 2026-12-21. Starting revision `290da8511e23669f436dc34a1af371daba0558f0`.
 The checkout had a pre-existing change to `source/91.pdf`. Preserve it.
 
-Latest code checkpoint is `46f62c9` on `codex/core-completion-checkpoint`;
+Latest code checkpoint before this increment is `46f62c9` on `codex/core-completion-checkpoint`;
 the pre-existing `source/91.pdf` change remains untouched. The full suite most
 recently passed with 1,040 tests. The pinned real-data knowledge and disposable
 continuity check passed again through the new pipeline command.
@@ -72,7 +72,7 @@ mastery or inform the existing scheduler. Scope is one learner and content pin.
 
 ## Engineering checks
 
-The full suite passed after this increment: 1,040 tests using Python 3.12.
+The full suite passed after this increment: 1,042 tests using Python 3.12.
 Ruff lint, Ruff formatting, offline uv lock validation, and Git whitespace
 checks passed.
 
@@ -83,7 +83,7 @@ checks passed.
 | Verify local inputs and legacy path | Pinned artifact joins and disposable real practice across restart | Passed for R1 evidence and rubric V1 to V2 |
 | Connect contextual and morphology study to the core | Resolve context, target and source anchors to eligible snapshot units; persist contextual and transfer activity independently | Real pending catalog binding and separate terminal activity persistence passed; eligible scheduling open |
 | Evaluate contextual candidate selection | Compare exact lesson-context pairs over a fixed pool with abstention and independent provisional labels; track translation quality separately | Deterministic 160-row four-stratum blind packet generated; review and independent evaluation remain open |
-| Expand and explain curriculum | Cover vocabulary, Cloze, Reading and morphology with source-linked reasons; compare fixed budgets and prevent year leakage | Exact per-unit source references now span Vocabulary, Cloze and Reading; morphology and broader curriculum prioritization remain open |
+| Expand and explain curriculum | Cover vocabulary, Cloze, Reading and morphology with source-linked reasons; compare fixed budgets and prevent year leakage | Source references span all three exam sections; four chronological unit holdouts added with low linked-question denominators; morphology and broader curriculum validation remain open |
 | Validate scheduler and assessment | Replay existing history; distinguish review workload, unknown responses, delayed recall and transfer; compare deterministic scheduler baselines | Paired 300-run sequential synthetic shadow replay implemented; assessment and broader scheduler evaluation remain open |
 | Consolidate pipeline | Discover and reuse valid inputs; build new versioned outputs; run real validation and learning smoke from one local entry point | Pinned private validation/evaluation orchestration passed twice with output reuse; source-derived artifact generation remains open |
 
@@ -157,8 +157,9 @@ evaluation_dir="$HOME/konkeroo-private/evaluation/core-mission-r1"
 `m4_core_pipeline` verifies the pinned exam/knowledge, rubric and lexical-profile
 inputs, runs the private checkpoint with context joins and the disposable V1 to
 V2 learner continuity check, then creates or byte-reuses the blind packet, the
-paired sequential shadow report, and the exact per-unit exam evidence profile.
-It checks that profile against the complete eligible learner catalog. It writes
+paired sequential shadow report, exact per-unit exam evidence profile, and
+chronological unit-priority benchmark. It checks the profiles against the
+complete eligible learner catalog. It writes
 a versioned digest report and uses mode 0700 for the output directory and 0600
 for files. A conflicting version is preserved and a new filename is selected.
 This consolidates the private validation and evaluation stages; it does not
@@ -176,6 +177,8 @@ question retains year, section, source kind and question-transcription review
 state. The profile contains no question stem, option or answer text. The run
 report stores aggregate validation evidence and output hashes, not private
 sentence content.
+Latest report: `core-pipeline-run-v1-r4.json`, mode 0600, SHA-256
+`cebeb92d4dca126c93b3fcd7d36071ce7ab6ba0a284e9dda04313ac15cb06446`.
 
 ## Source-linked learner selection reasons
 
@@ -201,6 +204,34 @@ New learner databases are now created with mode 0600. Existing learner database
 files are tightened to 0600 when opened; their contents and schema are not
 changed by this permission adjustment. A regression test covers creation and
 reopen.
+
+## Chronological unit-level curriculum comparison
+
+`m4_unit_priority_benchmark` adds four retrospective held-out years (1402 to
+1405), with all rank signals restricted to years strictly before each test
+year. The candidate pool is restricted to units with prior source-question or
+exact surface evidence. At equal budgets it compares a source-anchor count
+baseline with lexical year-range and occurrence ranking, then applies the
+existing queue's duplicate-cluster and duplicate-prompt rules. Held-out
+question links remain outcome labels, with transcription review states
+reported separately. The source-anchor baseline is not adaptive-v1.
+
+The private run has 797 eligible revisions and a training-supported pool of
+507 to 567 per year. Only 6 or 7 distinct held-out questions per year have an
+eligible source-concept link; the candidate ceiling is 5, 5, 5 and 6 for 1402,
+1403, 1404 and 1405. The source-anchor count baseline selected zero linked
+questions at budgets through 250 in all four years. Lexical range selected 1
+linked question in 1402 at budget 10, 0 in 1403 at budget 10, 1 in 1404 at
+budget 10, and 0 in 1405 at budget 10; at budget 250 it covered 1, 3, 3 and 4
+respectively. These small project-inspected retrospective targets are too
+limited to establish a winning curriculum policy. The report is private,
+aggregate-only, mode 0600, SHA-256
+`eb89c3bab441d9bc742c286256e9b534654485087214b8a467f4512e133919d3`.
+
+The pipeline reuses this report when its exact bytes and input pins match. Do
+not tune a policy on these years and then report the same years as independent
+evidence. The next comparison needs more source-linked coverage and a genuinely
+separate future corpus before it can support prospective claims.
 
 ## Next implementation step
 

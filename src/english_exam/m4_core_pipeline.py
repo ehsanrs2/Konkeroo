@@ -24,6 +24,7 @@ from english_exam.m4_unit_exam_evidence import (
 from english_exam.m4_unit_exam_evidence import (
     validate_profile as validate_exam_profile,
 )
+from english_exam.m4_unit_priority_benchmark import benchmark as benchmark_unit_priority
 
 SENSE_PIN = m4_core_check.SENSE_PIN
 STRUCTURAL_PIN = m4_core_check.STRUCTURAL_PIN
@@ -160,6 +161,10 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
         m4_core_check.AUDIT_PIN,
         eligible_keys,
     )
+    unit_priority = benchmark_unit_priority(root)
+    unit_priority_path, unit_priority_state = _write_or_reuse(
+        output_dir / "unit-priority-chronological-v1.json", _encoded(unit_priority)
+    )
     exam_profile_path, exam_profile_state = _write_or_reuse(
         output_dir / "unit-exam-evidence-v1.json", _encoded(exam_profile)
     )
@@ -198,6 +203,12 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
                 "units_with_source_questions": exam_profile["units_with_source_questions"],
                 "source_question_links": exam_profile["source_question_links"],
                 "state": exam_profile_state,
+            },
+            "unit_priority_chronological": {
+                "path": unit_priority_path.name,
+                "sha256": _digest(unit_priority_path.read_bytes()),
+                "heldout_years": len(unit_priority["years"]),
+                "state": unit_priority_state,
             },
         },
         "output_permissions": {
