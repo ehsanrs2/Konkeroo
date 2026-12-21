@@ -91,6 +91,30 @@ source-backed curriculum selection reasons to the adaptive pilot using the
 existing priority policy. Establish an explicit eligible-review catalog
 contract before contextual or transfer outcomes can change scheduling.
 
+## Source backed session reasons
+
+Repository validator reproduction of the private unit profile succeeded. The
+private output digest equals the manifest pin
+`f3bfc54682df5bfec29635a7555b48e3f4db320317fe62b0bdf8cb083dca42e7`.
+The corresponding lexical input also matches its pinned digest. Across the
+797 eligible units, 513 have exact, mechanically linked surface features.
+The other units retain their documented null reason.
+
+The V2 terminal pilot accepts this profile as an optional input. It checks
+the profile digest and snapshot, review and audit revisions before showing
+new material. For a matched unit it explains the exact surface occurrence
+count and number of exam years represented. For an unmatched unit it states
+that lexical evidence is unavailable and identifies the existing queue as its
+selection source. These are selection reasons, not claims about semantic
+importance. The current adaptive queue remains the source of selection and
+due order is unchanged.
+
+A private disposable-catalog probe resolved all 797 eligible units and found
+10 of 10 baseline new selections among the 513 feature-matched units at the
+chosen fixed time and quota. A synthetic pilot test checks that matched
+surface evidence appears with the selected new unit. A full held-out utility
+evaluation remains open.
+
 Publication, legal review, production Android, and efficacy studies are outside
 this mission.
 

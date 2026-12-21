@@ -129,7 +129,7 @@ def store(files):
         instance.close()
 
 
-def _run(store, answers, *, config=CONFIG, now=100):
+def _run(store, answers, *, config=CONFIG, now=100, priority_features=None):
     outputs = []
     inputs = iter(answers)
 
@@ -139,7 +139,14 @@ def _run(store, answers, *, config=CONFIG, now=100):
             raise answer
         return answer
 
-    completed = run_session(store, config, read=read, write=outputs.append, clock=lambda: now)
+    completed = run_session(
+        store,
+        config,
+        read=read,
+        write=outputs.append,
+        clock=lambda: now,
+        priority_features=priority_features,
+    )
     return completed, outputs
 
 
@@ -427,3 +434,15 @@ def test_delayed_recall_uses_last_review_and_initial_response(store):
             f"Repeat reviews after at least 24h | Typed matches: {matched}, "
             f"known incorrect: {incorrect}, unknown: {unknown}, without typed assessment: 0"
         ) in output
+
+
+def test_new_unit_explains_pinned_priority_evidence(store):
+    feature = {("a" * 64, "a"): {"count": 9, "year_counts": {"1395": 3, "1400": 6}}}
+    count, output = _run(
+        store,
+        ["خوش قول", ":reveal", "good"],
+        config=replace(CONFIG, due_limit=0, new_limit=1),
+        priority_features=feature,
+    )
+    assert count == 1
+    assert any("9 occurrences across 2 exam years" in line for line in output)

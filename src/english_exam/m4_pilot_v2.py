@@ -1,6 +1,8 @@
 """Opt-in local interactive retrieval pilot; provisional evidence, not mastery."""
 
 import argparse
+import hashlib
+import json
 import sqlite3
 import sys
 import time
@@ -141,6 +143,16 @@ def _queue(store: EvidenceEventStore, config: SessionConfig, now: int) -> Adapti
     )
 
 
+def _priority_reason(unit: str, features: dict | None) -> str:
+    if features is None:
+        return "Curriculum evidence unavailable for this unit; selected by the current queue."
+    years = features["year_counts"]
+    return (
+        f"Exam evidence: {sum(years.values())} occurrences across {len(years)} exam years; "
+        "selected by the current queue."
+    )
+
+
 def _progress(write: Write, queue: AdaptiveQueue) -> None:
     p = queue.progress
     write(
@@ -189,6 +201,7 @@ def run_session(
     read: Read,
     write: Write,
     clock: Callable[[], int],
+    priority_features: dict | None = None,
 ) -> int:
     """Use the unchanged fixed adaptive queue; persist only completed assessments."""
     queue = _queue(store, config, clock())
@@ -203,6 +216,15 @@ def run_session(
         for index, (artifact, unit, category) in enumerate(planned, 1):
             event_id = str(uuid4())
             write(f"[{index}/{len(planned)}] {category}")
+            if category == "New":
+                write(
+                    _priority_reason(
+                        unit,
+                        None
+                        if priority_features is None
+                        else priority_features.get((artifact, unit)),
+                    )
+                )
             if store.has_rubric(artifact, unit):
                 retrieval = store.begin_retrieval(config.learner_id, event_id, artifact, unit)
                 write(f"Provisional rubric | {retrieval.prompt.unit_type}")
@@ -312,10 +334,14 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Close old clients; back up and verify restore first.",
     )
+    parser.add_argument("--unit-profile", type=Path)
+    parser.add_argument("--unit-profile-sha256")
     parser.add_argument("--quest-dir", type=Path)
     parser.add_argument("--zone", type=parse_zone, action="append")
     parser.add_argument("--quest-limit", type=int, choices=range(11))
     args = parser.parse_args(argv)
+    if (args.unit_profile is None) != (args.unit_profile_sha256 is None):
+        parser.error("Both unit-profile path and digest are required")
     if args.quest_dir is not None and not args.zone:
         parser.error("--quest-dir requires explicit --zone")
     if args.quest_dir is None and (args.zone or args.quest_limit is not None):
@@ -369,7 +395,32 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 if plan is not None:
                     _quest_summary(store, plan, _now())
-            run_session(store, config, read=input, write=_write, clock=_now)
+            priority_features = None
+            if args.unit_profile is not None:
+                blob = args.unit_profile.read_bytes()
+                if hashlib.sha256(blob).hexdigest() != args.unit_profile_sha256:
+                    raise ValueError("Unit profile digest mismatch")
+                profile = json.loads(blob)
+                if (
+                    profile.get("version") != "unit-lexical-candidates-v1"
+                    or profile.get("snapshot_sha256") != store.snapshot_sha256
+                    or profile.get("review_sha256") != args.review_sha256
+                    or profile.get("audit_sha256") != args.audit_sha256
+                ):
+                    raise ValueError("Unit profile pins do not match this session")
+                priority_features = {
+                    (row["artifact_sha256"], row["unit_id"]): row["surface_features"]
+                    for row in profile["units"]
+                    if row["status"] == "exact_label_candidate"
+                }
+            run_session(
+                store,
+                config,
+                read=input,
+                write=_write,
+                clock=_now,
+                priority_features=priority_features,
+            )
             if plan is not None:
                 _quest_summary(store, plan, _now())
         finally:
