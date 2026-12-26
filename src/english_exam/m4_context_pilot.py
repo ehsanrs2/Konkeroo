@@ -16,6 +16,7 @@ from english_exam.m4_context_bank import _load
 from english_exam.m4_context_catalog import ContextEntry, bind_context_catalog
 from english_exam.m4_events import LearnerEventStore, _identifier
 from english_exam.m4_evidence import EvidenceEventStore
+from english_exam.m4_session_tools import tracked
 
 _APPLICATION_ID = 0x4B435458
 _OUTCOMES = ("recalled", "partial", "missed")
@@ -241,7 +242,20 @@ def main(argv: list[str] | None = None, *, read: Read | None = None) -> int:
         with closing(backend) as db:
             if args.lesson is not None:
                 entry = entries[args.lesson - 1]
-                for activity, outcome in review_lesson(entry, read=read or input, write=print):
+                for activity, outcome in review_lesson(
+                    entry,
+                    read=read or input,
+                    write=tracked(
+                        db,
+                        args.learner_id,
+                        print,
+                        lambda: int(time.time()),
+                        "context",
+                        args.bank_sha256,
+                    )
+                    if isinstance(db, EvidenceEventStore)
+                    else print,
+                ):
                     probe = args.transfer_sha256 if activity == "transfer" else ""
                     now = int(time.time())
                     if isinstance(db, EvidenceEventStore):
@@ -342,7 +356,9 @@ def session_preview(entries, store, learner, read, write, clock):
         return
     entry = min(entries, key=priority)
     write("Self-assessment only. No scheduling credit.")
-    for activity, outcome in review_lesson(entry, read=read, write=write):
+    for activity, outcome in review_lesson(
+        entry, read=read, write=tracked(store, learner, write, clock, "context", pins["bank"])
+    ):
         store.record_context(
             learner,
             *entry.unit.key,

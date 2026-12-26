@@ -81,6 +81,9 @@ def practice(items, store, learner, read, write, clock):
         write("No contextual recall due.")
         return True
     fresh, _, item = min(due, key=lambda x: (x[0], x[1], x[2].entry.unit.key))
+    from english_exam.m4_session_tools import tracked
+
+    write = tracked(store, learner, write, clock, "reviewed_context", item.revision)
     row = item.entry.lesson
     write("New contextual practice" if fresh else "Delayed contextual recall")
     if fresh:

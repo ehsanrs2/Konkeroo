@@ -197,6 +197,7 @@ def curriculum_features(profile, units, store):
             "private-curriculum-v2",
             "private-curriculum-v3",
             "private-curriculum-v4",
+            "private-curriculum-v5",
         )
         or profile["rubric_sha256"] != store.catalog_sha256
     ):

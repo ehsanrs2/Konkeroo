@@ -124,6 +124,10 @@ def practice(activities, store, learner, read, write, clock):
     if priority(q)[0] == 2 and now - priority(q)[1] < 86400:
         write("No fresh or delayed questions in this section.")
         return
+    from english_exam.m4_session_tools import tracked
+
+    output = write
+    write = tracked(store, learner, output, clock, "exam_" + section, q.revision)
     write(q.question_id)
     if q.passage:
         write(q.passage)
@@ -143,4 +147,4 @@ def practice(activities, store, learner, read, write, clock):
     store.record_exam(learner, q.question_id, q.revision, outcome, clock())
     write(f"{outcome} | Transcribed key {q.source_position}. AI agrees. Final answer unverified.")
     write("Provisional explanation")
-    write(q.explanation)
+    tracked(store, learner, output, clock, "exam_feedback", q.revision)(q.explanation)

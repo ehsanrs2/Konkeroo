@@ -578,3 +578,48 @@ python -m english_exam.m4_pilot_v2 \
 - NOT_STARTED — Next instrument exposure to probe targets in ordinary
   exam and retrieval displays, test interruptions across clients, then
   add source-linked collocation prompts and time-budget simulations.
+
+## Phase V — private stabilization checkpoint
+
+Use the Phase III demo with private-curriculum-v5.json and digest
+`4568d3566eed6ef21111da3acd735ca84d15c297e2bea74270b383074ca2bfe2`.
+Add --study-seconds 600 --phrase-practice --family-practice while keeping
+--preview-dir and --exam-practice. Omit --family-practice for contextual
+lessons. Choose :phrase for completion. Time is an estimate, never a timer.
+The scheduler retains due order. The budget admits a prefix and defers
+optional work when due reviews overflow. Costs are experimental.
+
+Review evaluation/core-pipeline/context-owner-review-v1.json under the
+private root. Each card includes original sentences, proposed changes,
+source identity, proposed single-answer rubric and any transfer prompt.
+No decisions are prefilled. The authored lesson contexts support phrase
+practice. The exam anchor supports the target, not necessarily the phrase.
+The blind Tatoeba evaluation remains separate from these authored cards.
+
+### Acceptance matrix
+
+| Requirement | Status | Implementation and test evidence | Private evidence and completion condition |
+|---|---|---|---|
+| Source knowledge, uncertainty and provenance | PARTIAL | m4_unit_exam_evidence and m4_exam_activity, key and restart tests | 247 agreement questions, resolve or explicitly exclude remaining conflicts for expansion |
+| Lexical, thematic and contextual identities | PARTIAL | m4_context_catalog pin and binding tests | 40 authored lessons, complete sense and theme links for additional units |
+| Curriculum selection | PARTIAL | m4_adaptive diversity regressions and chronological benchmark | 797 eligible units, improve held-out coverage and prerequisite evaluation |
+| Context quality | PARTIAL | m4_context_evaluation locked comparison | 160 provisional judgments, obtain translations and fresh independent sample |
+| Independent validation | BLOCKED | No independent labels available | Obtain independent judgments for new sample |
+| Owner eligibility | BLOCKED | m4_reviewed_context synthetic decisions only | Owner-pinned decisions required for reviewed activation |
+| Word families and transfer | PARTIAL | m4_family and interruption regression | 25 forms and 14 probes, add semantic component rubric and broader exposure coverage |
+| Multiword learning | PARTIAL | m4_session_tools and phrase isolation test | Three explicit provisional patterns, expand usage contrasts and distinct transfer contexts |
+| Persistent learner state and replay | COMPLETE | m4_evidence migration rollback and revision tests | Disposable private round trip and integrity check passed |
+| Exposure | PARTIAL | display_v1 before rendering, interrupted Reading suppresses inference in restart test | Shared V2 and shared context clients covered. Standalone, historical and external exposure unknown. First word occurrence retained per learner across snapshots. No unseen claims |
+| Scheduling and workload | PARTIAL | budget prefix test and m4_scheduler replay | Nine simulations over real unit types, simulated backlog. At 600 seconds with five due, 11 of 15 fit at 570 estimated seconds. Calibrate durations and evaluate prerequisites |
+| Assessment and knowledge projections | PARTIAL | V2 separate outcome counts and delayed recall tests | Exam, phrase and family outcomes persisted, add confidence calibration and sense-level longitudinal reports |
+| Incremental processing | PARTIAL | m4_core_pipeline private output reuse | V5 and owner package generated, add dependency rebuilds for missing upstream artifacts |
+| End-to-end local workflow | COMPLETE | V2 CLI and pipeline projection checks | Separate disposable processes exercised Reading then Cloze, both with phrase practice and alternating form and inference |
+| Application interface | PARTIAL | Python session API and CLI | Define stable client request and response contracts before mobile integration |
+| Release, Android production and efficacy studies | DEFERRED_OUT_OF_SCOPE | Outside private pilot | Separate scope required |
+
+Next implement a dependency registry for missing derived contextual inputs,
+starting with versioned bank reconstruction from pinned inputs and byte
+comparison. Preserve historical files and fail closed on missing source pins.
+
+Local validation passed 1,064 tests, Ruff lint and format, offline lock and
+whitespace checks. Private report r14 reused the pinned V5 curriculum.

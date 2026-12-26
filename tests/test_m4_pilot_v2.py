@@ -931,3 +931,81 @@ def test_family_practice_isolated_and_reopens(files):
             == db.family_history("other")
             == ()
         )
+
+
+def test_display_before_interruption_blocks_family_probe(files):
+    from contextlib import closing
+
+    from english_exam.m4_exam_activity import ExamActivity
+    from english_exam.m4_family import word_id
+
+    exam = ExamActivity(
+        "qid", "reading", "A kindness.", "Why?", ("one", "two"), 2, "secret", "d" * 64
+    )
+    config = replace(CONFIG, new_limit=0)
+    with closing(EvidenceEventStore(*files)) as db:
+        replies = iter(("reading", ":quit"))
+        run_session(
+            db,
+            config,
+            read=lambda _: next(replies),
+            write=lambda _: None,
+            clock=lambda: 42,
+            exams=(exam,),
+        )
+    with closing(EvidenceEventStore(*files)) as db:
+        assert word_id("kindness") in db.displayed_words("local")
+        assert word_id("secret") not in db.displayed_words("local")
+        assert not db.displayed_words("other")
+        assert not db.exam_history("local")
+        output = []
+        run_session(
+            db,
+            config,
+            read=lambda _: ":infer",
+            write=output.append,
+            clock=lambda: 50,
+            family=[{"unit": [A, "a"], "revision": "a" * 64, "probe": {"target": "kindness"}}],
+        )
+        assert "No available family activity." in output
+
+
+def test_budget_does_not_skip_expensive_due_item():
+    from english_exam.m4_session_tools import budget
+
+    plan = [(A, "a", "Review"), (A, "b", "New")]
+    types = {(A, "a"): "STRATEGY_PRACTICE", (A, "b"): "MEANING_RECALL"}
+    assert budget(plan, 60, types) == ([], 60)
+    assert budget(plan, 90, types) == (plan[:1], 0)
+    assert budget(plan, 150, types) == (plan, 0)
+    with pytest.raises(ValueError):
+        budget(plan, -1, types)
+
+
+def test_phrase_answers_do_not_create_review_credit(store):
+    from english_exam.m4_session_tools import phrase_practice
+
+    item = {
+        "revision": "b" * 64,
+        "study": "study",
+        "study_fa": "translation",
+        "prompt": "fill ____",
+        "answer": "fill in",
+        "feedback": "fill in",
+        "translation": "meaning",
+    }
+    for answer in (":quit", "out", ":skip", "IN"):
+        output = []
+        replies = iter((":phrase", answer))
+        phrase_practice(
+            [item],
+            store,
+            "local",
+            lambda _, replies=replies: next(replies),
+            output.append,
+            lambda: 12,
+        )
+        if answer == ":quit":
+            assert "fill in" not in output
+    assert [r[1] for r in store.phrase_history("local")] == ["unassessed", "unknown", "matched"]
+    assert store.history("local") == store.phrase_history("other") == ()

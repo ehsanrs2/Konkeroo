@@ -13,12 +13,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from english_exam import m4_core_check, m4_exam_activity, m4_family
+from english_exam.m4_assessment import AnswerRubric
 from english_exam.m4_context_catalog import load_previews, preview_manifest
 from english_exam.m4_context_evaluation import build_packet, locked_comparison
 from english_exam.m4_core_check import CONTENT_PIN, V1_PIN, V2_PIN, pinned_json
 from english_exam.m4_evidence import EvidenceEventStore
 from english_exam.m4_priority_queue_eval import PROFILE_PIN
 from english_exam.m4_priority_sequential import evaluate as evaluate_sequential
+from english_exam.m4_session_tools import budget, phrases
 from english_exam.m4_unit_exam_evidence import (
     build_profile as build_exam_profile,
 )
@@ -155,6 +157,22 @@ def _check_bound_session(root, store, units, catalog, exams):
         )
     if projection() != before or len(store.exam_history(config.learner_id)) != 3:
         raise ValueError("Exam recognition persistence or isolation failed")
+    choices = phrases(entries)
+    if not choices or choices != catalog["phrases"]:
+        raise ValueError("Missing phrase bindings")
+    replies = iter((":phrase", ":skip"))
+    run_session(
+        store,
+        SessionConfig(config.learner_id, config.review_sha256, config.audit_sha256, 0, 0),
+        read=lambda _: next(replies),
+        write=lambda _: None,
+        clock=lambda: 701,
+        phrase_items=choices,
+    )
+    if len(store.phrase_history(config.learner_id)) != 1 or not store.displayed_words(
+        config.learner_id
+    ):
+        raise ValueError("Missing phrase evidence")
     family = m4_family.build(entries)
     if not family or family != catalog["family"]:
         raise ValueError("Invalid family bindings")
@@ -178,6 +196,7 @@ def _check_bound_session(root, store, units, catalog, exams):
     return {
         "exam_questions": len(exams),
         "family_forms": len(family),
+        "phrases": len(choices),
         "bindings": len(entries),
         "unchanged_queue": True,
         "probes": sum(e.transfer is not None for e in entries),
@@ -245,9 +264,10 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
             entries = load_previews(root / "contextual", store.snapshot_sha256, units, None)
             catalog = {
                 "family": m4_family.build(entries),
+                "phrases": phrases(entries),
                 "exam_practice": m4_exam_activity.manifest(exams),
                 **exam_profile,
-                "catalog_version": "private-curriculum-v4",
+                "catalog_version": "private-curriculum-v5",
                 "rubric_sha256": V2_PIN,
                 "previews": preview_manifest(entries),
                 "unit_profile_sha256": PROFILE_PIN,
@@ -284,8 +304,62 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
         output_dir / "unit-exam-evidence-v1.json", _encoded(exam_profile)
     )
     catalog_path, catalog_state = _write_or_reuse(
-        output_dir / "private-curriculum-v4.json", _encoded(catalog)
+        output_dir / "private-curriculum-v5.json", _encoded(catalog)
     )
+    cards = []
+    for entry in entries:
+        lesson = entry.lesson
+        rubric = AnswerRubric(*entry.unit.key, (lesson["meaning_fa"],))
+        cards.append(
+            {
+                "lesson": lesson,
+                "followup": entry.review,
+                "transfer": entry.transfer,
+                "suggested_rubric": {
+                    "accepted": rubric.accepted,
+                    "known_incorrect": [],
+                    "rubric_sha256": rubric.sha256,
+                },
+                "decision": None,
+            }
+        )
+    cards.sort(
+        key=lambda c: (
+            bool(c["followup"]["proposed_text_changes"]),
+            not bool(c["transfer"]),
+            c["lesson"]["unit_id"],
+        )
+    )
+    package = {
+        "status": "ASSISTANT_DRAFT_NOT_DECISIONS",
+        "snapshot_sha256": CONTENT_PIN,
+        "resources": catalog["previews"]["resources"],
+        "phrases": catalog["phrases"],
+        "cards": cards,
+        "instructions": "Review original examples, sense, translations and aliases together. Hold proposed edits until a new bank revision. Record approved items separately using context-practice-decisions-v1.",
+    }
+    package_path, _ = _write_or_reuse(
+        output_dir / "context-owner-review-v1.json", _encoded(package)
+    )
+    types = {u.key: u.unit_type for u in units}
+    simulations = []
+    for backlog in (0, 5, 20):
+        plan = [
+            (*u.key, "Review" if i < backlog else "New")
+            for i, u in enumerate(units[: backlog + 10])
+        ]
+        for seconds in (180, 600, 1200):
+            selected, left = budget(plan, seconds, types)
+            simulations.append(
+                {
+                    "seconds": seconds,
+                    "backlog": backlog,
+                    "baseline_items": len(plan),
+                    "planned": len(selected),
+                    "estimated_seconds": seconds - left,
+                    "due_deferred": max(0, backlog - len(selected)),
+                }
+            )
     review_dir = root / "evaluation/core-mission-r1"
     comparison = (
         locked_comparison(review_dir, packet, membership)
@@ -294,6 +368,12 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
     )
     report = {
         "context_comparison": comparison,
+        "budget_simulations": simulations,
+        "owner_review": {
+            "path": package_path.name,
+            "cards": len(cards),
+            "sha256": _digest(package_path.read_bytes()),
+        },
         "preview_check": preview_check,
         "version": VERSION,
         "status": "PRIVATE_CHECKPOINT_PASSED",

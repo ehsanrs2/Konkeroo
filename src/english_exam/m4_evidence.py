@@ -144,6 +144,61 @@ class EvidenceEventStore(LearnerEventStore):
             if self._db.execute("PRAGMA foreign_key_check").fetchone() is not None:
                 raise ValueError("Invalid learner evidence references")
 
+    def display_event(self, learner, kind, revision, example, tokens, at):
+        m4_events._identifier(learner)
+        with self._db:
+            self._db.execute("BEGIN IMMEDIATE")
+            self._db.execute("""CREATE TABLE IF NOT EXISTS display_v1(
+            sequence INTEGER PRIMARY KEY,learner TEXT NOT NULL,snapshot TEXT NOT NULL,
+            kind TEXT NOT NULL,revision TEXT NOT NULL,example TEXT NOT NULL,at INTEGER NOT NULL CHECK(at>=0))""")
+            self._db.execute("""CREATE TABLE IF NOT EXISTS displayed_word_v1(
+            learner TEXT NOT NULL,token TEXT NOT NULL,first_display INTEGER NOT NULL REFERENCES display_v1(sequence),
+            PRIMARY KEY(learner,token))""")
+            event = self._db.execute(
+                "INSERT INTO display_v1(learner,snapshot,kind,revision,example,at) VALUES(?,?,?,?,?,?)",
+                (learner, self.snapshot_sha256, kind, revision, example, at),
+            )
+            self._db.executemany(
+                "INSERT OR IGNORE INTO displayed_word_v1 VALUES(?,?,?)",
+                [(learner, t, event.lastrowid) for t in tokens],
+            )
+
+    def displayed_words(self, learner):
+        m4_events._identifier(learner)
+        if not self._db.execute(
+            "SELECT 1 FROM sqlite_schema WHERE name='displayed_word_v1'"
+        ).fetchone():
+            return set()
+        return {
+            r[0]
+            for r in self._db.execute(
+                "SELECT token FROM displayed_word_v1 WHERE learner=?", (learner,)
+            )
+        }
+
+    def phrase_history(self, learner):
+        m4_events._identifier(learner)
+        if not self._db.execute("SELECT 1 FROM sqlite_schema WHERE name='phrase_v1'").fetchone():
+            return ()
+        return tuple(
+            self._db.execute(
+                "SELECT revision,outcome,at FROM phrase_v1 WHERE learner=? AND snapshot=? ORDER BY sequence",
+                (learner, self.snapshot_sha256),
+            )
+        )
+
+    def save_phrase(self, learner, revision, outcome, at):
+        m4_events._identifier(learner)
+        with self._db:
+            self._db.execute("BEGIN IMMEDIATE")
+            self._db.execute("""CREATE TABLE IF NOT EXISTS phrase_v1(
+            sequence INTEGER PRIMARY KEY, learner TEXT NOT NULL,snapshot TEXT NOT NULL,revision TEXT NOT NULL,
+            outcome TEXT NOT NULL CHECK(outcome IN ('matched','unknown','unassessed')),at INTEGER NOT NULL CHECK(at>=0))""")
+            self._db.execute(
+                "INSERT INTO phrase_v1(learner,snapshot,revision,outcome,at) VALUES(?,?,?,?,?)",
+                (learner, self.snapshot_sha256, revision, outcome, at),
+            )
+
     def family_history(self, learner):
         m4_events._identifier(learner)
         if not self._db.execute(

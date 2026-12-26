@@ -68,6 +68,7 @@ def practice(items, store, learner, read, write, clock):
     latest = {rev: (outcome, at) for rev, kind, outcome, at in history if kind == "form"}
     exposed = {rev for rev, kind, _, _ in history if kind == "exposure"}
 
+    exposed.update(store.displayed_words(learner))
     prior_probes = {
         (r.artifact_sha256, r.unit_id)
         for r in store.contextual_history(learner)

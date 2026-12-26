@@ -25,6 +25,7 @@ from english_exam.m4_practice import Feedback, Rating
 from english_exam.m4_quest_plans import parse_zone, retained_daily_plan
 from english_exam.m4_quests import DailyPlan, evaluate_from_store
 from english_exam.m4_scheduler import replay_state
+from english_exam.m4_session_tools import budget, phrase_practice, phrases, tracked
 from english_exam.m4_unit_exam_evidence import curriculum_features, validate_profile
 
 Read = Callable[[str], str]
@@ -97,7 +98,11 @@ def _show_feedback(write: Write, feedback: Feedback) -> None:
 
 
 def _retrieve(
-    session: RecordedRetrievalSession, has_choices: bool, read: Read, write: Write
+    session: RecordedRetrievalSession,
+    has_choices: bool,
+    read: Read,
+    write: Write,
+    feedback_write: Write,
 ) -> bool:
     if not _attempt(session, read, write):
         return False
@@ -120,6 +125,7 @@ def _retrieve(
             return False
         session.choose(numbers.get(selected))
     result = session.reveal()
+    write = feedback_write
     _show_feedback(write, result.feedback)
     aliases = [
         alias
@@ -242,6 +248,8 @@ def run_session(
     interleave_activity_types: bool = True,
     previews=(),
     family=(),
+    phrase_items=(),
+    study_seconds=None,
     exams=(),
     reviewed=(),
 ) -> int:
@@ -254,7 +262,43 @@ def run_session(
     planned = [(item.artifact_sha256, item.unit_id, "Review") for item in queue.due] + [
         (item.artifact_sha256, item.unit_id, "New") for item in queue.new
     ]
-    write(f"Session: {len(queue.due)} review and {len(queue.new)} new. Exit: :quit")
+    if study_seconds is not None:
+        types = {
+            u.key: u.unit_type
+            for u in store.adaptive_catalog(config.review_sha256, config.audit_sha256)
+        }
+        planned, left = budget(planned, study_seconds, types)
+        deferred = queue.progress.due - sum(x[2] == "Review" for x in planned)
+        if deferred:
+            reviewed = exams = phrase_items = family = previews = ()
+        for name, cost in (("reviewed", 75), ("exam", 180), ("phrase", 60), ("context", 120)):
+            enabled = {
+                "reviewed": reviewed,
+                "exam": exams,
+                "phrase": phrase_items,
+                "context": family or previews,
+            }[name]
+            if enabled and left >= cost:
+                left -= cost
+            elif enabled:
+                write(f"Deferred {name} for time budget.")
+                if name == "reviewed":
+                    reviewed = ()
+                elif name == "exam":
+                    exams = ()
+                elif name == "phrase":
+                    phrase_items = ()
+                else:
+                    family = previews = ()
+        write(
+            f"Estimated {study_seconds - left}s of {study_seconds}s. Due deferred: {deferred}. Scheduled slots: {len(planned)}"
+        )
+
+    def display(kind, revision):
+        return tracked(store, config.learner_id, write, clock, kind, revision)
+
+    due_count = sum(category == "Review" for _, _, category in planned)
+    write(f"Session: {due_count} review and {len(planned) - due_count} new. Exit: :quit")
     try:
         for index, (artifact, unit, category) in enumerate(planned, 1):
             if reviewed and index == len(queue.due) + 1:
@@ -277,17 +321,24 @@ def run_session(
                         else priority_exam_evidence.get((artifact, unit)),
                     )
                 )
+            rev = artifact + "/" + unit + "/" + store.catalog_sha256
             if store.has_rubric(artifact, unit):
                 retrieval = store.begin_retrieval(config.learner_id, event_id, artifact, unit)
                 write(f"Provisional rubric | {retrieval.prompt.unit_type}")
-                write(retrieval.prompt.text)
-                if not _retrieve(retrieval, store.has_choices(artifact, unit), read, write):
+                display("prompt", rev)(retrieval.prompt.text)
+                if not _retrieve(
+                    retrieval,
+                    store.has_choices(artifact, unit),
+                    read,
+                    display("retrieval_support", rev),
+                    display("feedback", rev),
+                ):
                     break
                 session = retrieval
             else:
                 legacy = store.begin(config.learner_id, event_id, artifact, unit)
                 write(f"No rubric; self-rating only | {legacy.prompt.unit_type}")
-                write(legacy.prompt.text)
+                display("prompt", rev)(legacy.prompt.text)
                 command = _choose(
                     read,
                     write,
@@ -297,7 +348,7 @@ def run_session(
                 if command == ":quit":
                     break
                 legacy.record_attempt()
-                _show_feedback(write, legacy.reveal())
+                _show_feedback(display("feedback", rev), legacy.reveal())
                 session = legacy
             command = _choose(
                 read,
@@ -326,6 +377,8 @@ def run_session(
                 exams = ()
             if exams:
                 m4_exam_activity.practice(exams, store, config.learner_id, read, write, clock)
+            if phrase_items:
+                phrase_practice(phrase_items, store, config.learner_id, read, write, clock)
             if family:
                 m4_family.practice(family, store, config.learner_id, read, write, clock)
             elif previews:
@@ -353,6 +406,22 @@ def run_session(
         write(
             f"Provisional context self-assessments across revisions | {activity} {outcome}: {count}"
         )
+    outcomes = Counter(
+        (kind, outcome)
+        for _, kind, outcome, _ in store.family_history(config.learner_id)
+        if kind != "exposure"
+    )
+    outcomes.update(
+        ("context_rubric", result) for _, result, _ in store.context_attempts(config.learner_id)
+    )
+    outcomes.update(
+        ("exam_recognition", result) for _, _, result, _ in store.exam_history(config.learner_id)
+    )
+    outcomes.update(
+        ("phrase_completion", result) for _, result, _ in store.phrase_history(config.learner_id)
+    )
+    for (activity, result), count in sorted(outcomes.items()):
+        write(f"Separate activity evidence across revisions | {activity} {result}: {count}")
     delayed = delayed_recall(store.history(config.learner_id), records)
     write(
         f"Repeat reviews after at least 24h | Typed matches: {delayed.matched}, "
@@ -426,6 +495,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--context-review", type=Path)
     parser.add_argument("--context-review-sha256")
+    parser.add_argument("--study-seconds", type=int)
+    parser.add_argument("--phrase-practice", action="store_true")
     parser.add_argument("--family-practice", action="store_true")
     parser.add_argument("--preview-dir", type=Path)
     parser.add_argument("--quest-dir", type=Path)
@@ -540,6 +611,7 @@ def main(argv: list[str] | None = None) -> int:
                         "private-curriculum-v2",
                         "private-curriculum-v3",
                         "private-curriculum-v4",
+                        "private-curriculum-v5",
                     )
                     or not profile.get("previews")
                 ):
@@ -547,12 +619,20 @@ def main(argv: list[str] | None = None) -> int:
                 previews = load_previews(
                     args.preview_dir, store.snapshot_sha256, catalog_units, profile["previews"]
                 )
+            phrase_items = ()
+            if args.phrase_practice:
+                if not previews or profile["catalog_version"] != "private-curriculum-v5":
+                    raise ValueError("Phrase practice requires V5 previews")
+                phrase_items = phrases(previews)
+                if not phrase_items or profile["phrases"] != phrase_items:
+                    raise ValueError("Phrase mismatch")
             family = ()
             if args.family_practice:
                 if (
                     not previews
                     or args.context_review is not None
-                    or profile.get("catalog_version") != "private-curriculum-v4"
+                    or profile.get("catalog_version")
+                    not in ("private-curriculum-v4", "private-curriculum-v5")
                 ):
                     raise ValueError("Family practice needs V4 previews without reviewed mode")
                 family = m4_family.build(previews)
@@ -572,6 +652,7 @@ def main(argv: list[str] | None = None) -> int:
                 if args.exam_profile is None or profile.get("catalog_version") not in (
                     "private-curriculum-v3",
                     "private-curriculum-v4",
+                    "private-curriculum-v5",
                 ):
                     raise ValueError("Exam practice requires curriculum v3")
                 exams = m4_exam_activity.build_activities(args.content, store.snapshot_sha256)
@@ -582,6 +663,8 @@ def main(argv: list[str] | None = None) -> int:
                 config,
                 previews=previews,
                 family=family,
+                phrase_items=phrase_items,
+                study_seconds=args.study_seconds,
                 exams=exams,
                 reviewed=reviewed,
                 read=input,
