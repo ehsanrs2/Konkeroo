@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 from typing import cast
 from uuid import uuid4
 
-from english_exam import m4_exam_activity
+from english_exam import m4_exam_activity, m4_reviewed_context
 from english_exam.m4_achievements import AwardScope, DayPolicy
 from english_exam.m4_adaptive import AdaptiveQueue, build_adaptive_queue
 from english_exam.m4_assessment import normalize_fa
@@ -242,6 +242,7 @@ def run_session(
     interleave_activity_types: bool = True,
     previews=(),
     exams=(),
+    reviewed=(),
 ) -> int:
     """Plan a due-first session; persist only completed assessments."""
     queue = _queue(store, config, clock(), interleave_activity_types=interleave_activity_types)
@@ -255,6 +256,12 @@ def run_session(
     write(f"Session: {len(queue.due)} review and {len(queue.new)} new. Exit: :quit")
     try:
         for index, (artifact, unit, category) in enumerate(planned, 1):
+            if reviewed and index == len(queue.due) + 1:
+                if not m4_reviewed_context.practice(
+                    reviewed, store, config.learner_id, read, write, clock
+                ):
+                    break
+                reviewed = ()
             event_id = str(uuid4())
             write(f"[{index}/{len(planned)}] {category}")
             if category == "New":
@@ -308,6 +315,14 @@ def run_session(
             )
             write(f"Saved. Next review ({_due_text(state.due_at)})")
         else:
+            if (
+                reviewed
+                and queue.progress.due == len(queue.due)
+                and not m4_reviewed_context.practice(
+                    reviewed, store, config.learner_id, read, write, clock
+                )
+            ):
+                exams = ()
             if exams:
                 m4_exam_activity.practice(exams, store, config.learner_id, read, write, clock)
             if previews:
@@ -406,11 +421,17 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Opt into separate exam recognition history in this learner file",
     )
+    parser.add_argument("--context-review", type=Path)
+    parser.add_argument("--context-review-sha256")
     parser.add_argument("--preview-dir", type=Path)
     parser.add_argument("--quest-dir", type=Path)
     parser.add_argument("--zone", type=parse_zone, action="append")
     parser.add_argument("--quest-limit", type=int, choices=range(11))
     args = parser.parse_args(argv)
+    if (args.context_review is None) != (args.context_review_sha256 is None) or (
+        args.context_review is not None and args.preview_dir is None
+    ):
+        parser.error("Context review requires a decision file, its pinned digest and --preview-dir")
     if (args.unit_profile is None) != (args.unit_profile_sha256 is None):
         parser.error("Both unit-profile path and digest are required")
     if (args.exam_profile is None) != (args.exam_profile_sha256 is None):
@@ -518,6 +539,15 @@ def main(argv: list[str] | None = None) -> int:
                 previews = load_previews(
                     args.preview_dir, store.snapshot_sha256, catalog_units, profile["previews"]
                 )
+            reviewed = ()
+            if args.context_review is not None:
+                reviewed = m4_reviewed_context.bind(
+                    previews,
+                    store.snapshot_sha256,
+                    args.context_review.read_bytes(),
+                    args.context_review_sha256,
+                )
+                previews = ()
             exams = ()
             if args.exam_practice:
                 if (
@@ -533,6 +563,7 @@ def main(argv: list[str] | None = None) -> int:
                 config,
                 previews=previews,
                 exams=exams,
+                reviewed=reviewed,
                 read=input,
                 write=_write,
                 clock=_now,

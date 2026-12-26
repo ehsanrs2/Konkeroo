@@ -144,6 +144,39 @@ class EvidenceEventStore(LearnerEventStore):
             if self._db.execute("PRAGMA foreign_key_check").fetchone() is not None:
                 raise ValueError("Invalid learner evidence references")
 
+    def context_attempts(self, learner_id):
+        m4_events._identifier(learner_id)
+        if not self._db.execute(
+            "SELECT 1 FROM sqlite_schema WHERE name='reviewed_context_v1'"
+        ).fetchone():
+            return ()
+        return tuple(
+            self._db.execute(
+                "SELECT revision,outcome,occurred_at FROM reviewed_context_v1 WHERE learner_id=? AND snapshot=? ORDER BY sequence",
+                (learner_id, self.snapshot_sha256),
+            )
+        )
+
+    def record_context_attempt(self, learner_id, revision, outcome, at):
+        m4_events._identifier(learner_id)
+        if (
+            len(revision) != 64
+            or outcome not in ("matched", "known_incorrect", "unknown", "abstained")
+            or type(at) is not int
+            or at < 0
+        ):
+            raise ValueError("Invalid contextual assessment")
+        with self._db:
+            self._db.execute("BEGIN IMMEDIATE")
+            self._db.execute("""CREATE TABLE IF NOT EXISTS reviewed_context_v1(
+            sequence INTEGER PRIMARY KEY, learner_id TEXT NOT NULL, snapshot TEXT NOT NULL,
+            revision TEXT NOT NULL, outcome TEXT NOT NULL CHECK(outcome IN ('matched','known_incorrect','unknown','abstained')),
+            occurred_at INTEGER NOT NULL CHECK(occurred_at>=0))""")
+            self._db.execute(
+                "INSERT INTO reviewed_context_v1(learner_id,snapshot,revision,outcome,occurred_at) VALUES(?,?,?,?,?)",
+                (learner_id, self.snapshot_sha256, revision, outcome, at),
+            )
+
     def exam_history(self, learner_id: str):
         m4_events._identifier(learner_id)
         if not self._db.execute(

@@ -743,3 +743,104 @@ def test_exam_recognition_reopens_without_creating_review_events(files):
         ]
         assert store.history("local") == store.contextual_history("local") == ()
         assert replay_state(store, "local") == ()
+
+
+def test_owner_decisions_and_delayed_context_are_revision_specific(store):
+    from english_exam import m4_reviewed_context as reviewed
+    from english_exam.m4_context_catalog import RESOURCES, ContextEntry
+
+    unit = next(u for u in store.adaptive_catalog(R, C) if u.unit_id == "a")
+    entry = ContextEntry(
+        unit,
+        {
+            "study": "Study example",
+            "study_fa": "study translation",
+            "meaning_fa": "meaning",
+            "practice": "A task",
+            "practice_span": [2, 6],
+            "practice_fa": "practice translation",
+        },
+        {},
+        False,
+        None,
+    )
+    rubric = AnswerRubric(*unit.key, ("یک کار", "وظیفه"), ("بدون کار",))
+    decision = {
+        "artifact_sha256": unit.key[0],
+        "unit_id": unit.key[1],
+        "role": "owner",
+        "reviewer": "synthetic fixture",
+        "rationale": "test only",
+        "reviewed_at": "2026-01-01",
+        "decision": "allow_private",
+        "accepted": rubric.accepted,
+        "known_incorrect": rubric.known_incorrect,
+        "rubric_sha256": rubric.sha256,
+        "sense_checked": True,
+        "translations_checked": True,
+        "examples_checked": True,
+        "rubric_checked": True,
+    }
+
+    def bind(*rows):
+        raw = json.dumps(
+            {
+                "version": reviewed.VERSION,
+                "snapshot_sha256": store.snapshot_sha256,
+                "resources": {k: v[1] for k, v in RESOURCES.items()},
+                "decisions": rows,
+            }
+        ).encode()
+        return reviewed.bind((entry,), store.snapshot_sha256, raw, _sha(raw))
+
+    held = {**decision, "decision": "hold"}
+    assert bind(held) == ()
+    for changes in (
+        {"role": "assistant"},
+        {"translations_checked": False},
+        {"accepted": ["changed"]},
+    ):
+        with pytest.raises(ValueError):
+            bind({**decision, **changes})
+    with pytest.raises(ValueError):
+        bind(decision, held)
+    items = bind(decision)
+
+    def attempt(day, response):
+        output = []
+
+        def read(_):
+            if day:
+                assert "meaning" not in output
+            return response
+
+        run_session(
+            store,
+            replace(CONFIG, new_limit=0),
+            read=read,
+            write=output.append,
+            clock=lambda: day * 86400,
+            reviewed=items,
+        )
+        return output
+
+    attempt(0, ":quit")
+    assert store.context_attempts("local") == ()
+    attempt(0, "يك كار")
+    assert "No contextual recall due." in attempt(1, "bad")
+    attempt(3, "بدون کار")
+    attempt(4, "other")
+    attempt(5, ":skip")
+    assert [r[1] for r in store.context_attempts("local")] == [
+        "matched",
+        "known_incorrect",
+        "unknown",
+        "abstained",
+    ]
+    assert (
+        store.context_attempts("other")
+        == store.history("local")
+        == store.contextual_history("local")
+        == ()
+    )
+    assert bind({**decision, "reviewed_at": "2026-02-01"})[0].revision != items[0].revision

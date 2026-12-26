@@ -514,3 +514,34 @@ python -m english_exam.m4_pilot_v2 \
   Keep all current pending records excluded.
 - DEFERRED_OUT_OF_SCOPE — Release, legal investigation, Android production
   and human efficacy studies.
+
+### Follow-up — explicit private contextual decisions
+
+- COMPLETE — Software contract for opt-in reviewed recall. With a V3
+  curriculum and --preview-dir, add --context-review FILE and
+  --context-review-sha256 DIGEST to replace previews with one contextual
+  slot after due work and before new units. Use only a digest obtained
+  directly from the owner. The hash checks integrity and cannot authenticate
+  a reviewer on its own.
+- The JSON object requires version context-practice-decisions-v1,
+  snapshot_sha256, resources copied from the bound previews manifest and
+  decisions. Each decision names artifact_sha256, unit_id, role owner,
+  reviewer, reviewed_at, rationale and decision hold or allow_private.
+  Allowing an item requires sense_checked, examples_checked,
+  translations_checked and rubric_checked all true, arrays accepted and
+  known_incorrect and rubric_sha256 from AnswerRubric.sha256 for those
+  exact aliases and unit. Only the original pinned examples are in scope.
+  An amended translation requires a new resource revision.
+- Attempt outcomes in reviewed_context_v1 are scoped to the decision
+  revision. Experimental repeats wait three days for matches and one
+  day otherwise. A delayed attempt hides the study material. No credit
+  propagates to other units, preview history or transfer.
+- BLOCKED — No real owner decision file was supplied. No pending lesson
+  was promoted. Synthetic tests covered holds, conflicts, changed aliases,
+  role checks, interruption, normalized matches, reviewed mismatches,
+  abstention, unknown paraphrases and revision isolation. The complete
+  local suite passed 1,060 tests. Private report r10 was reproduced.
+- PARTIAL — Next add explicit word-family transformation prompts using
+  pinned reviewed morphology steps and a separately recorded form outcome.
+  Reject ambiguous bases and prevent a practiced form from being counted
+  as unseen transfer. Keep component reasoning separate from spelling.
