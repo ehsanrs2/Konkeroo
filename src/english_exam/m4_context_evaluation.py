@@ -158,6 +158,52 @@ def validate_review(packet, review):
     return {"status": "LABELS_VALIDATED_NOT_CONTENT_APPROVED", "row_count": len(expected)}
 
 
+def validate_batches(packet, batches):
+    """Check blind batches against one packet without opening the membership key."""
+    digest = hashlib.sha256(
+        json.dumps(packet, sort_keys=True, ensure_ascii=False).encode()
+    ).hexdigest()
+    candidates = {row["id"]: row for row in packet["rows"]}
+    if packet.get("version") != VERSION or len(candidates) != len(packet["rows"]):
+        raise ValueError("Invalid packet")
+    seen = set()
+    for batch in batches:
+        rows = batch["rows"]
+        if (
+            batch.get("packet_digest") != digest
+            or batch.get("scope") != "assistant_provisional"
+            or not isinstance(rows, dict)
+            or not rows
+            or seen.intersection(rows)
+            or not rows.keys() <= candidates.keys()
+        ):
+            raise ValueError("Invalid or overlapping blind batch")
+        validate_review({**packet, "rows": [candidates[i] for i in rows]}, batch)
+        for ident, labels in rows.items():
+            for field in (
+                "pos_compatible",
+                "natural",
+                "useful_context",
+                "morphology_relevant",
+                "ambiguous",
+            ):
+                if labels.get(field) not in ("yes", "no", "uncertain"):
+                    raise ValueError(f"Missing judgment for {field}")
+            if labels.get("confidence") not in ("low", "medium", "high"):
+                raise ValueError("Invalid confidence")
+            if (
+                candidates[ident]["candidate_translation"] is not None
+                and labels["translation_quality"] == "not_available"
+            ):
+                raise ValueError("Translation present")
+        seen.update(rows)
+    return {
+        "status": "ASSISTANT_PROVISIONAL_ONLY",
+        "reviewed": len(seen),
+        "remaining": len(candidates) - len(seen),
+    }
+
+
 def _write_private(path, data):
     encoded = (json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
     fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -171,9 +217,23 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--packet", type=Path, help="Create blind packet at this new path")
     mode.add_argument("--validate", nargs=2, metavar=("PACKET", "REVIEW"))
+    mode.add_argument(
+        "--validate-batches",
+        nargs="+",
+        metavar="PATH",
+        help="Packet followed by provisional batches",
+    )
     parser.add_argument("--per-stratum", type=int, default=20)
     args = parser.parse_args(argv)
     try:
+        if args.validate_batches:
+            packet, *batches = [
+                json.loads(Path(path).read_text(encoding="utf-8")) for path in args.validate_batches
+            ]
+            if not batches:
+                raise ValueError("Missing batches")
+            print(json.dumps(validate_batches(packet, batches), sort_keys=True))
+            return 0
         if args.validate:
             packet = json.loads(Path(args.validate[0]).read_text(encoding="utf-8"))
             review = json.loads(Path(args.validate[1]).read_text(encoding="utf-8"))

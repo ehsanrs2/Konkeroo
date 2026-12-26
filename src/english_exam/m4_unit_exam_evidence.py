@@ -186,6 +186,38 @@ def validate_profile(profile, snapshot_sha256, review_sha256, audit_sha256, expe
     return {key: row for row in rows for key in [(row["artifact_sha256"], row["unit_id"])]}
 
 
+def curriculum_features(profile, units, store):
+    """Bind the optional curriculum extension to live eligible prompts and rubrics."""
+    from dataclasses import asdict
+
+    if (
+        profile["catalog_version"] != "private-curriculum-v1"
+        or profile["rubric_sha256"] != store.catalog_sha256
+    ):
+        raise ValueError("Curriculum revision mismatch")
+    expected = {unit.key: asdict(unit) for unit in units}
+    result = {}
+    seen = set()
+    for row in profile["units"]:
+        key = row["artifact_sha256"], row["unit_id"]
+        item = row["curriculum"]
+        assessment = "provisional_rubric" if store.has_rubric(*key) else "self_rating"
+        if (
+            key in seen
+            or key not in expected
+            or item["eligibility"] != "PRIVATE_PILOT_ONLY"
+            or item["assessment"] != assessment
+            or any(item[k] != v for k, v in expected[key].items())
+        ):
+            raise ValueError("Curriculum unit mismatch")
+        seen.add(key)
+        if item["status"] == "exact_label_candidate":
+            result[key] = item["surface_features"]
+    if seen != set(expected):
+        raise ValueError("Incomplete curriculum")
+    return result
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--content", type=Path, required=True)

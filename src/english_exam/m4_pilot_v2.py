@@ -24,7 +24,7 @@ from english_exam.m4_practice import Feedback, Rating
 from english_exam.m4_quest_plans import parse_zone, retained_daily_plan
 from english_exam.m4_quests import DailyPlan, evaluate_from_store
 from english_exam.m4_scheduler import replay_state
-from english_exam.m4_unit_exam_evidence import validate_profile
+from english_exam.m4_unit_exam_evidence import curriculum_features, validate_profile
 
 Read = Callable[[str], str]
 Write = Callable[[str], None]
@@ -484,6 +484,10 @@ def main(argv: list[str] | None = None) -> int:
                     args.audit_sha256,
                     {item.key for item in catalog_units},
                 )
+                if "catalog_version" in profile:
+                    if priority_features is not None:
+                        raise ValueError("Curriculum already includes lexical evidence")
+                    priority_features = curriculum_features(profile, catalog_units, store)
             run_session(
                 store,
                 config,
@@ -498,7 +502,7 @@ def main(argv: list[str] | None = None) -> int:
                 _quest_summary(store, plan, _now())
         finally:
             store.close()
-    except (ValueError, TypeError, OSError, sqlite3.Error) as exc:
+    except (KeyError, ValueError, TypeError, OSError, sqlite3.Error) as exc:
         # Do not echo arbitrary private text, paths or SQLite messages into logs.
         sys.stderr.write(
             f"Konkeroo V2 error ({type(exc).__name__}): "

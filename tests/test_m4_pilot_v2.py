@@ -614,3 +614,62 @@ def test_shared_context_cli_preserves_queue_and_reports_in_pilot(files, monkeypa
         assert any("transfer missed: 1" in line for line in lines)
     finally:
         store.close()
+
+
+def test_migration_rolls_back_after_index_collision(files):
+    store = EvidenceEventStore(*files)
+    _run(store, [":mental", ":reveal", "good"], config=replace(CONFIG, new_limit=1))
+    prior = store.evidence_history("local")
+    store.close()
+    with sqlite3.connect(files[2]) as db:
+        db.execute("DROP TABLE contextual_evidence")
+        db.execute("CREATE INDEX contextual_history ON learner_event(unit_id)")
+        db.execute("PRAGMA user_version=2")
+    with pytest.raises(sqlite3.OperationalError, match="already exists"):
+        EvidenceEventStore(*files, allow_migration=True)
+    with sqlite3.connect(files[2]) as db:
+        assert db.execute("PRAGMA user_version").fetchone() == (2,)
+        assert not db.execute(
+            "SELECT 1 FROM sqlite_schema WHERE name='contextual_evidence'"
+        ).fetchall()
+        db.execute("DROP INDEX contextual_history")
+    migrated = EvidenceEventStore(*files, allow_migration=True)
+    try:
+        assert migrated.evidence_history("local") == prior and len(prior) == 1
+    finally:
+        migrated.close()
+
+
+def test_curriculum_rejects_promoted_or_stale_units(store):
+    from dataclasses import asdict
+
+    from english_exam.m4_unit_exam_evidence import curriculum_features
+
+    units = store.adaptive_catalog(R, C)
+    profile = {
+        "catalog_version": "private-curriculum-v1",
+        "rubric_sha256": store.catalog_sha256,
+        "units": [
+            {
+                "artifact_sha256": u.artifact_sha256,
+                "unit_id": u.unit_id,
+                "curriculum": {
+                    **asdict(u),
+                    "status": "unlinked",
+                    "eligibility": "PRIVATE_PILOT_ONLY",
+                    "assessment": "provisional_rubric"
+                    if store.has_rubric(*u.key)
+                    else "self_rating",
+                },
+            }
+            for u in units
+        ],
+    }
+    assert curriculum_features(profile, units, store) == {}
+    for field in ("prompt_sha256", "eligibility", "assessment"):
+        row = profile["units"][0]["curriculum"]
+        original = row[field]
+        row[field] = "invalid"
+        with pytest.raises(ValueError, match="unit mismatch"):
+            curriculum_features(profile, units, store)
+        row[field] = original

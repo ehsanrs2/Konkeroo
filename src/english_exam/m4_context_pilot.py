@@ -165,7 +165,7 @@ def _load_entries(args) -> tuple[ContextEntry, ...]:
         )
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, read: Read | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("content", "bank", "followup"):
         parser.add_argument(f"--{name}", type=Path, required=True)
@@ -218,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
         with closing(backend) as db:
             if args.lesson is not None:
                 entry = entries[args.lesson - 1]
-                for activity, outcome in review_lesson(entry, read=input, write=print):
+                for activity, outcome in review_lesson(entry, read=read or input, write=print):
                     probe = args.transfer_sha256 if activity == "transfer" else ""
                     now = int(time.time())
                     if isinstance(db, EvidenceEventStore):

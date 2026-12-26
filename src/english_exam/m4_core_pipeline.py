@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 from english_exam import m4_core_check
 from english_exam.m4_context_evaluation import build_packet
 from english_exam.m4_core_check import CONTENT_PIN, V1_PIN, V2_PIN, pinned_json
-from english_exam.m4_events import LearnerEventStore
+from english_exam.m4_evidence import EvidenceEventStore
 from english_exam.m4_priority_queue_eval import PROFILE_PIN
 from english_exam.m4_priority_sequential import evaluate as evaluate_sequential
 from english_exam.m4_unit_exam_evidence import (
@@ -121,12 +121,12 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
     ledger = pinned_json(
         root / "artifacts/oewn-affix-review-ledger-r1.json", sense["ledger_sha256"]
     )
-    packet, key = build_packet(sense, structural, ledger, per_stratum=40)
+    packet, membership = build_packet(sense, structural, ledger, per_stratum=40)
     packet_path, packet_state = _write_or_reuse(
         output_dir / "context-evaluation-blind-v1.json", _encoded(packet)
     )
     key_path, key_state = _write_or_reuse(
-        output_dir / "context-evaluation-blind-v1.json.key", _encoded(key)
+        output_dir / "context-evaluation-blind-v1.json.key", _encoded(membership)
     )
 
     sequential = evaluate_sequential(root, now, sessions, seeds)
@@ -140,18 +140,39 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
         m4_core_check.AUDIT_PIN,
     )
     with TemporaryDirectory(prefix="konkeroo-exam-profile-check-") as temp_dir:
-        store = LearnerEventStore(
+        store = EvidenceEventStore(
             root / "konkeroo_m4_sense_reviewed.sqlite3",
             CONTENT_PIN,
             Path(temp_dir) / "disposable.db",
+            root / "rubrics/konkeroo_m4_rubrics_private_v2.json",
+            V2_PIN,
         )
         try:
-            eligible_keys = {
-                item.key
-                for item in store.adaptive_catalog(
-                    m4_core_check.REVIEW_PIN, m4_core_check.AUDIT_PIN
-                )
+            units = store.adaptive_catalog(m4_core_check.REVIEW_PIN, m4_core_check.AUDIT_PIN)
+            eligible_keys = {item.key for item in units}
+            lexical = pinned_json(
+                root / "lexical/konkeroo_unit_lexical_candidates_private_v1.json", PROFILE_PIN
+            )
+            catalog = {
+                **exam_profile,
+                "catalog_version": "private-curriculum-v1",
+                "rubric_sha256": V2_PIN,
+                "unit_profile_sha256": PROFILE_PIN,
+                "units": [dict(row) for row in exam_profile["units"]],
             }
+            features = {(row["artifact_sha256"], row["unit_id"]): row for row in lexical["units"]}
+            if set(features) != eligible_keys or len(features) != len(lexical["units"]):
+                raise ValueError("Lexical coverage mismatch")
+            for row in catalog["units"]:
+                key = (row["artifact_sha256"], row["unit_id"])
+                row["curriculum"] = {
+                    **features[key],
+                    "eligibility": "PRIVATE_PILOT_ONLY",
+                    "assessment": "provisional_rubric" if store.has_rubric(*key) else "self_rating",
+                }
+            from english_exam.m4_unit_exam_evidence import curriculum_features
+
+            curriculum_features(catalog, units, store)
         finally:
             store.close()
     validate_exam_profile(
@@ -168,6 +189,9 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
     exam_profile_path, exam_profile_state = _write_or_reuse(
         output_dir / "unit-exam-evidence-v1.json", _encoded(exam_profile)
     )
+    catalog_path, catalog_state = _write_or_reuse(
+        output_dir / "private-curriculum-v1.json", _encoded(catalog)
+    )
     report = {
         "version": VERSION,
         "status": "PRIVATE_CHECKPOINT_PASSED",
@@ -176,8 +200,15 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
             "status": "passed",
             "stdout_sha256": _digest("\n".join(check_lines).encode()),
             "line_count": len(check_lines),
+            "counts": json.loads(check_lines[1]),
         },
         "outputs": {
+            "curriculum": {
+                "path": catalog_path.name,
+                "state": catalog_state,
+                "sha256": _digest(catalog_path.read_bytes()),
+                "eligible_units": len(eligible_keys),
+            },
             "blind_context_packet": {
                 "path": packet_path.name,
                 "sha256": _digest(packet_path.read_bytes()),
@@ -187,7 +218,7 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
             "blind_context_membership_key": {
                 "path": key_path.name,
                 "sha256": _digest(key_path.read_bytes()),
-                "rows": len(key["rows"]),
+                "rows": len(membership["rows"]),
                 "state": key_state,
             },
             "sequential_shadow": {

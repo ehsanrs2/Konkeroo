@@ -205,6 +205,10 @@ class EvidenceEventStore(LearnerEventStore):
         )
         return tuple(ContextRecord(*row) for row in rows)
 
+    @property
+    def catalog_sha256(self) -> str:
+        return self._catalog.catalog_sha256
+
     def has_rubric(self, artifact_sha256: str, unit_id: str) -> bool:
         return self._catalog.find(artifact_sha256, unit_id) is not None
 

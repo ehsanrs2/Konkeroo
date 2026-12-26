@@ -88,3 +88,44 @@ def test_validation_keeps_three_dimensions_independent_and_requires_rationale():
     broken["rows"][packet["rows"][0]["id"]]["rationale"] = "Review evidence."
     # Translation labels can be valid independently, but must remain explicit.
     assert validate_review(packet, broken)["row_count"] == 4
+
+
+def test_blind_batches_are_partial_and_bound_to_the_packet():
+    import hashlib
+    import json
+
+    from english_exam.m4_context_evaluation import validate_batches
+
+    packet, _ = build_packet(*_inputs())
+    labels = {
+        "sense_fit": "uncertain",
+        "pedagogical_suitability": "uncertain",
+        "translation_quality": "not_available",
+        "reviewer": "assistant",
+        "rationale": "No distinguishing clue",
+        "pos_compatible": "yes",
+        "natural": "yes",
+        "useful_context": "no",
+        "morphology_relevant": "uncertain",
+        "ambiguous": "yes",
+        "confidence": "low",
+    }
+    batch = {
+        "version": VERSION,
+        "scope": "assistant_provisional",
+        "packet_digest": hashlib.sha256(
+            json.dumps(packet, sort_keys=True, ensure_ascii=False).encode()
+        ).hexdigest(),
+        "rows": {packet["rows"][0]["id"]: labels},
+    }
+    assert validate_batches(packet, [batch])["remaining"] == 3
+    with pytest.raises(ValueError):
+        validate_review(packet, batch)
+    with pytest.raises(ValueError):
+        validate_batches(packet, [batch, batch])
+    labels.pop("natural")
+    with pytest.raises(ValueError, match="natural"):
+        validate_batches(packet, [batch])
+    packet["rows"][0]["sentence"] = "changed"
+    with pytest.raises(ValueError, match="batch"):
+        validate_batches(packet, [batch])

@@ -2,16 +2,21 @@
 
 import argparse
 import hashlib
+import io
 import json
 import sqlite3
 import sys
 from collections import Counter
+from contextlib import closing, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from english_exam import m4_revision_smoke
+from english_exam import m4_context_pilot, m4_revision_smoke
 from english_exam.m4_context_catalog import bind_context_catalog
 from english_exam.m4_events import LearnerEventStore
+from english_exam.m4_evidence import EvidenceEventStore
+from english_exam.m4_pilot import SessionConfig
+from english_exam.m4_pilot_v2 import run_session
 
 SENSE_PIN = "626c14a5bdc2c5d8dc00b15b18e1917e44e932848d4967a8339e68c7b9bb4e75"
 STRUCTURAL_PIN = "737781081e6d3632fead5b526c39563b2127b389f1df499840713e567a731465"
@@ -115,14 +120,12 @@ def context_counts(root: Path) -> dict[str, int]:
     directory = root / "contextual"
     bank_pin = "aa7855a83eee4021c99a31f1144603f81c242a7acb874808a56c011d90892808"
     bank = pinned_json(directory / "konkeroo_context_lesson_bank_private_rebuild_r1.json", bank_pin)
-    review = pinned_json(
-        directory / "konkeroo_context_followup_private_rebuild_r1.json",
-        "df3d051b3405acff097953ef315e07150ebf976736ba5d3e14607ee5bdb4c4f5",
-    )
-    transfer = pinned_json(
-        directory / "konkeroo_context_transfer_private_rebuild_r1.json",
-        "b404e9f72254e418ecf5a1c3d9dd55b42f8cb1de370ddf625142ccd227142edb",
-    )
+    follow_pin = "df3d051b3405acff097953ef315e07150ebf976736ba5d3e14607ee5bdb4c4f5"
+    probe_pin = "b404e9f72254e418ecf5a1c3d9dd55b42f8cb1de370ddf625142ccd227142edb"
+    follow_path = directory / "konkeroo_context_followup_private_rebuild_r1.json"
+    probe_path = directory / "konkeroo_context_transfer_private_rebuild_r1.json"
+    review = pinned_json(follow_path, follow_pin)
+    transfer = pinned_json(probe_path, probe_pin)
     with TemporaryDirectory(prefix="konkeroo-context-check-") as work:
         store = LearnerEventStore(
             root / "konkeroo_m4_sense_reviewed.sqlite3", CONTENT_PIN, Path(work) / "learner.db"
@@ -138,7 +141,100 @@ def context_counts(root: Path) -> dict[str, int]:
             )
         finally:
             store.close()
+        position = next((i for i, e in enumerate(entries, 1) if e.transfer is not None), None)
+        if position is None:
+            raise ValueError("Missing transfer activity")
+        entry = entries[position - 1]
+        db = Path(work) / "learner.db"
+        content = root / "konkeroo_m4_sense_reviewed.sqlite3"
+        catalog = root / "rubrics/konkeroo_m4_rubrics_private_v2.json"
+        args = (content, CONTENT_PIN, db, catalog, V2_PIN)
+        learner = m4_revision_smoke._LEARNER
+        config = SessionConfig(learner, REVIEW_PIN, AUDIT_PIN, 2, 0)
+        require = m4_revision_smoke._require
+        # The catalog check created a disposable schema 1 file.
+        with closing(EvidenceEventStore(*args, allow_migration=True)) as shared:
+            key = next((e.unit.key for e in entries if shared.has_rubric(*e.unit.key)), None)
+            if key is None:
+                raise ValueError("No rubric linked to context bank")
+            initial = shared.begin_retrieval(learner, "seed", *key)
+            initial.attempt("typed", "scripted unknown")
+            initial.reveal()
+            initial.complete("again", 100)
+            before = m4_revision_smoke._projection(shared, config)
+        cli = [
+            "--learner-db",
+            str(db),
+            "--learner-id",
+            learner,
+            "--review-sha256",
+            REVIEW_PIN,
+            "--audit-sha256",
+            AUDIT_PIN,
+        ]
+        for name, path, pin in (
+            ("content", content, CONTENT_PIN),
+            ("catalog", catalog, V2_PIN),
+            ("bank", directory / "konkeroo_context_lesson_bank_private_rebuild_r1.json", bank_pin),
+            ("followup", follow_path, follow_pin),
+            ("transfer", probe_path, probe_pin),
+        ):
+            cli.extend([f"--{name}", str(path), f"--{name}-sha256", pin])
+        answers = iter((":study", ":reveal", "partial", ":transfer", ":reveal", "recalled"))
+        with redirect_stdout(io.StringIO()):
+            require(
+                m4_context_pilot.main(
+                    [*cli, "--lesson", str(position)], read=lambda _: next(answers, ":quit")
+                )
+                == 0
+            )
+        with redirect_stdout(io.StringIO()) as summary:
+            require(m4_context_pilot.main(cli) == 0)
+        require(
+            "recall partial: 1" in summary.getvalue()
+            and "transfer recalled: 1" in summary.getvalue()
+        )
+        with closing(EvidenceEventStore(*args)) as shared:
+            require(m4_revision_smoke._projection(shared, config) == before)
+            rows = shared.contextual_history(learner)
+            require(not shared.contextual_history("other") and not shared.history("other"))
+            require(
+                [(r.activity, r.outcome, r.probe_sha256) for r in rows]
+                == [("recall", "partial", ""), ("transfer", "recalled", probe_pin)]
+            )
+            require(
+                all(
+                    (r.artifact_sha256, r.unit_id) == entry.unit.key
+                    and (r.bank_sha256, r.followup_sha256) == (bank_pin, follow_pin)
+                    for r in rows
+                )
+            )
+            responses = iter((":mental", ":reveal", "good"))
+            lines = []
+            require(
+                run_session(
+                    shared,
+                    config,
+                    read=lambda _: next(responses, ":quit"),
+                    write=lines.append,
+                    clock=lambda: 701,
+                )
+                == 1
+            )
+            require(any("transfer recalled: 1" in line for line in lines))
+            after = m4_revision_smoke._projection(shared, config)
+            require(after[2][0].due_at > 701 and after[1][:1] == before[1])
+        with closing(EvidenceEventStore(*args)) as shared:
+            require(
+                shared.contextual_history(learner) == rows
+                and m4_revision_smoke._projection(shared, config) == after
+            )
+        with closing(sqlite3.connect(db)) as check:
+            require(check.execute("PRAGMA integrity_check").fetchall() == [("ok",)])
+        require(db.stat().st_mode & 0o777 == 0o600)
     return {
+        "shared_context_records": len(rows),
+        "shared_retrieval_records": len(after[1]),
         "pending_context_entries": len(entries),
         "pending_transfer_probes": sum(entry.transfer is not None for entry in entries),
     }
