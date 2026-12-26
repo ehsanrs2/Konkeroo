@@ -402,12 +402,17 @@ def main(argv: list[str] | None = None, *, demo_xp: bool = False) -> int:
                     raise ValueError("Close other clients and checkpoint the learner database")
             uri = source.as_uri() + "?mode=ro"
             with closing(sqlite3.connect(uri, uri=True)) as original:
-                if original.execute("PRAGMA user_version").fetchone()[0] != 2:
-                    raise ValueError("Expected an existing V2 learner database")
+                if original.execute("PRAGMA user_version").fetchone()[0] not in (2, 3):
+                    raise ValueError("Expected an existing V2 or V3 learner database")
                 with closing(sqlite3.connect(copy)) as destination:
                     original.backup(destination)
             store = EvidenceEventStore(
-                args.content, args.content_sha256, copy, args.catalog, args.catalog_sha256
+                args.content,
+                args.content_sha256,
+                copy,
+                args.catalog,
+                args.catalog_sha256,
+                allow_migration=True,
             )
             try:
                 now = int(time.time())

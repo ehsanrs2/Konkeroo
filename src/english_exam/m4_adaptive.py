@@ -7,6 +7,7 @@ from english_exam.m4_events import LearnerEventStore, UnitMetadata
 from english_exam.m4_scheduler import MAX_EPOCH, SCHEDULER_VERSION, ReviewState, project_history
 
 ADAPTIVE_VERSION = "adaptive-v1"
+ACTIVITY_DIVERSITY_VERSION = "adaptive-v1-activity-diversity-v2"
 
 
 @dataclass(frozen=True)
@@ -59,6 +60,7 @@ def build_adaptive_queue(
     audit_sha256: str,
     due_limit: int,
     new_limit: int,
+    diversify_unit_types: bool = False,
 ) -> AdaptiveQueue:
     """Keep due ordering; rank unseen units by difficulty signals and source links."""
     _validate_queue_inputs(now, due_limit, new_limit)
@@ -74,6 +76,7 @@ def build_adaptive_queue(
         audit_sha256=audit_sha256,
         due_limit=due_limit,
         new_limit=new_limit,
+        diversify_unit_types=diversify_unit_types,
     )
 
 
@@ -97,6 +100,7 @@ def _queue_from_history(
     due_limit,
     new_limit,
     candidate_order=None,
+    diversify_unit_types=False,
 ):
     states = project_history(events, set(catalog), learner_id, snapshot_sha256)
     if any(state.last_reviewed_at > now for state in states):
@@ -124,23 +128,34 @@ def _queue_from_history(
     selected: list[UnitMetadata] = []
     used_clusters: set[str] = set()
     used_prompts: set[tuple[str, str]] = set()
+    used_unit_types: set[str] = set()
     for state in selected_due:
         item = catalog[(state.artifact_sha256, state.unit_id)]
         used_clusters.add(item.cluster_id)
         used_prompts.add((item.unit_type, item.prompt_sha256))
+        used_unit_types.add(item.unit_type)
     # Never displace a due review. Defer duplicate new prompts within this queue only.
-    # First pass favors diverse clusters; second fills remaining slots.
+    # First pass favors distinct clusters and, when requested, activity types.
+    # Relax type diversity before allowing repeated clusters.
     if len(due) <= due_limit:
-        for diverse in (True, False):
+        passes = [(True, False), (False, False)]
+        if diversify_unit_types:
+            passes.insert(0, (True, True))
+        for diverse, distinct_type in passes:
             for item in candidates:
                 if len(selected) >= new_limit:
                     break
                 prompt = (item.unit_type, item.prompt_sha256)
-                if prompt in used_prompts or (diverse and item.cluster_id in used_clusters):
+                if (
+                    prompt in used_prompts
+                    or (diverse and item.cluster_id in used_clusters)
+                    or (distinct_type and item.unit_type in used_unit_types)
+                ):
                     continue
                 selected.append(item)
                 used_clusters.add(item.cluster_id)
                 used_prompts.add(prompt)
+                used_unit_types.add(item.unit_type)
     kinds = sorted({item.kind for item in catalog.values()})
     by_kind = tuple(
         (
@@ -156,7 +171,7 @@ def _queue_from_history(
     )
     return AdaptiveQueue(
         SCHEDULER_VERSION,
-        ADAPTIVE_VERSION,
+        ACTIVITY_DIVERSITY_VERSION if diversify_unit_types else ADAPTIVE_VERSION,
         review_sha256,
         audit_sha256,
         tuple(selected_due),

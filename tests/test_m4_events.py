@@ -1,4 +1,5 @@
 import hashlib
+import os
 import sqlite3
 from datetime import datetime
 from pathlib import Path
@@ -62,6 +63,21 @@ def store(files):
         yield instance
     finally:
         instance.close()
+
+
+def test_learner_database_is_private_on_creation_and_reopen(files):
+    content, digest, learner = files
+    instance = LearnerEventStore(content, digest, learner)
+    try:
+        assert os.stat(learner).st_mode & 0o777 == 0o600
+    finally:
+        instance.close()
+    os.chmod(learner, 0o644)
+    reopened = LearnerEventStore(content, digest, learner)
+    try:
+        assert os.stat(learner).st_mode & 0o777 == 0o600
+    finally:
+        reopened.close()
 
 
 def _ready(store, event_id, learner="local-1", artifact=A, unit="one"):
