@@ -398,9 +398,10 @@ context evaluation and generation from source inputs remain open.
   Reopening recovered two retrieval and two contextual records. Integrity,
   mode 0600 and second-learner isolation passed. A schema 2 migration
   collision regression checks rollback and retry with existing history.
-- PARTIAL — Revision isolation. The round trip verifies resource pins.
-  Next exercise a second content snapshot against the same disposable file
-  and prove that neither history leaks across revisions.
+- COMPLETE — Revision isolation regression. A second synthetic SQLite
+  snapshot with identical unit IDs saw no prior retrieval or context rows.
+  A new contextual judgment remained invisible on reopening the first snapshot.
+  The real round trip also checks resource pins.
 - PARTIAL — Curriculum generation. The pipeline joined 797 eligible units
   to lexical metadata, rubric availability and 572 source links across
   571 units. Pass its private-curriculum-v1.json to m4_pilot_v2 using
@@ -427,6 +428,10 @@ context evaluation and generation from source inputs remain open.
 - DEFERRED_OUT_OF_SCOPE — Release, legal review, production Android and
   human efficacy studies.
 
-Local full suite passed 1,051 tests. Ruff lint and format, offline lock
+Local full suite passed 1,052 tests. Ruff lint and format, offline lock
 validation and Git whitespace checks passed. Private report was
 core-pipeline-run-v1-r5.json. No owner learner file was used.
+
+Next bind the validated private bank, follow-up and probe revisions to
+curriculum unit keys as preview-only activities. Reject mismatched pins and
+test that adding a preview leaves the eligible queue unchanged.

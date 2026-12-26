@@ -673,3 +673,32 @@ def test_curriculum_rejects_promoted_or_stale_units(store):
         with pytest.raises(ValueError, match="unit mismatch"):
             curriculum_features(profile, units, store)
         row[field] = original
+
+
+def test_shared_history_isolated_by_snapshot_even_with_identical_unit_ids(files):
+    from contextlib import closing
+
+    content, _, learner, catalog, _ = files
+    with closing(EvidenceEventStore(*files)) as first:
+        _run(first, [":mental", ":reveal", "good"], config=replace(CONFIG, new_limit=1))
+        first.record_context("local", A, "a", "e" * 64, "f" * 64, "recall", "partial", 100)
+        prior = first.evidence_history("local")
+        assert len(prior) == 1
+    revised = content.with_name("second.db")
+    revised.write_bytes(content.read_bytes())
+    with closing(sqlite3.connect(revised)) as db:
+        db.execute("CREATE TABLE fixture_revision(number INTEGER)")
+    snapshot = _sha(revised.read_bytes())
+    updated = catalog.with_name("second.json")
+    data = json.loads(catalog.read_bytes())
+    data["snapshot_sha256"] = snapshot
+    updated.write_text(json.dumps(data), encoding="utf-8")
+    with closing(
+        EvidenceEventStore(revised, snapshot, learner, updated, _sha(updated.read_bytes()))
+    ) as second:
+        assert second.history("local") == second.evidence_history("local") == ()
+        assert second.contextual_history("local") == ()
+        second.record_context("local", A, "a", "e" * 64, "f" * 64, "recall", "recalled", 101)
+    with closing(EvidenceEventStore(*files)) as original:
+        assert original.evidence_history("local") == prior
+        assert [row.outcome for row in original.contextual_history("local")] == ["partial"]
