@@ -545,3 +545,36 @@ python -m english_exam.m4_pilot_v2 \
   pinned reviewed morphology steps and a separately recorded form outcome.
   Reject ambiguous bases and prevent a practiced form from being counted
   as unseen transfer. Keep component reasoning separate from spelling.
+
+## Phase IV — word-family practice
+
+- COMPLETE — The pipeline emits private-curriculum-v4.json with SHA-256
+  `fefa374649b601dc2fd0175b6b56e5efc1b9eb8cac05ce9bb6c3eaadafbec021`.
+  Use the Phase III demo with this filename and digest, keep --preview-dir
+  and replace --exam-practice with --family-practice. Use --new-limit 0
+  for just reviews and optional morphology. V1–V3 remain readable.
+- COMPLETE — Choose :form for masked production and affix identification
+  or :infer for contextual inference. One optional slot replaces the
+  preview. It cannot run alongside owner-reviewed mode. All 25 pinned
+  analyses (including four spelling changes) bind, 15 unresolved steps
+  stay excluded. The 14 probes retain provisional status.
+  Reference mismatches say nothing about other possible completions.
+  The experimental form policy waits a day, favors previous mismatches
+  and unknowns, then fresh items, preferring a different base on ties.
+- COMPLETE — The additive family_preview_v1 table separates form and
+  affix matches, inference self-reports and exposure. Scope attempts by
+  learner, snapshot and revision. Carry hashed exposure across revisions
+  for that learner. Record exposure before display, including interrupted
+  prompts. No raw answers, scheduled credit or mastery propagation.
+- PARTIAL — Previous completed contextual probes and tokens displayed
+  in family practice suppress repeated inference. Other clients and
+  earlier exposures are incompletely observed. No unseen-transfer claim.
+  Affix identification does not establish semantic reasoning.
+- COMPLETE — Local 1,061 tests, Ruff lint and format, offline lock and
+  whitespace checks passed. Private report r12 reproduced V4, exercised
+  both modes and compared queue and replay with baseline. Separate CLI
+  processes used the same disposable file. Owner data stayed untouched.
+- BLOCKED — Independent review remains outstanding.
+- NOT_STARTED — Next instrument exposure to probe targets in ordinary
+  exam and retrieval displays, test interruptions across clients, then
+  add source-linked collocation prompts and time-budget simulations.

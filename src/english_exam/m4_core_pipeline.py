@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from english_exam import m4_core_check, m4_exam_activity
+from english_exam import m4_core_check, m4_exam_activity, m4_family
 from english_exam.m4_context_catalog import load_previews, preview_manifest
 from english_exam.m4_context_evaluation import build_packet, locked_comparison
 from english_exam.m4_core_check import CONTENT_PIN, V1_PIN, V2_PIN, pinned_json
@@ -155,11 +155,29 @@ def _check_bound_session(root, store, units, catalog, exams):
         )
     if projection() != before or len(store.exam_history(config.learner_id)) != 3:
         raise ValueError("Exam recognition persistence or isolation failed")
+    family = m4_family.build(entries)
+    if not family or family != catalog["family"]:
+        raise ValueError("Invalid family bindings")
+    for mode in (":form", ":infer"):
+        answers = iter((mode, ":skip", ":skip"))
+        m4_family.practice(
+            family,
+            store,
+            config.learner_id,
+            lambda _, answers=answers: next(answers),
+            lambda _: None,
+            lambda: 701,
+        )
+    if projection() != before or [
+        r[1] for r in store.family_history(config.learner_id) if r[1] != "exposure"
+    ] != ["form", "affix", "inference_self_report"]:
+        raise ValueError("Family activity isolation failed")
     rows = store.contextual_history(config.learner_id)
     if not rows or rows[0].outcome != "partial" or sum(r.activity == "recall" for r in rows) != 1:
         raise ValueError("Preview interruption or completion mismatch")
     return {
         "exam_questions": len(exams),
+        "family_forms": len(family),
         "bindings": len(entries),
         "unchanged_queue": True,
         "probes": sum(e.transfer is not None for e in entries),
@@ -224,14 +242,14 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
             exams = m4_exam_activity.build_activities(
                 root / "konkeroo_m4_sense_reviewed.sqlite3", CONTENT_PIN
             )
+            entries = load_previews(root / "contextual", store.snapshot_sha256, units, None)
             catalog = {
+                "family": m4_family.build(entries),
                 "exam_practice": m4_exam_activity.manifest(exams),
                 **exam_profile,
-                "catalog_version": "private-curriculum-v3",
+                "catalog_version": "private-curriculum-v4",
                 "rubric_sha256": V2_PIN,
-                "previews": preview_manifest(
-                    load_previews(root / "contextual", store.snapshot_sha256, units, None)
-                ),
+                "previews": preview_manifest(entries),
                 "unit_profile_sha256": PROFILE_PIN,
                 "units": [dict(row) for row in exam_profile["units"]],
             }
@@ -266,7 +284,7 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
         output_dir / "unit-exam-evidence-v1.json", _encoded(exam_profile)
     )
     catalog_path, catalog_state = _write_or_reuse(
-        output_dir / "private-curriculum-v3.json", _encoded(catalog)
+        output_dir / "private-curriculum-v4.json", _encoded(catalog)
     )
     review_dir = root / "evaluation/core-mission-r1"
     comparison = (

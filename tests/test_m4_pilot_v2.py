@@ -844,3 +844,90 @@ def test_owner_decisions_and_delayed_context_are_revision_specific(store):
         == ()
     )
     assert bind({**decision, "reviewed_at": "2026-02-01"})[0].revision != items[0].revision
+
+
+def test_family_practice_isolated_and_reopens(files):
+    from contextlib import closing
+    from types import SimpleNamespace
+
+    from english_exam import m4_family as family
+
+    step = {
+        "form": "happiness",
+        "written_base": "happi",
+        "base": "happy",
+        "affix": "ness",
+        "position": "suffix",
+        "meaning_fa": "state",
+        "review_note": "spelling",
+    }
+    lesson = {
+        "morphology_status": "reviewed_step",
+        "morphology": step,
+        "practice": "Find happiness.",
+        "practice_span": [5, 14],
+        "target": "happiness",
+        "pos": "noun",
+        "practice_fa": "translation",
+        "source_question_id": "q",
+    }
+    probe = {
+        "target": "kindness",
+        "sentence": "Show kindness.",
+        "meaning_fa": "meaning",
+        "translation_fa": "translation",
+        "explanation_fa": "why",
+    }
+
+    def entry(row):
+        return SimpleNamespace(lesson=row, transfer=probe, unit=SimpleNamespace(key=(A, "a")))
+
+    items = family.build([entry(lesson)])
+    assert (
+        family.build([entry(lesson), entry({**lesson, "morphology": {**step, "base": "other"}})])
+        == []
+    )
+    with pytest.raises(ValueError):
+        family.build([entry({**lesson, "practice": "Find happiness. Happiness!"})])
+
+    def run(db, *answers, at=100):
+        output = []
+        inputs = iter(answers)
+
+        def read(prompt):
+            if "Produce" in prompt:
+                assert "happiness" not in str(output)
+            return next(inputs)
+
+        run_session(
+            db,
+            replace(CONFIG, new_limit=0),
+            read=read,
+            write=output.append,
+            clock=lambda: at,
+            family=items,
+        )
+        return output
+
+    with closing(EvidenceEventStore(*files)) as db:
+        run(db, ":form", "happy", ":quit")
+        assert all(r[1] == "exposure" for r in db.family_history("local"))
+        run(db, ":form", "happyness", "-ness")
+        run(db, ":infer", "guess", "partial")
+    with closing(EvidenceEventStore(*files)) as db:
+        assert "No available family activity." in run(db, ":infer")
+        assert "No available family activity." in run(db, ":form")
+        run(db, ":form", "Happiness", ":skip", at=86500)
+        assert [r[2] for r in db.family_history("local") if r[1] != "exposure"] == [
+            "mismatch",
+            "matched",
+            "partial",
+            "matched",
+            "unknown",
+        ]
+        assert (
+            db.history("local")
+            == db.contextual_history("local")
+            == db.family_history("other")
+            == ()
+        )

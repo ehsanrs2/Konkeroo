@@ -192,7 +192,12 @@ def curriculum_features(profile, units, store):
 
     if (
         profile["catalog_version"]
-        not in ("private-curriculum-v1", "private-curriculum-v2", "private-curriculum-v3")
+        not in (
+            "private-curriculum-v1",
+            "private-curriculum-v2",
+            "private-curriculum-v3",
+            "private-curriculum-v4",
+        )
         or profile["rubric_sha256"] != store.catalog_sha256
     ):
         raise ValueError("Curriculum revision mismatch")

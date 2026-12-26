@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 from typing import cast
 from uuid import uuid4
 
-from english_exam import m4_exam_activity, m4_reviewed_context
+from english_exam import m4_exam_activity, m4_family, m4_reviewed_context
 from english_exam.m4_achievements import AwardScope, DayPolicy
 from english_exam.m4_adaptive import AdaptiveQueue, build_adaptive_queue
 from english_exam.m4_assessment import normalize_fa
@@ -241,6 +241,7 @@ def run_session(
     priority_exam_evidence: dict | None = None,
     interleave_activity_types: bool = True,
     previews=(),
+    family=(),
     exams=(),
     reviewed=(),
 ) -> int:
@@ -325,7 +326,9 @@ def run_session(
                 exams = ()
             if exams:
                 m4_exam_activity.practice(exams, store, config.learner_id, read, write, clock)
-            if previews:
+            if family:
+                m4_family.practice(family, store, config.learner_id, read, write, clock)
+            elif previews:
                 from english_exam.m4_context_pilot import session_preview
 
                 session_preview(previews, store, config.learner_id, read, write, clock)
@@ -423,6 +426,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--context-review", type=Path)
     parser.add_argument("--context-review-sha256")
+    parser.add_argument("--family-practice", action="store_true")
     parser.add_argument("--preview-dir", type=Path)
     parser.add_argument("--quest-dir", type=Path)
     parser.add_argument("--zone", type=parse_zone, action="append")
@@ -532,13 +536,28 @@ def main(argv: list[str] | None = None) -> int:
                 if (
                     args.exam_profile is None
                     or profile.get("catalog_version")
-                    not in ("private-curriculum-v2", "private-curriculum-v3")
+                    not in (
+                        "private-curriculum-v2",
+                        "private-curriculum-v3",
+                        "private-curriculum-v4",
+                    )
                     or not profile.get("previews")
                 ):
                     raise ValueError("Preview requires a bound curriculum")
                 previews = load_previews(
                     args.preview_dir, store.snapshot_sha256, catalog_units, profile["previews"]
                 )
+            family = ()
+            if args.family_practice:
+                if (
+                    not previews
+                    or args.context_review is not None
+                    or profile.get("catalog_version") != "private-curriculum-v4"
+                ):
+                    raise ValueError("Family practice needs V4 previews without reviewed mode")
+                family = m4_family.build(previews)
+                if not family or family != profile["family"]:
+                    raise ValueError("Family revision mismatch")
             reviewed = ()
             if args.context_review is not None:
                 reviewed = m4_reviewed_context.bind(
@@ -550,9 +569,9 @@ def main(argv: list[str] | None = None) -> int:
                 previews = ()
             exams = ()
             if args.exam_practice:
-                if (
-                    args.exam_profile is None
-                    or profile.get("catalog_version") != "private-curriculum-v3"
+                if args.exam_profile is None or profile.get("catalog_version") not in (
+                    "private-curriculum-v3",
+                    "private-curriculum-v4",
                 ):
                     raise ValueError("Exam practice requires curriculum v3")
                 exams = m4_exam_activity.build_activities(args.content, store.snapshot_sha256)
@@ -562,6 +581,7 @@ def main(argv: list[str] | None = None) -> int:
                 store,
                 config,
                 previews=previews,
+                family=family,
                 exams=exams,
                 reviewed=reviewed,
                 read=input,

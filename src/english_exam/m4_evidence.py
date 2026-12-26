@@ -144,6 +144,38 @@ class EvidenceEventStore(LearnerEventStore):
             if self._db.execute("PRAGMA foreign_key_check").fetchone() is not None:
                 raise ValueError("Invalid learner evidence references")
 
+    def family_history(self, learner):
+        m4_events._identifier(learner)
+        if not self._db.execute(
+            "SELECT 1 FROM sqlite_schema WHERE name='family_preview_v1'"
+        ).fetchone():
+            return ()
+        return tuple(
+            self._db.execute(
+                """SELECT revision,kind,outcome,at FROM family_preview_v1
+        WHERE learner=? AND (snapshot=? OR kind='exposure') ORDER BY sequence""",
+                (learner, self.snapshot_sha256),
+            )
+        )
+
+    def family_save(self, learner, rows, at):
+        m4_events._identifier(learner)
+        with self._db:
+            self._db.execute("BEGIN IMMEDIATE")
+            self._db.execute("""CREATE TABLE IF NOT EXISTS family_preview_v1(
+            sequence INTEGER PRIMARY KEY,learner TEXT NOT NULL,snapshot TEXT NOT NULL,
+            revision TEXT NOT NULL,kind TEXT NOT NULL,outcome TEXT NOT NULL,at INTEGER NOT NULL CHECK(at>=0),
+            CHECK((kind='exposure' AND outcome='shown') OR
+            (kind IN ('form','affix') AND outcome IN ('matched','mismatch','unknown')) OR
+            (kind='inference_self_report' AND outcome IN ('recalled','partial','missed','unknown'))))""")
+            self._db.executemany(
+                "INSERT INTO family_preview_v1(learner,snapshot,revision,kind,outcome,at) VALUES(?,?,?,?,?,?)",
+                [
+                    (learner, self.snapshot_sha256, rev, kind, outcome, at)
+                    for rev, kind, outcome in rows
+                ],
+            )
+
     def context_attempts(self, learner_id):
         m4_events._identifier(learner_id)
         if not self._db.execute(
