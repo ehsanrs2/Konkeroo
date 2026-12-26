@@ -123,3 +123,47 @@ def test_rejects_other_database(cli):
     before = path.read_bytes()
     assert pilot.main(args) == 1
     assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    ("answer", "expected"),
+    [
+        ("يك كار؟", "Matches the provisional"),
+        ("یک کار نیست", "Unassessed"),
+        ("different", "Unassessed"),
+    ],
+)
+def test_typed_preview_feedback_abstains_without_granting_credit(answer, expected):
+    output = []
+    commands = iter((answer, "partial"))
+    assert (
+        pilot._review_activity(
+            "A task", [2, 6], "Meaning?", ("یک کار",), lambda _: next(commands), output.append
+        )
+        == "partial"
+    )
+    assert expected in output[-2]
+    assert output[-1] == "یک کار"
+
+
+def test_preview_manifest_rejects_rebinding_and_resource_changes(tmp_path, monkeypatch):
+    import hashlib
+
+    from english_exam import m4_context_catalog as catalog
+
+    monkeypatch.setattr(
+        catalog,
+        "RESOURCES",
+        {k: (k, hashlib.sha256(b"{}").hexdigest()) for k in ("bank", "followup", "transfer")},
+    )
+    for name in catalog.RESOURCES:
+        (tmp_path / name).write_bytes(b"{}")
+    monkeypatch.setattr(catalog, "bind_context_catalog", lambda *a, **kw: ())
+    expected = catalog.preview_manifest(())
+    assert catalog.load_previews(tmp_path, "snapshot", (), expected) == ()
+    expected["policy"] = "scheduled"
+    with pytest.raises(ValueError, match="binding"):
+        catalog.load_previews(tmp_path, "snapshot", (), expected)
+    (tmp_path / "transfer").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="resource"):
+        catalog.load_previews(tmp_path, "snapshot", (), None)

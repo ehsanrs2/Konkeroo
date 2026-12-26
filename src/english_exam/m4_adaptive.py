@@ -7,7 +7,7 @@ from english_exam.m4_events import LearnerEventStore, UnitMetadata
 from english_exam.m4_scheduler import MAX_EPOCH, SCHEDULER_VERSION, ReviewState, project_history
 
 ADAPTIVE_VERSION = "adaptive-v1"
-ACTIVITY_DIVERSITY_VERSION = "adaptive-v1-activity-diversity-v1"
+ACTIVITY_DIVERSITY_VERSION = "adaptive-v1-activity-diversity-v2"
 
 
 @dataclass(frozen=True)
@@ -136,9 +136,12 @@ def _queue_from_history(
         used_unit_types.add(item.unit_type)
     # Never displace a due review. Defer duplicate new prompts within this queue only.
     # First pass favors distinct clusters and, when requested, activity types.
-    # The second pass fills remaining slots in priority order.
+    # Relax type diversity before allowing repeated clusters.
     if len(due) <= due_limit:
-        for diverse in (True, False):
+        passes = [(True, False), (False, False)]
+        if diversify_unit_types:
+            passes.insert(0, (True, True))
+        for diverse, distinct_type in passes:
             for item in candidates:
                 if len(selected) >= new_limit:
                     break
@@ -146,14 +149,13 @@ def _queue_from_history(
                 if (
                     prompt in used_prompts
                     or (diverse and item.cluster_id in used_clusters)
-                    or (diverse and diversify_unit_types and item.unit_type in used_unit_types)
+                    or (distinct_type and item.unit_type in used_unit_types)
                 ):
                     continue
                 selected.append(item)
                 used_clusters.add(item.cluster_id)
                 used_prompts.add(prompt)
-                if diverse and diversify_unit_types:
-                    used_unit_types.add(item.unit_type)
+                used_unit_types.add(item.unit_type)
     kinds = sorted({item.kind for item in catalog.values()})
     by_kind = tuple(
         (

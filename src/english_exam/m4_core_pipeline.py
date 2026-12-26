@@ -12,8 +12,9 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from english_exam import m4_core_check
-from english_exam.m4_context_evaluation import build_packet
+from english_exam import m4_core_check, m4_exam_activity
+from english_exam.m4_context_catalog import load_previews, preview_manifest
+from english_exam.m4_context_evaluation import build_packet, locked_comparison
 from english_exam.m4_core_check import CONTENT_PIN, V1_PIN, V2_PIN, pinned_json
 from english_exam.m4_evidence import EvidenceEventStore
 from english_exam.m4_priority_queue_eval import PROFILE_PIN
@@ -98,6 +99,73 @@ def _discover(root: Path) -> dict:
     return found
 
 
+def _check_bound_session(root, store, units, catalog, exams):
+    from english_exam.m4_pilot import SessionConfig
+    from english_exam.m4_pilot_v2 import _queue, run_session
+    from english_exam.m4_scheduler import replay_state
+
+    entries = load_previews(root / "contextual", store.snapshot_sha256, units, catalog["previews"])
+    config = SessionConfig("preview-check", m4_core_check.REVIEW_PIN, m4_core_check.AUDIT_PIN, 2, 2)
+
+    def projection():
+        return (
+            store.history(config.learner_id),
+            store.evidence_history(config.learner_id),
+            replay_state(store, config.learner_id),
+            _queue(store, config, 701),
+        )
+
+    # Seed a real due item. Compare at the same instant across preview attempts.
+    key = next(u.key for u in units if store.has_rubric(*u.key))
+    seed = store.begin_retrieval(config.learner_id, "seed", *key)
+    seed.attempt("typed", "unknown")
+    seed.reveal()
+    seed.complete("again", 100)
+    before = projection()
+    if not before[-1].due:
+        raise ValueError("Missing due review")
+    for commands in [
+        (":preview", ":study", ":quit"),
+        (":preview", ":study", "unknown", "partial", ":transfer", ":reveal", "missed"),
+    ]:
+        answers = iter(commands)
+
+        def read(prompt, answers=answers):
+            return "" if "base and affix" in prompt else next(answers, ":quit")
+
+        run_session(
+            store,
+            SessionConfig(config.learner_id, config.review_sha256, config.audit_sha256, 0, 0),
+            read=read,
+            write=lambda _: None,
+            clock=lambda: 701,
+            previews=entries,
+        )
+        if projection() != before:
+            raise ValueError("Preview changed scheduled learning")
+    for section in ("reading", "cloze", "vocabulary"):
+        answers = iter((section, ":skip"))
+        run_session(
+            store,
+            SessionConfig(config.learner_id, config.review_sha256, config.audit_sha256, 0, 0),
+            read=lambda _, answers=answers: next(answers, ":quit"),
+            write=lambda _: None,
+            clock=lambda: 701,
+            exams=exams,
+        )
+    if projection() != before or len(store.exam_history(config.learner_id)) != 3:
+        raise ValueError("Exam recognition persistence or isolation failed")
+    rows = store.contextual_history(config.learner_id)
+    if not rows or rows[0].outcome != "partial" or sum(r.activity == "recall" for r in rows) != 1:
+        raise ValueError("Preview interruption or completion mismatch")
+    return {
+        "exam_questions": len(exams),
+        "bindings": len(entries),
+        "unchanged_queue": True,
+        "probes": sum(e.transfer is not None for e in entries),
+    }
+
+
 def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) -> dict:
     """Validate inputs, run integration checks, then build or reuse evaluations."""
     discovered = _discover(root)
@@ -153,10 +221,17 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
             lexical = pinned_json(
                 root / "lexical/konkeroo_unit_lexical_candidates_private_v1.json", PROFILE_PIN
             )
+            exams = m4_exam_activity.build_activities(
+                root / "konkeroo_m4_sense_reviewed.sqlite3", CONTENT_PIN
+            )
             catalog = {
+                "exam_practice": m4_exam_activity.manifest(exams),
                 **exam_profile,
-                "catalog_version": "private-curriculum-v1",
+                "catalog_version": "private-curriculum-v3",
                 "rubric_sha256": V2_PIN,
+                "previews": preview_manifest(
+                    load_previews(root / "contextual", store.snapshot_sha256, units, None)
+                ),
                 "unit_profile_sha256": PROFILE_PIN,
                 "units": [dict(row) for row in exam_profile["units"]],
             }
@@ -173,6 +248,7 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
             from english_exam.m4_unit_exam_evidence import curriculum_features
 
             curriculum_features(catalog, units, store)
+            preview_check = _check_bound_session(root, store, units, catalog, exams)
         finally:
             store.close()
     validate_exam_profile(
@@ -190,9 +266,17 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
         output_dir / "unit-exam-evidence-v1.json", _encoded(exam_profile)
     )
     catalog_path, catalog_state = _write_or_reuse(
-        output_dir / "private-curriculum-v1.json", _encoded(catalog)
+        output_dir / "private-curriculum-v3.json", _encoded(catalog)
+    )
+    review_dir = root / "evaluation/core-mission-r1"
+    comparison = (
+        locked_comparison(review_dir, packet, membership)
+        if (review_dir / "assistant-review-lock-v1.sha256").exists()
+        else None
     )
     report = {
+        "context_comparison": comparison,
+        "preview_check": preview_check,
         "version": VERSION,
         "status": "PRIVATE_CHECKPOINT_PASSED",
         "inputs": discovered,
@@ -247,7 +331,7 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
             "files_mode": "0600",
         },
         "limits": [
-            "Blind packet is unreviewed and does not approve lessons.",
+            "Assistant labels cannot approve lessons. Estimates assume representative sampling within each stratum.",
             "Scheduler replay uses fixed synthetic feedback, not learner outcomes.",
             "The command validates and evaluates pinned inputs; it does not regenerate source-derived knowledge artifacts.",
         ],

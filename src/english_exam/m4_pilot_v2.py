@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 from typing import cast
 from uuid import uuid4
 
+from english_exam import m4_exam_activity
 from english_exam.m4_achievements import AwardScope, DayPolicy
 from english_exam.m4_adaptive import AdaptiveQueue, build_adaptive_queue
 from english_exam.m4_assessment import normalize_fa
@@ -239,6 +240,8 @@ def run_session(
     priority_features: dict | None = None,
     priority_exam_evidence: dict | None = None,
     interleave_activity_types: bool = True,
+    previews=(),
+    exams=(),
 ) -> int:
     """Plan a due-first session; persist only completed assessments."""
     queue = _queue(store, config, clock(), interleave_activity_types=interleave_activity_types)
@@ -304,6 +307,13 @@ def run_session(
                 if (item.artifact_sha256, item.unit_id) == (artifact, unit)
             )
             write(f"Saved. Next review ({_due_text(state.due_at)})")
+        else:
+            if exams:
+                m4_exam_activity.practice(exams, store, config.learner_id, read, write, clock)
+            if previews:
+                from english_exam.m4_context_pilot import session_preview
+
+                session_preview(previews, store, config.learner_id, read, write, clock)
     except (EOFError, KeyboardInterrupt):
         write("Session stopped. Only committed self-ratings are retained.")
     summary_config = SessionConfig(
@@ -391,6 +401,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--unit-profile-sha256")
     parser.add_argument("--exam-profile", type=Path)
     parser.add_argument("--exam-profile-sha256")
+    parser.add_argument(
+        "--exam-practice",
+        action="store_true",
+        help="Opt into separate exam recognition history in this learner file",
+    )
+    parser.add_argument("--preview-dir", type=Path)
     parser.add_argument("--quest-dir", type=Path)
     parser.add_argument("--zone", type=parse_zone, action="append")
     parser.add_argument("--quest-limit", type=int, choices=range(11))
@@ -488,9 +504,35 @@ def main(argv: list[str] | None = None) -> int:
                     if priority_features is not None:
                         raise ValueError("Curriculum already includes lexical evidence")
                     priority_features = curriculum_features(profile, catalog_units, store)
+            previews = ()
+            if args.preview_dir is not None:
+                from english_exam.m4_context_catalog import load_previews
+
+                if (
+                    args.exam_profile is None
+                    or profile.get("catalog_version")
+                    not in ("private-curriculum-v2", "private-curriculum-v3")
+                    or not profile.get("previews")
+                ):
+                    raise ValueError("Preview requires a bound curriculum")
+                previews = load_previews(
+                    args.preview_dir, store.snapshot_sha256, catalog_units, profile["previews"]
+                )
+            exams = ()
+            if args.exam_practice:
+                if (
+                    args.exam_profile is None
+                    or profile.get("catalog_version") != "private-curriculum-v3"
+                ):
+                    raise ValueError("Exam practice requires curriculum v3")
+                exams = m4_exam_activity.build_activities(args.content, store.snapshot_sha256)
+                if m4_exam_activity.manifest(exams) != profile["exam_practice"]:
+                    raise ValueError("Exam activity revision mismatch")
             run_session(
                 store,
                 config,
+                previews=previews,
+                exams=exams,
                 read=input,
                 write=_write,
                 clock=_now,

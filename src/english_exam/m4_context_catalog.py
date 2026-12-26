@@ -105,3 +105,60 @@ def bind_context_catalog(
             raise ValueError("Context lesson lacks an eligible practice unit")
         entries.append(ContextEntry(unit, lesson, note, repeated, probes.get(key)))
     return tuple(entries)
+
+
+RESOURCES = {
+    "bank": (
+        "konkeroo_context_lesson_bank_private_rebuild_r1.json",
+        "aa7855a83eee4021c99a31f1144603f81c242a7acb874808a56c011d90892808",
+    ),
+    "followup": (
+        "konkeroo_context_followup_private_rebuild_r1.json",
+        "df3d051b3405acff097953ef315e07150ebf976736ba5d3e14607ee5bdb4c4f5",
+    ),
+    "transfer": (
+        "konkeroo_context_transfer_private_rebuild_r1.json",
+        "b404e9f72254e418ecf5a1c3d9dd55b42f8cb1de370ddf625142ccd227142edb",
+    ),
+}
+
+
+def preview_manifest(entries):
+    return {
+        "policy": "PREVIEW_ONLY_SELF_REPORT",
+        "resources": {name: pin for name, (_, pin) in RESOURCES.items()},
+        "bindings": [
+            {
+                "artifact_sha256": e.unit.key[0],
+                "unit_id": e.unit.key[1],
+                "source_question_id": e.lesson["source_question_id"],
+                "source_span": e.lesson["source_span"],
+                "morphology": e.lesson["morphology"],
+                "transfer_available": e.transfer is not None,
+            }
+            for e in entries
+        ],
+    }
+
+
+def load_previews(directory, snapshot, units, expected):
+    import hashlib
+    import json
+
+    data = {}
+    for name, (filename, pin) in RESOURCES.items():
+        raw = (directory / filename).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != pin:
+            raise ValueError("Preview resource mismatch")
+        data[name] = json.loads(raw)
+    entries = bind_context_catalog(
+        data["bank"],
+        data["followup"],
+        RESOURCES["bank"][1],
+        snapshot=snapshot,
+        units=units,
+        transfer=data["transfer"],
+    )
+    if expected is not None and preview_manifest(entries) != expected:
+        raise ValueError("Preview binding mismatch")
+    return entries

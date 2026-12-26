@@ -204,6 +204,70 @@ def validate_batches(packet, batches):
     }
 
 
+def compare_locked(packet, membership, batches):
+    """Describe the blind sample and post-stratify within each shortlist."""
+    from collections import Counter
+
+    if validate_batches(packet, batches)["remaining"]:
+        raise ValueError("Incomplete review")
+    labels = {i: r for b in batches for i, r in b["rows"].items()}
+    key = membership["rows"]
+    sizes = packet["sampling"]["available"]
+    counts = Counter(key.values())
+    if (
+        membership["version"] != VERSION
+        or labels.keys() != key.keys()
+        or set(sizes) != set(STRATA)
+        or counts != Counter(packet["sampling"]["sampled"])
+        or set(counts) - set(STRATA)
+        or any(not 0 < counts[g] <= sizes[g] for g in STRATA)
+    ):
+        raise ValueError("Invalid membership or empty stratum")
+    result = {}
+    for name, groups in [
+        *((g, (g,)) for g in STRATA),
+        ("sense", ("both", "sense_only")),
+        ("structural", ("both", "structural_only")),
+    ]:
+        sample = {i: labels[i] for i, g in key.items() if g in groups}
+        total = sum(sizes[g] for g in groups)
+        stats = {"sample": len(sample), "pool": total}
+        for metric, condition in {
+            "fit": lambda r: r["sense_fit"] == "fits_target",
+            "abstained": lambda r: r["sense_fit"] == "uncertain",
+            "usable": lambda r: (
+                r["sense_fit"] == "fits_target"
+                and r["pedagogical_suitability"] == "suitable"
+                and all(r[k] == "yes" for k in ("natural", "pos_compatible", "useful_context"))
+                and r["ambiguous"] == "no"
+            ),
+        }.items():
+            hits = Counter(key[i] for i, r in sample.items() if condition(r))
+            stats[metric] = {
+                "sample_hits": sum(hits.values()),
+                "estimated_rate": sum(sizes[g] * hits[g] / counts[g] for g in groups) / total,
+            }
+        result[name] = stats
+    return result
+
+
+def locked_comparison(directory, packet, membership):
+    lock = (directory / "assistant-review-lock-v1.sha256").read_bytes()
+    if (
+        hashlib.sha256(lock).hexdigest()
+        != "7826cd8a93ecc157f63342619a1c8e88a5b7461246da8ac3b0e4c7c4fabf7d9c"
+    ):
+        raise ValueError("Unknown assistant review revision")
+    batches = []
+    for line in lock.decode().splitlines():
+        digest, name = line.split()
+        batches.append(pinned_json(directory / name, digest))
+    return {
+        "scope": "assistant_provisional_english_only",
+        "strata_and_shortlists": compare_locked(packet, membership, batches),
+    }
+
+
 def _write_private(path, data):
     encoded = (json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode()
     fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)

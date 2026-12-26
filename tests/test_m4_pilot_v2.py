@@ -702,3 +702,44 @@ def test_shared_history_isolated_by_snapshot_even_with_identical_unit_ids(files)
     with closing(EvidenceEventStore(*files)) as original:
         assert original.evidence_history("local") == prior
         assert [row.outcome for row in original.contextual_history("local")] == ["partial"]
+
+
+def test_exam_recognition_reopens_without_creating_review_events(files):
+    from contextlib import closing
+
+    from english_exam.m4_exam_activity import ExamActivity
+
+    activity = ExamActivity(
+        "qid", "reading", "passage", "question", ("one", "two"), 2, "explanation", "a" * 64
+    )
+    config = replace(CONFIG, new_limit=0)
+
+    def attempt(store, reply, at):
+        answers = iter(["reading", reply])
+        output = []
+
+        def read(prompt):
+            assert "explanation" not in output
+            return next(answers)
+
+        run_session(
+            store, config, read=read, write=output.append, clock=lambda: at, exams=(activity,)
+        )
+        return output
+
+    with closing(EvidenceEventStore(*files)) as store:
+        assert "explanation" not in attempt(store, ":quit", 1)
+        assert not store.exam_history("local")
+        assert "explanation" in attempt(store, "1", 2)
+    with closing(EvidenceEventStore(*files)) as store:
+        assert not store.exam_history("someone-else")
+        assert "question" not in attempt(store, "2", 3)
+        attempt(store, ":skip", 86402)
+        attempt(store, "2", 172802)
+        assert [r[2] for r in store.exam_history("local")] == [
+            "key_mismatch",
+            "unknown",
+            "key_match",
+        ]
+        assert store.history("local") == store.contextual_history("local") == ()
+        assert replay_state(store, "local") == ()

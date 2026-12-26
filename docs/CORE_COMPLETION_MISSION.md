@@ -435,3 +435,82 @@ core-pipeline-run-v1-r5.json. No owner learner file was used.
 Next bind the validated private bank, follow-up and probe revisions to
 curriculum unit keys as preview-only activities. Reject mismatched pins and
 test that adding a preview leaves the eligible queue unchanged.
+
+## Phase III checkpoint — 2026-12-26
+
+### Run locally
+
+Run `python -m english_exam.m4_core_pipeline` in the project environment.
+The pinned R1 inputs produce private-curriculum-v3.json with digest
+`f32adf1b37d1537bf51f01d068c0ee221dbfb70ddade86a4609e97f003b394f4`.
+Use the following for this revision only. The temporary directory can be
+reused across invocations of the Python command for restart testing.
+
+```sh
+root="$HOME/konkeroo-private"
+work=$(mktemp -d)
+python -m english_exam.m4_pilot_v2 \
+  --content "$root/konkeroo_m4_sense_reviewed.sqlite3" \
+  --content-sha256 5fc1d3b11135092bc82dec3a9ab0ee14ca048e1105ae6678d05ecad26421aa2a \
+  --review-sha256 e130c0f33a10fb73ffc205621520ded991fb71095c9bace3d3f292cb27eeb68b \
+  --audit-sha256 22dd735066d96c1843bd09102fde8342d463f08e032968f690d86b7ea370a158 \
+  --catalog "$root/rubrics/konkeroo_m4_rubrics_private_v2.json" \
+  --catalog-sha256 62ad5133b401a734e1a5b19f875a35bcc135b09fc136d2d056219fd551872b6c \
+  --exam-profile "$root/evaluation/core-pipeline/private-curriculum-v3.json" \
+  --exam-profile-sha256 f32adf1b37d1537bf51f01d068c0ee221dbfb70ddade86a4609e97f003b394f4 \
+  --learner-db "$work/demo.db" --learner-id demo --new-limit 1 \
+  --exam-practice --preview-dir "$root/contextual"
+```
+
+### Acceptance evidence
+
+- COMPLETE — Private preview bindings. The 797 scheduled units retain
+  their gates. The 40 pending lessons and 14 probes resolve by exact unit,
+  snapshot and sidecar hashes. Typed Persian comparison only reports
+  normalized wording agreement. The optional base and affix check uses
+  supplied analyses. Only recall and transfer self-reports persist.
+- COMPLETE — Private recognition workflow. The snapshot yields 39 Cloze,
+  125 Reading and 83 Vocabulary questions with owner-confirmed transcription,
+  single key agreement, no recorded caveat and provisional explanation.
+  The other 183 are excluded. Explicit --exam-practice adds a separate
+  exam_recognition_v1 table on first response in schema 3. Matches,
+  mismatches and unknowns stay outside recall replay. A missed or skipped
+  question becomes preferred after 24 hours within its section. This is
+  an experimental delay. The scheduling algorithm for reviews is unchanged.
+- COMPLETE — Integration checkpoint. Private report core-pipeline-run-v1-r10.json
+  reused V3 and checked unchanged replay and queue with a due item across
+  interrupted and completed previews and three recognition attempts.
+  Separate CLI processes recovered Cloze history during Reading practice.
+  A scripted clock test restored a due review and saved transfer separately.
+  All learner files were disposable. Local suite passed 1,059 tests including
+  migration, revision, duplicate prompt and replay regressions. Ruff lint,
+  formatting, offline lock and whitespace checks passed.
+- COMPLETE — Provisional English evaluation. All 160 rows in four private
+  batches were digest-locked before comparison. The pipeline verifies the
+  lock against the regenerated packet and uses the regenerated key.
+  Each shortlist sample contains 40 shared pairs and 40 exclusive pairs.
+  Sense and structural samples respectively had 78 and 71 fits, two
+  abstentions each and 43 and 42 usable pairs. Usability requires sense,
+  POS, naturalness, useful context, suitable pedagogy and no ambiguity.
+  Weighting stratum rates by candidate counts gives estimated fit of
+  96.9% and 82.3% and usability of 49.1% and 41.1% within the respective
+  shortlist pools of 162 and 285. These estimates assume representative
+  hash samples. The samples overlap and examples can share lessons.
+  No claim of independent accuracy or efficacy follows. Keep this packet
+  out of future independent tests and avoid promotion from sense fit alone.
+- BLOCKED — Independent review and candidate translation evaluation.
+  No independent labels or candidate translations were available here.
+- PARTIAL — Session planning relaxes activity diversity before repeating
+  clusters in version 2 of the interleaving policy. The fixture now yields
+  three distinct clusters instead of two at budget three. Broader workload
+  comparisons, prerequisites and time budgeting remain open.
+- PARTIAL — Source generation uses the pinned database and existing
+  sidecars. Missing upstream artifacts still need rebuild orchestration.
+  Dedicated collocation and family transformation assessments remain open.
+- NOT_STARTED — Promotion from a separately reviewed contextual revision.
+  Next implement a revision-bound review record covering sentence, target
+  sense, translation, activity rubric and reviewer provenance. Test stale
+  and conflicting decisions and require explicit opt-in before scheduling.
+  Keep all current pending records excluded.
+- DEFERRED_OUT_OF_SCOPE — Release, legal investigation, Android production
+  and human efficacy studies.

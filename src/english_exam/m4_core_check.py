@@ -180,7 +180,17 @@ def context_counts(root: Path) -> dict[str, int]:
             ("transfer", probe_path, probe_pin),
         ):
             cli.extend([f"--{name}", str(path), f"--{name}-sha256", pin])
-        answers = iter((":study", ":reveal", "partial", ":transfer", ":reveal", "recalled"))
+        answers = iter(
+            (
+                ":study",
+                *([""] if entry.lesson["morphology"] else []),
+                ":reveal",
+                "partial",
+                ":transfer",
+                ":reveal",
+                "recalled",
+            )
+        )
         with redirect_stdout(io.StringIO()):
             require(
                 m4_context_pilot.main(

@@ -11,6 +11,7 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from english_exam.m4_assessment import normalize_fa
 from english_exam.m4_context_bank import _load
 from english_exam.m4_context_catalog import ContextEntry, bind_context_catalog
 from english_exam.m4_events import LearnerEventStore, _identifier
@@ -81,7 +82,15 @@ def _review_activity(
     write(f"{sentence[:start]}[{sentence[start:end]}]{sentence[end:]}")
     write(question)
     while True:
-        action = read("After mental recall, enter :reveal, :skip, or :quit: ").strip()
+        action = read(
+            "Type a Persian meaning or enter :reveal after mental recall, :skip, or :quit: "
+        ).strip()
+        if not action.startswith(":") and normalize_fa(action):
+            if normalize_fa(action) == normalize_fa(feedback[0]):
+                write("Matches the provisional wording. Rate your recall separately.")
+            else:
+                write("Unassessed wording. Compare sense and negation with the explanation.")
+            break
         if action in (":reveal", ":skip", ":quit"):
             break
     if action == ":quit":
@@ -108,9 +117,23 @@ def review_lesson(entry: ContextEntry, *, read: Read, write: Write) -> Iterator[
     write(row["study"])
     if read("Enter :study to show the proposed meaning and word parts: ").strip() != ":study":
         return
+    morphology = row["morphology"]
+    if morphology:
+        answer = read(
+            "Identify the base and affix (base + affix), Enter to pass or :quit: "
+        ).strip()
+        if answer == ":quit":
+            return
+        if answer:
+            parts = [part.strip().casefold().strip("-") for part in answer.split("+")]
+            expected = [morphology[k].casefold().strip("-") for k in ("base", "affix")]
+            write(
+                "Matches proposed components."
+                if parts == expected
+                else "Compare your analysis with the proposed components."
+            )
     write(row["study_fa"])
     write(row["meaning_fa"])
-    morphology = row["morphology"]
     if morphology:
         form, base, affix = (morphology[key] for key in ("form", "base", "affix"))
         write(f"Proposed word formation for {form}. Base {base}, {morphology['position']} {affix}.")
@@ -287,6 +310,50 @@ def main(argv: list[str] | None = None, *, read: Read | None = None) -> int:
         )
         return 1
     return 0
+
+
+def session_preview(entries, store, learner, read, write, clock):
+    """Offer one opt-in preview after scheduled work. Never issue review events."""
+    from english_exam.m4_context_catalog import RESOURCES
+
+    pins = {k: v[1] for k, v in RESOURCES.items()}
+    last = {
+        (r.artifact_sha256, r.unit_id): r
+        for r in store.contextual_history(learner)
+        if r.activity == "recall"
+        and r.bank_sha256 == pins["bank"]
+        and r.followup_sha256 == pins["followup"]
+    }
+
+    def priority(entry):
+        previous = last.get(entry.unit.key)
+        return (
+            previous is not None,
+            0 if previous is None else previous.outcome == "recalled",
+            0 if previous is None else previous.occurred_at,
+            entry.unit.key,
+        )
+
+    if (
+        not entries
+        or read("Optional unscheduled context practice (:preview or Enter to finish): ").strip()
+        != ":preview"
+    ):
+        return
+    entry = min(entries, key=priority)
+    write("Self-assessment only. No scheduling credit.")
+    for activity, outcome in review_lesson(entry, read=read, write=write):
+        store.record_context(
+            learner,
+            *entry.unit.key,
+            pins["bank"],
+            pins["followup"],
+            activity,
+            outcome,
+            clock(),
+            probe_sha256=pins["transfer"] if activity == "transfer" else "",
+        )
+        write(f"Saved {activity} self-report: {outcome}")
 
 
 if __name__ == "__main__":

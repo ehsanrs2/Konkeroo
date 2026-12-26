@@ -144,6 +144,41 @@ class EvidenceEventStore(LearnerEventStore):
             if self._db.execute("PRAGMA foreign_key_check").fetchone() is not None:
                 raise ValueError("Invalid learner evidence references")
 
+    def exam_history(self, learner_id: str):
+        m4_events._identifier(learner_id)
+        if not self._db.execute(
+            "SELECT 1 FROM sqlite_schema WHERE name='exam_recognition_v1'"
+        ).fetchone():
+            return ()
+        return tuple(
+            self._db.execute(
+                "SELECT question_id,revision,outcome,occurred_at FROM exam_recognition_v1 WHERE learner_id=? AND snapshot=? ORDER BY sequence",
+                (learner_id, self.snapshot_sha256),
+            )
+        )
+
+    def record_exam(self, learner_id, question_id, revision, outcome, at):
+        m4_events._identifier(learner_id)
+        if (
+            not question_id
+            or len(revision) != 64
+            or outcome not in ("key_match", "key_mismatch", "unknown")
+            or type(at) is not int
+            or at < 0
+        ):
+            raise ValueError("Invalid recognition evidence")
+        with self._db:
+            self._db.execute("BEGIN IMMEDIATE")
+            self._db.execute("""CREATE TABLE IF NOT EXISTS exam_recognition_v1(
+            sequence INTEGER PRIMARY KEY, learner_id TEXT NOT NULL, snapshot TEXT NOT NULL,
+            question_id TEXT NOT NULL, revision TEXT NOT NULL,
+            outcome TEXT NOT NULL CHECK(outcome IN ('key_match','key_mismatch','unknown')),
+            occurred_at INTEGER NOT NULL CHECK(occurred_at>=0))""")
+            self._db.execute(
+                "INSERT INTO exam_recognition_v1(learner_id,snapshot,question_id,revision,outcome,occurred_at) VALUES(?,?,?,?,?,?)",
+                (learner_id, self.snapshot_sha256, question_id, revision, outcome, at),
+            )
+
     def record_context(
         self,
         learner_id: str,

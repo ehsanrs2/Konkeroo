@@ -488,3 +488,9 @@ def test_shadow_rejects_mismatched_profile(store, tmp_path, case):
         row["surface_features"]["count"] = 100
     with pytest.raises(ValueError):
         _shadow(store, tmp_path, profile)
+
+
+def test_interleaving_relaxes_activity_type_before_cluster(store):
+    queue = _queue(store, new_limit=3, diversify_unit_types=True)
+    assert [item.unit_id for item in queue.new] == ["c", "e", "a"]
+    assert len({item.cluster_id for item in queue.new}) == 3

@@ -129,3 +129,42 @@ def test_blind_batches_are_partial_and_bound_to_the_packet():
     packet["rows"][0]["sentence"] = "changed"
     with pytest.raises(ValueError, match="batch"):
         validate_batches(packet, [batch])
+
+
+def test_comparison_requires_complete_coverage_and_weights_strata():
+    import hashlib
+    import json
+
+    from english_exam.m4_context_evaluation import compare_locked
+
+    packet, key = build_packet(*_inputs(), per_stratum=1)
+    packet["sampling"]["available"]["both"] = 3
+    batch = {
+        "version": VERSION,
+        "scope": "assistant_provisional",
+        "packet_digest": hashlib.sha256(
+            json.dumps(packet, sort_keys=True, ensure_ascii=False).encode()
+        ).hexdigest(),
+        "rows": {
+            i: {
+                "reviewer": "fixture",
+                "rationale": "Synthetic comparison",
+                "translation_quality": "not_available",
+                "sense_fit": "fits_target" if g == "both" else "uncertain",
+                "natural": "yes",
+                "ambiguous": "no",
+                "useful_context": "yes",
+                "pos_compatible": "yes",
+                "pedagogical_suitability": "suitable",
+                "morphology_relevant": "no",
+                "confidence": "high",
+            }
+            for i, g in key["rows"].items()
+        },
+    }
+    result = compare_locked(packet, key, [batch])
+    assert result["sense"]["sample"] == 2
+    assert result["sense"]["usable"] == {"sample_hits": 1, "estimated_rate": 0.75}
+    batch["rows"].popitem()
+    with pytest.raises(ValueError, match="Incomplete"):
+        compare_locked(packet, key, [batch])

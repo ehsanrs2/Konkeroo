@@ -191,7 +191,8 @@ def curriculum_features(profile, units, store):
     from dataclasses import asdict
 
     if (
-        profile["catalog_version"] != "private-curriculum-v1"
+        profile["catalog_version"]
+        not in ("private-curriculum-v1", "private-curriculum-v2", "private-curriculum-v3")
         or profile["rubric_sha256"] != store.catalog_sha256
     ):
         raise ValueError("Curriculum revision mismatch")
