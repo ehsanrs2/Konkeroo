@@ -236,6 +236,26 @@ def test_v2_interleaves_new_activity_types_and_compatibility_is_selectable(store
     ] == ["a", "b"]
 
 
+def test_contextual_evidence_is_separate_from_scheduler_history(files):
+    store = EvidenceEventStore(*files)
+    store.record_context("local", A, "a", "e" * 64, "f" * 64, "recall", "partial", 100)
+    store.record_context(
+        "local", A, "a", "e" * 64, "f" * 64, "transfer", "recalled", 101, probe_sha256="1" * 64
+    )
+    assert store.history("local") == ()
+    assert [row[8:10] for row in store.contextual_history("local")] == [
+        ("recall", "partial"),
+        ("transfer", "recalled"),
+    ]
+    store.close()
+    reopened = EvidenceEventStore(*files)
+    try:
+        assert len(reopened.contextual_history("local")) == 2
+        assert reopened.history("local") == ()
+    finally:
+        reopened.close()
+
+
 def test_no_leakage_before_attempt_selection_and_feedback(store):
     outputs = []
     inputs = iter([":choices", "...", "خوش قول", ":choices", "9", "2", "e"])
@@ -503,3 +523,94 @@ def test_new_unit_explains_linked_exam_question_without_revealing_source_text(st
     assert "1395-510A-Q03" in reason and "1400-510A-Q18" in reason
     assert any("1 linked question records remain pending review" in line for line in output)
     assert "source excerpt" not in reason.lower()
+
+
+def test_v2_context_migration_requires_permission_and_preserves_history(files):
+    store = EvidenceEventStore(*files)
+    session = store.begin("local", "prior-review", A, "a")
+    session.record_attempt()
+    session.reveal()
+    session.complete("good", 100)
+    prior = store.history("local")
+    store.close()
+    # Recreate the historical V2 schema on a disposable fixture database.
+    with sqlite3.connect(files[2]) as db:
+        db.execute("DROP TABLE contextual_evidence")
+        db.execute("PRAGMA user_version=2")
+    before = files[2].read_bytes()
+    with pytest.raises(ValueError, match="Explicit migration required"):
+        EvidenceEventStore(*files)
+    assert files[2].read_bytes() == before
+    migrated = EvidenceEventStore(*files, allow_migration=True)
+    try:
+        assert migrated.history("local") == prior
+        assert migrated.contextual_history("local") == ()
+        migrated.record_context("local", A, "a", "e" * 64, "f" * 64, "recall", "partial", 101)
+        assert migrated.history("local") == prior
+        assert migrated.contextual_history("other") == ()
+    finally:
+        migrated.close()
+
+
+def test_shared_context_cli_preserves_queue_and_reports_in_pilot(files, monkeypatch, capsys):
+    from english_exam import m4_context_pilot as pilot
+    from english_exam.m4_context_catalog import ContextEntry
+
+    store = EvidenceEventStore(*files)
+    try:
+        before = _queue(store, CONFIG, 100)
+    finally:
+        store.close()
+    entry = ContextEntry(before.new[0], {"target": "example"}, {}, False, {"id": "probe"})
+    monkeypatch.setattr(pilot, "_load_entries", lambda args: (entry,))
+    monkeypatch.setattr(
+        pilot,
+        "review_lesson",
+        lambda *a, **kw: iter([("recall", "partial"), ("transfer", "missed")]),
+    )
+    content, snapshot, learner, catalog, pin = files
+    monkeypatch.chdir(content.parent)
+    for name in ("bank", "followup", "probe"):
+        (content.parent / name).touch()
+    args = [
+        "--content",
+        str(content),
+        "--content-sha256",
+        snapshot,
+        "--learner-db",
+        str(learner),
+        "--catalog",
+        str(catalog),
+        "--catalog-sha256",
+        pin,
+        "--learner-id",
+        "local",
+        "--review-sha256",
+        R,
+        "--audit-sha256",
+        C,
+        "--bank",
+        "bank",
+        "--bank-sha256",
+        A,
+        "--followup",
+        "followup",
+        "--followup-sha256",
+        K,
+        "--transfer",
+        "probe",
+        "--transfer-sha256",
+        R,
+    ]
+    assert pilot.main([*args, "--lesson", "1"]) == 0
+    capsys.readouterr()
+    assert pilot.main(args[:-4]) == 0
+    output = capsys.readouterr().out
+    assert "recall partial: 1" in output and "transfer missed" not in output
+    store = EvidenceEventStore(*files)
+    try:
+        assert _queue(store, CONFIG, 100) == before
+        _, lines = _run(store, [":quit"])
+        assert any("transfer missed: 1" in line for line in lines)
+    finally:
+        store.close()

@@ -5,6 +5,7 @@ import os
 import sqlite3
 import sys
 import time
+from collections import Counter
 from collections.abc import Callable, Iterator
 from contextlib import closing
 from pathlib import Path
@@ -13,6 +14,7 @@ from tempfile import TemporaryDirectory
 from english_exam.m4_context_bank import _load
 from english_exam.m4_context_catalog import ContextEntry, bind_context_catalog
 from english_exam.m4_events import LearnerEventStore, _identifier
+from english_exam.m4_evidence import EvidenceEventStore
 
 _APPLICATION_ID = 0x4B435458
 _OUTCOMES = ("recalled", "partial", "missed")
@@ -173,9 +175,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--review-sha256", required=True)
     parser.add_argument("--audit-sha256", required=True)
     parser.add_argument("--learner-id", required=True)
-    parser.add_argument("--evidence-db", type=Path, required=True)
+    storage = parser.add_mutually_exclusive_group(required=True)
+    storage.add_argument("--evidence-db", type=Path)
+    storage.add_argument("--learner-db", type=Path)
+    parser.add_argument("--catalog", type=Path)
+    parser.add_argument("--catalog-sha256")
+    parser.add_argument(
+        "--allow-migration", action="store_true", help="Back up and close older clients first."
+    )
     parser.add_argument("--lesson", type=int, help="1-based catalog position")
     args = parser.parse_args(argv)
+    if args.learner_db is not None:
+        if args.catalog is None or not args.catalog_sha256:
+            parser.error("--learner-db requires --catalog and --catalog-sha256")
+    elif args.catalog is not None or args.catalog_sha256 is not None or args.allow_migration:
+        parser.error("Shared catalog and migration options require --learner-db")
     if (args.transfer is None) != (args.transfer_sha256 is None):
         parser.error("Both transfer path and digest are required")
     try:
@@ -183,34 +197,74 @@ def main(argv: list[str] | None = None) -> int:
         entries = _load_entries(args)
         if args.lesson is not None and not 1 <= args.lesson <= len(entries):
             raise ValueError("Invalid lesson position")
-        for path in (args.content, args.bank, args.followup, args.transfer):
-            if path is not None and args.evidence_db.exists() and args.evidence_db.samefile(path):
+        destination = args.learner_db or args.evidence_db
+        if destination.is_symlink():
+            raise ValueError("Expected direct database path")
+        for path in (args.content, args.bank, args.followup, args.transfer, args.catalog):
+            if path is not None and destination.exists() and destination.samefile(path):
                 raise ValueError("Evidence and content inputs must be separate")
-        with closing(_open_evidence(args.evidence_db)) as db:
+        backend = (
+            _open_evidence(destination)
+            if args.learner_db is None
+            else EvidenceEventStore(
+                args.content,
+                args.content_sha256,
+                destination,
+                args.catalog,
+                args.catalog_sha256,
+                allow_migration=args.allow_migration,
+            )
+        )
+        with closing(backend) as db:
             if args.lesson is not None:
                 entry = entries[args.lesson - 1]
                 for activity, outcome in review_lesson(entry, read=input, write=print):
-                    with db:
-                        db.execute(
-                            "INSERT INTO context_review VALUES (NULL,?,?,?,?,?,?,?,?,?,?)",
-                            (
-                                args.learner_id,
-                                args.content_sha256,
-                                *entry.unit.key,
-                                args.bank_sha256,
-                                args.followup_sha256,
-                                args.transfer_sha256 if activity == "transfer" else "",
-                                activity,
-                                outcome,
-                                int(time.time()),
-                            ),
+                    probe = args.transfer_sha256 if activity == "transfer" else ""
+                    now = int(time.time())
+                    if isinstance(db, EvidenceEventStore):
+                        db.record_context(
+                            args.learner_id,
+                            *entry.unit.key,
+                            args.bank_sha256,
+                            args.followup_sha256,
+                            activity,
+                            outcome,
+                            now,
+                            probe_sha256=probe,
                         )
+                    else:
+                        with db:
+                            db.execute(
+                                "INSERT INTO context_review VALUES (NULL,?,?,?,?,?,?,?,?,?,?)",
+                                (
+                                    args.learner_id,
+                                    args.content_sha256,
+                                    *entry.unit.key,
+                                    args.bank_sha256,
+                                    args.followup_sha256,
+                                    probe,
+                                    activity,
+                                    outcome,
+                                    now,
+                                ),
+                            )
                     print(f"Saved provisional {activity} self-assessment.")
             else:
                 print("Select a provisional lesson with --lesson.")
                 for index, entry in enumerate(entries, start=1):
                     transfer = " (transfer probe)" if entry.transfer is not None else ""
                     print(f"{index}. {entry.lesson['target']}{transfer}")
+            if isinstance(db, EvidenceEventStore):
+                counts = Counter(
+                    (row.activity, row.outcome)
+                    for row in db.contextual_history(args.learner_id)
+                    if row.bank_sha256 == args.bank_sha256
+                    and row.followup_sha256 == args.followup_sha256
+                    and (row.activity == "recall" or row.probe_sha256 == args.transfer_sha256)
+                )
+                for (activity, outcome), count in sorted(counts.items()):
+                    print(f"{activity} {outcome}: {count}")
+                return 0
             for activity, outcome, count in db.execute(
                 "SELECT activity, outcome, count(*) FROM context_review "
                 "WHERE learner_id=? AND snapshot_sha256=? AND bank_sha256=? AND followup_sha256=? "

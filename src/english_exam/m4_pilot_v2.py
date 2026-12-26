@@ -318,6 +318,13 @@ def run_session(
     write("Cumulative summary for this learner and content snapshot:")
     _progress(write, final)
     _evidence_summary(write, records, final.progress.events)
+    context = Counter(
+        (row.activity, row.outcome) for row in store.contextual_history(config.learner_id)
+    )
+    for (activity, outcome), count in sorted(context.items()):
+        write(
+            f"Provisional context self-assessments across revisions | {activity} {outcome}: {count}"
+        )
     delayed = delayed_recall(store.history(config.learner_id), records)
     write(
         f"Repeat reviews after at least 24h | Typed matches: {delayed.matched}, "
@@ -497,7 +504,7 @@ def main(argv: list[str] | None = None) -> int:
             f"Konkeroo V2 error ({type(exc).__name__}): "
             "Check configuration, hashes, migration permission or storage. "
             "No automatic fallback to the legacy mode. "
-            "For V1 migration, back up first; then use --allow-migration.\n"
+            "For schema V1 or V2 migration, back up first; then use --allow-migration.\n"
         )
         return 1
     return 0

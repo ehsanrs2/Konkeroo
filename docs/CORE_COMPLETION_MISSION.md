@@ -3,10 +3,7 @@
 Status as of 2026-12-26. Starting revision `290da8511e23669f436dc34a1af371daba0558f0`.
 The checkout had a pre-existing change to `source/91.pdf`. Preserve it.
 
-Latest code checkpoint is `9b1498f` on `codex/core-completion-checkpoint`;
-the pre-existing `source/91.pdf` change remains untouched. The full suite most
-recently passed with 1,040 tests. The pinned real-data knowledge and disposable
-continuity check passed again through the new pipeline command.
+See the shared contextual storage checkpoint below for current validation.
 
 ## Baseline and decisions
 
@@ -295,7 +292,7 @@ Run the private pilot with the pinned local R1 input files. Omit
 private_root="$HOME/konkeroo-private"
 context_dir="$private_root/contextual"
 .venv/bin/python -m english_exam.m4_context_pilot \
-  --content "$private_root/corpus/konkeroo_m4_sense_reviewed.sqlite3" \
+  --content "$private_root/konkeroo_m4_sense_reviewed.sqlite3" \
   --content-sha256 5fc1d3b11135092bc82dec3a9ab0ee14ca048e1105ae6678d05ecad26421aa2a \
   --review-sha256 e130c0f33a10fb73ffc205621520ded991fb71095c9bace3d3f292cb27eeb68b \
   --audit-sha256 22dd735066d96c1843bd09102fde8342d463f08e032968f690d86b7ea370a158 \
@@ -345,7 +342,7 @@ remaining slots in priority order. Sessions print the queue policy version.
 Focused regressions passed (68 tests). On the pinned 797-unit catalog with an
 empty disposable learner history, due limit 0, and new limit 10, baseline
 selected ten `MEANING_RECALL` vocabulary units. The diversified policy kept the
-same first unit and selected five activity types across four curriculum kinds.
+same first unit and selected five activity types across five curriculum kinds.
 This verifies coverage behavior only, not learner benefit or suitability.
 The full suite passed (1,045 tests). Ruff check and format check, offline
 `uv lock --check`, and `git diff --check` passed. The private core pipeline
@@ -357,3 +354,36 @@ Next: inspect the context pilot and shared learner event contracts, then
 integrate eligible contextual activities with explicit evidence typing and
 without silently transferring existing unit mastery. Independent blind
 candidate review and source-derived artifact generation also remain open.
+
+## Shared contextual storage
+
+The context pilot supports the shared V2 pilot learner file using schema 3.
+In the command above replace the final --evidence-db line with
+
+```bash
+  --learner-db "$private_root/shared-practice.sqlite3" \
+  --catalog "$private_root/rubrics/konkeroo_m4_rubrics_private_v2.json" \
+  --catalog-sha256 62ad5133b401a734e1a5b19f875a35bcc135b09fc136d2d056219fd551872b6c \
+  --learner-id local --lesson 2
+```
+
+Use the same learner file and ID for m4_pilot_v2. For schema 1 or 2 close
+clients and verify a restorable backup before passing --allow-migration once.
+Older clients cannot write schema 3. Standalone context histories remain
+available with --evidence-db and are never imported automatically.
+
+The context CLI checks sidecar bytes and lesson bindings before opening shared
+storage. EvidenceEventStore.contextual_history returns ContextRecord rows by
+learner and snapshot. The context pilot filters totals by resource revisions.
+The V2 summary counts self-assessments across revisions. They confer no
+scheduler credit. Gallery migration operates on a disposable copy only.
+
+A scripted private lesson 2 saved partial recall and recalled transfer across
+reopen with zero scheduler events. No owner database was used. The full run
+passed 1047 tests with one missing fixture file failure. After fixture repair
+the failed test passed separately. Ruff, lock and whitespace checks passed.
+
+Next add the shared lesson round trip to m4_core_check using a disposable
+database with pre-existing retrieval evidence and compare replay before
+and after. Pending content stays outside automatic scheduling. Independent
+context evaluation and generation from source inputs remain open.
