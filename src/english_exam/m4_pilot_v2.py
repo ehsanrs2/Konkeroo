@@ -132,7 +132,13 @@ def _retrieve(
     return True
 
 
-def _queue(store: EvidenceEventStore, config: SessionConfig, now: int) -> AdaptiveQueue:
+def _queue(
+    store: EvidenceEventStore,
+    config: SessionConfig,
+    now: int,
+    *,
+    interleave_activity_types: bool = True,
+) -> AdaptiveQueue:
     return build_adaptive_queue(
         store,
         config.learner_id,
@@ -141,6 +147,7 @@ def _queue(store: EvidenceEventStore, config: SessionConfig, now: int) -> Adapti
         audit_sha256=config.audit_sha256,
         due_limit=config.due_limit,
         new_limit=config.new_limit,
+        diversify_unit_types=interleave_activity_types,
     )
 
 
@@ -231,11 +238,13 @@ def run_session(
     clock: Callable[[], int],
     priority_features: dict | None = None,
     priority_exam_evidence: dict | None = None,
+    interleave_activity_types: bool = True,
 ) -> int:
-    """Use the unchanged fixed adaptive queue; persist only completed assessments."""
-    queue = _queue(store, config, clock())
+    """Plan a due-first session; persist only completed assessments."""
+    queue = _queue(store, config, clock(), interleave_activity_types=interleave_activity_types)
     initial = store.evidence_history(config.learner_id)
     write("Konkeroo V2 | Private practice; provisional evidence, not mastery")
+    write(f"Queue policy: {queue.adaptive_version}")
     _progress(write, queue)
     planned = [(item.artifact_sha256, item.unit_id, "Review") for item in queue.due] + [
         (item.artifact_sha256, item.unit_id, "New") for item in queue.new
@@ -300,7 +309,7 @@ def run_session(
     summary_config = SessionConfig(
         config.learner_id, config.review_sha256, config.audit_sha256, 0, 0
     )
-    final = _queue(store, summary_config, clock())
+    final = _queue(store, summary_config, clock(), interleave_activity_types=False)
     records = store.evidence_history(config.learner_id)
     completed = final.progress.events - queue.progress.events
     write(f"Completed session ratings: {completed}/{len(planned)}")
@@ -361,6 +370,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--catalog-sha256", required=True)
     parser.add_argument("--due-limit", type=_limit, default=20)
     parser.add_argument("--new-limit", type=_limit, default=10)
+    parser.add_argument(
+        "--no-interleave-activity-types",
+        action="store_true",
+        help="Use the compatibility activity ordering for new units.",
+    )
     parser.add_argument(
         "--allow-migration",
         action="store_true",
@@ -471,6 +485,7 @@ def main(argv: list[str] | None = None) -> int:
                 clock=_now,
                 priority_features=priority_features,
                 priority_exam_evidence=priority_exam_evidence,
+                interleave_activity_types=not args.no_interleave_activity_types,
             )
             if plan is not None:
                 _quest_summary(store, plan, _now())

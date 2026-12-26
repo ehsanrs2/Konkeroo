@@ -10,7 +10,7 @@ from english_exam.m4_assessment import AnswerRubric, Choice
 from english_exam.m4_events import LearnerEventStore
 from english_exam.m4_evidence import EvidenceEventStore
 from english_exam.m4_pilot import SessionConfig
-from english_exam.m4_pilot_v2 import main, run_session
+from english_exam.m4_pilot_v2 import _queue, main, run_session
 from english_exam.m4_rubrics import CATALOG_VERSION
 from english_exam.m4_scheduler import replay_state
 
@@ -55,9 +55,10 @@ def files(tmp_path):
             """)
         for unit, count in (("a", 4), ("b", 3), ("c", 2), ("blocked", 10)):
             gate = "REVIEW_REQUIRED" if unit == "blocked" else "PRIVATE_PILOT_ONLY"
+            unit_type = "CONTEXT_COMPLETION" if unit == "c" else "MEANING_RECALL"
             con.execute(
-                "INSERT INTO learning_unit VALUES (?, ?, ?, ?, 'MEANING_RECALL', ?, ?)",
-                (A, unit, K, unit, f"Synthetic cue {unit}", gate),
+                "INSERT INTO learning_unit VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (A, unit, K, unit, unit_type, f"Synthetic cue {unit}", gate),
             )
             con.execute(
                 "INSERT INTO learning_unit_feedback VALUES (?, ?, ?, ?, 'guide', ?)",
@@ -130,7 +131,14 @@ def store(files):
 
 
 def _run(
-    store, answers, *, config=CONFIG, now=100, priority_features=None, priority_exam_evidence=None
+    store,
+    answers,
+    *,
+    config=CONFIG,
+    now=100,
+    priority_features=None,
+    priority_exam_evidence=None,
+    interleave_activity_types=False,
 ):
     outputs = []
     inputs = iter(answers)
@@ -149,6 +157,7 @@ def _run(
         clock=lambda: now,
         priority_features=priority_features,
         priority_exam_evidence=priority_exam_evidence,
+        interleave_activity_types=interleave_activity_types,
     )
     return completed, outputs
 
@@ -217,6 +226,14 @@ def test_unknown_assisted_legacy_and_resume(files):
         reopened.close()
     assert _sha(files[0].read_bytes()) == files[1]
     assert _sha(files[3].read_bytes()) == files[4]
+
+
+def test_v2_interleaves_new_activity_types_and_compatibility_is_selectable(store):
+    config = replace(CONFIG, due_limit=0, new_limit=2)
+    assert [item.unit_id for item in _queue(store, config, 100).new] == ["a", "c"]
+    assert [
+        item.unit_id for item in _queue(store, config, 100, interleave_activity_types=False).new
+    ] == ["a", "b"]
 
 
 def test_no_leakage_before_attempt_selection_and_feedback(store):

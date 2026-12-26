@@ -4,7 +4,11 @@ import sqlite3
 
 import pytest
 
-from english_exam.m4_adaptive import ADAPTIVE_VERSION, build_adaptive_queue
+from english_exam.m4_adaptive import (
+    ACTIVITY_DIVERSITY_VERSION,
+    ADAPTIVE_VERSION,
+    build_adaptive_queue,
+)
 from english_exam.m4_events import LearnerEventStore
 from english_exam.m4_pilot import SessionConfig, main, run_session
 from english_exam.m4_priority_shadow import compare
@@ -53,19 +57,19 @@ def _content(path):
             con.execute(
                 "INSERT INTO sense_review_mapping VALUES (?, ?, ?, ?)", (R, C, cluster, cluster)
             )
-        for unit, cluster, prompt in (
-            ("a", "low", "Low one"),
-            ("b", "low", "Low two"),
-            ("c", "high", "High one"),
-            ("d", "high", "High two"),
-            ("e", "grammar", "Grammar"),
-            ("f", "grammar", "High one"),
-            ("blocked", "high", "Blocked"),
+        for unit, cluster, prompt, unit_type in (
+            ("a", "low", "Low one", "MEANING_RECALL"),
+            ("b", "low", "Low two", "MEANING_RECALL"),
+            ("c", "high", "High one", "MEANING_RECALL"),
+            ("d", "high", "High two", "MEANING_RECALL"),
+            ("e", "grammar", "Grammar", "GRAMMAR_APPLICATION"),
+            ("f", "grammar", "High one", "MEANING_RECALL"),
+            ("blocked", "high", "Blocked", "MEANING_RECALL"),
         ):
             gate = "REVIEW_REQUIRED" if unit == "blocked" else "PRIVATE_PILOT_ONLY"
             con.execute(
-                "INSERT INTO learning_unit VALUES (?, ?, ?, ?, 'MEANING_RECALL', ?, ?)",
-                (A, unit, K, unit, prompt, gate),
+                "INSERT INTO learning_unit VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (A, unit, K, unit, unit_type, prompt, gate),
             )
             con.execute(
                 "INSERT INTO concept_cluster_member VALUES (?, ?, ?, ?)", (C, cluster, K, unit)
@@ -93,7 +97,14 @@ def store(files):
         instance.close()
 
 
-def _queue(store, now=100, due_limit=10, new_limit=10, learner="local-1"):
+def _queue(
+    store,
+    now=100,
+    due_limit=10,
+    new_limit=10,
+    learner="local-1",
+    diversify_unit_types=False,
+):
     return build_adaptive_queue(
         store,
         learner,
@@ -102,6 +113,7 @@ def _queue(store, now=100, due_limit=10, new_limit=10, learner="local-1"):
         audit_sha256=C,
         due_limit=due_limit,
         new_limit=new_limit,
+        diversify_unit_types=diversify_unit_types,
     )
 
 
@@ -121,6 +133,23 @@ def test_frequency_diversity_and_duplicate_deferral(store):
     assert queue.progress.events == queue.progress.reviewed == 0
     assert _queue(store, new_limit=2).new == queue.new[:2]
     assert store.history("local-1") == ()
+
+
+def test_optional_activity_interleaving_and_version(store):
+    baseline = _queue(store, new_limit=2)
+    diversified = _queue(store, new_limit=2, diversify_unit_types=True)
+    assert [item.unit_id for item in baseline.new] == ["c", "a"]
+    assert [item.unit_id for item in diversified.new] == ["c", "e"]
+    assert baseline.adaptive_version == ADAPTIVE_VERSION
+    assert diversified.adaptive_version == ACTIVITY_DIVERSITY_VERSION
+
+
+def test_due_reviews_are_unchanged_when_activity_interleaving(store):
+    _review(store, "c", "again", 100, "event-1")
+    _review(store, "e", "hard", 100, "event-2")
+    baseline = _queue(store, now=700, due_limit=2, new_limit=2)
+    diversified = _queue(store, now=700, due_limit=2, new_limit=2, diversify_unit_types=True)
+    assert diversified.due == baseline.due
 
 
 def test_weak_signal_ranks_new_without_transferring_state(store):

@@ -1,6 +1,6 @@
 # Konkeroo core completion mission
 
-Status as of 2026-12-21. Starting revision `290da8511e23669f436dc34a1af371daba0558f0`.
+Status as of 2026-12-26. Starting revision `290da8511e23669f436dc34a1af371daba0558f0`.
 The checkout had a pre-existing change to `source/91.pdf`. Preserve it.
 
 Latest code checkpoint is `9b1498f` on `codex/core-completion-checkpoint`;
@@ -86,6 +86,7 @@ checks passed.
 | Expand and explain curriculum | Cover vocabulary, Cloze, Reading and morphology with source-linked reasons; compare fixed budgets and prevent year leakage | Source references span all three exam sections; four chronological unit holdouts added with low linked-question denominators; morphology and broader curriculum validation remain open |
 | Validate scheduler and assessment | Replay existing history; distinguish review workload, unknown responses, delayed recall and transfer; compare deterministic scheduler baselines | Paired 300-run sequential synthetic shadow replay implemented; assessment and broader scheduler evaluation remain open |
 | Consolidate pipeline | Discover and reuse valid inputs; build new versioned outputs; run real validation and learning smoke from one local entry point | Pinned private validation/evaluation orchestration passed twice with output reuse; source-derived artifact generation remains open |
+| Diversify new learning activities | Keep due reviews stable and include distinct eligible activity types when possible | Versioned V2 policy implemented; synthetic regressions and real-catalog comparison passed; utility remains unmeasured |
 
 ## Full-pool blind context evaluation packet
 
@@ -332,3 +333,27 @@ No labels authorize content promotion. Test the next ranking change on new
 lesson-level holdouts, including candidates from neither shortlist and
 explicit translation-quality evidence. Carry eligible contextual activities
 into session planning only after the content status permits it.
+
+## Versioned activity interleaving checkpoint (2026-12-26)
+
+V2 uses `adaptive-v1-activity-diversity-v1` by default. `adaptive-v1` remains
+available through `--no-interleave-activity-types`. Due review ordering and
+backlog behavior are unchanged. When the due backlog fits the quota, the first
+pass favors distinct activity types and concept clusters; a second pass fills
+remaining slots in priority order. Sessions print the queue policy version.
+
+Focused regressions passed (68 tests). On the pinned 797-unit catalog with an
+empty disposable learner history, due limit 0, and new limit 10, baseline
+selected ten `MEANING_RECALL` vocabulary units. The diversified policy kept the
+same first unit and selected five activity types across four curriculum kinds.
+This verifies coverage behavior only, not learner benefit or suitability.
+The full suite passed (1,045 tests). Ruff check and format check, offline
+`uv lock --check`, and `git diff --check` passed. The private core pipeline
+returned `PRIVATE_CHECKPOINT_PASSED`, reusing the pinned blind packet,
+sequential shadow report, 797-unit exam profile and four-year chronological
+benchmark. No owner learner database was opened.
+
+Next: inspect the context pilot and shared learner event contracts, then
+integrate eligible contextual activities with explicit evidence typing and
+without silently transferring existing unit mastery. Independent blind
+candidate review and source-derived artifact generation also remain open.
