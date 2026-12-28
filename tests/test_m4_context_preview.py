@@ -1,9 +1,12 @@
 import hashlib
 import json
+from dataclasses import replace
 
 import pytest
 
-from english_exam.m4_context_preview import PENDING, _pairs, main, render
+from english_exam.m4_context_catalog import PENDING, bind_context_catalog, validate_pairs
+from english_exam.m4_context_preview import main, render
+from english_exam.m4_events import UnitMetadata
 
 PIN = "a" * 64
 
@@ -108,7 +111,7 @@ def test_incompatible_review_rejected(inputs, case):
     else:
         review["reviews"][0]["source_kind"] = "stem"
     with pytest.raises(ValueError):
-        list(_pairs(bank, review, PIN))
+        list(validate_pairs(bank, review, PIN))
 
 
 def _write(path, value):
@@ -206,7 +209,7 @@ def test_invalid_affix_position_rejected(inputs):
     row["morphology_status"] = "reviewed_step"
     row["morphology"] = {"form": row["target"], "position": "unknown"}
     with pytest.raises(ValueError, match="Invalid affix position"):
-        list(_pairs(bank, review, PIN))
+        list(validate_pairs(bank, review, PIN))
 
 
 @pytest.fixture
@@ -366,3 +369,23 @@ def test_transfer_target_already_in_study_sentence_rejected(transfer_inputs):
     review["unique_sentence_pairs"] = 2
     with pytest.raises(ValueError, match="distinct unexposed target"):
         render(bank, review, PIN, transfer=sidecar)
+
+
+def test_bind_requires_exact_snapshot_and_eligible_unit(inputs):
+    units = tuple(
+        UnitMetadata("a", key, key, "vocabulary", 1, "MEANING_RECALL", PIN)
+        for key in ("one", "two", "three")
+    )
+    entries = bind_context_catalog(*inputs, PIN, snapshot="b", units=units)
+    assert [entry.unit for entry in entries] == list(units[:2])
+    assert all(entry.review["status"] == PENDING and entry.repeated for entry in entries)
+    assert all(entry.transfer is None for entry in entries)
+    with pytest.raises(ValueError, match="snapshot differ"):
+        bind_context_catalog(*inputs, PIN, snapshot="other", units=units)
+    with pytest.raises(ValueError, match="lacks an eligible practice unit"):
+        bind_context_catalog(
+            *inputs,
+            PIN,
+            snapshot="b",
+            units=(units[0], units[2], replace(units[2], unit_id="four")),
+        )

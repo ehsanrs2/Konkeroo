@@ -6,80 +6,15 @@ import hashlib
 import html
 import os
 import sys
-from collections import Counter
 from pathlib import Path
 
 from english_exam.m4_adventure_art import CSP, DEFAULT_ROOT, MASCOT, AdventureArt
-from english_exam.m4_context_bank import _index, _load, _span
+from english_exam.m4_context_bank import _load
+from english_exam.m4_context_catalog import validate_pairs
 from english_exam.m4_context_demo import CSS, JS, _highlight
 from english_exam.m4_context_transfer import validate_probes
 
 VERSION = "context-bank-preview-v3"
-PENDING = "ASSISTANT_FOLLOWUP_REVIEW_PENDING_OWNER"
-
-
-def _pairs(bank, review, pin):
-    if (
-        bank["version"] != "context-lesson-bank-v1"
-        or bank["status"] != "ASSISTANT_PROVISIONAL"
-        or review["version"] != "context-lesson-followup-review-v1"
-        or review["status"] != PENDING
-        or review["bank_sha256"] != pin
-        or review["snapshot_sha256"] != bank["snapshot_sha256"]
-        or review["not_independent_validation"] is not True
-        or review["no_runtime_or_grading_change"] is not True
-    ):
-        raise ValueError("Incompatible provisional review")
-    keys = ("artifact_sha256", "unit_id")
-    lessons = _index(bank["lessons"], keys)
-    notes = _index(review["reviews"], keys)
-    if (
-        not lessons
-        or lessons.keys() != notes.keys()
-        or len(lessons) != bank["lesson_count"]
-        or len(lessons) != review["lesson_count"]
-        or len(lessons) != review["source_anchor_checks_passed"]
-        or len(lessons) > bank["eligible_units"]
-    ):
-        raise ValueError("Incomplete review coverage")
-    counts = Counter((row["study"], row["practice"]) for row in lessons.values())
-    if (
-        len(counts) != review["unique_sentence_pairs"]
-        or len({row["target"] for row in lessons.values()}) != bank["distinct_targets"]
-        or sum(row["morphology"] is not None for row in lessons.values())
-        != bank["morphology_count"]
-    ):
-        raise ValueError("Inconsistent lesson totals")
-    for key, row in lessons.items():
-        note = notes[key]
-        if (
-            row["origin"] != "AUTHORED_PROVISIONAL"
-            or note["status"] != PENDING
-            or note["target"] != row["target"]
-            or note["source_question_id"] != row["source_question_id"]
-            or note["source_kind"] != row["source_span"]["kind"]
-            or not note["note_fa"].strip()
-            or row["study"].strip().lower() == row["practice"].strip().lower()
-        ):
-            raise ValueError("Inconsistent lesson review")
-        for stage in ("study", "practice"):
-            if _span(row[stage], row["target"]) != row[f"{stage}_span"]:
-                raise ValueError("Target span mismatch")
-            if not row[f"{stage}_fa"].strip():
-                raise ValueError("Missing translation")
-        changes = note["proposed_text_changes"]
-        if not isinstance(changes, dict) or set(changes) - {"study_fa", "practice_fa"}:
-            raise ValueError("Only translation proposals supported")
-        if any(not isinstance(value, str) or not value.strip() for value in changes.values()):
-            raise ValueError("Invalid translation proposal")
-        if row["morphology_status"] == "reviewed_step":
-            if row["morphology"]["form"] != row["target"]:
-                raise ValueError("Morphology target mismatch")
-            if row["morphology"]["position"] not in ("prefix", "suffix"):
-                raise ValueError("Invalid affix position")
-        elif row["morphology_status"] != "unresolved" or row["morphology"] is not None:
-            raise ValueError("Invalid morphology status")
-        yield row, note, counts[(row["study"], row["practice"])] > 1
 
 
 def _card(row, note, repeated, index, probe=None):
@@ -191,7 +126,7 @@ def _card(row, note, repeated, index, probe=None):
 
 
 def render(bank, review, pin, assets_dir=DEFAULT_ROOT, *, transfer=None):
-    pairs = list(_pairs(bank, review, pin))
+    pairs = list(validate_pairs(bank, review, pin))
     probes = {} if transfer is None else validate_probes(bank, transfer, pin)
     art = AdventureArt(assets_dir)
     digest = base64.b64encode(hashlib.sha256(JS.encode()).digest()).decode("ascii")

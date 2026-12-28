@@ -68,8 +68,13 @@ For a configured existing learner store:
 from english_exam.m4_quests import evaluate_from_store, plan_from_store
 
 daily = plan_from_store(
-    store, learner_id, policy, now_utc,
-    review_sha256=review_pin, audit_sha256=audit_pin, limit=5,
+    store,
+    learner_id,
+    policy,
+    now_utc,
+    review_sha256=review_pin,
+    audit_sha256=audit_pin,
+    limit=5,
 )
 # Retain daily, then use the same plan after committed practice.
 report = evaluate_from_store(store, daily, later_utc, weekly_target=5)
