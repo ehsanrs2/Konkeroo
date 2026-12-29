@@ -10,7 +10,7 @@ GitHub `main` is the reviewed baseline. Work in small branches named by goal, e.
 
 ## Task sequence
 
-1. Confirm goal, relevant decision(s), source/fixture constraints, expected input and output, and whether the task is planning or implementation.
+1. Read the current [roadmap](ROADMAP.md) and [core mission](CORE_COMPLETION_MISSION.md); select a ready criterion, relevant decisions, constraints, and expected inputs and outputs. Routine reversible engineering decisions are delegated during autonomous roadmap execution.
 2. Inspect current `main` and linked documentation, including source publication policy; verify branch and local working-tree status before changing files.
 3. Open a narrowly scoped issue or branch; keep implementation small enough for human review.
 4. Implement without altering `source/`, conflating answer authority, or adding unapproved external AI/network calls.
@@ -18,7 +18,7 @@ GitHub `main` is the reviewed baseline. Work in small branches named by goal, e.
 6. Run: `uv lock --check`, `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`, `git diff --check`.
 7. Inspect the diff for accidental source media, full datasets, secrets, debug outputs, and changed assertions that weaken validation.
 8. Create PR with scope, tests, known limitations, and doc/decision updates. Require explicit review before merging.
-9. Verify resulting `main` and update [Roadmap](ROADMAP.md) state, relevant decision records, and artifacts only when evidence supports it.
+9. Verify resulting `main` and update [Roadmap](ROADMAP.md), the core mission matrix, relevant decisions and artifacts only when evidence supports it. Continue with the next ready task without waiting for a phase-specific prompt. If an external review blocks merge, retain the tested checkpoint and continue non-conflicting work. Never bypass review or required CI.
 
 ## GitHub Actions quality gate
 

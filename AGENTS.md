@@ -18,13 +18,17 @@ The project will eventually include:
 - learning-domain logic
 - an Android application
 
-Work incrementally. The current priority is building a trustworthy exam dataset
-before implementing the Android application.
+Work incrementally and autonomously according to [docs/ROADMAP.md](docs/ROADMAP.md).
+The current mission is completing the educational knowledge and intelligent
+learning cores, including a stable application-facing interface. Production
+Android and legal/publication work remain outside this core mission.
 
 ## Current Phase and Architecture
 
-The project is currently in the dataset-pipeline phase. Build and validate the
-exam dataset before starting Android implementation.
+The merged PR #222 established a private integrated learning baseline. Read
+[docs/ROADMAP.md](docs/ROADMAP.md) and
+[docs/CORE_COMPLETION_MISSION.md](docs/CORE_COMPLETION_MISSION.md) for current
+priorities and acceptance evidence; older documents may be historical.
 
 Keep these responsibilities separated as the codebase grows:
 
@@ -317,13 +321,20 @@ For substantial work:
 
 1. inspect the relevant source files
 2. understand the existing code
-3. state or confirm the intended approach
+3. choose and record the intended approach independently within the roadmap
 4. implement the smallest coherent change
 5. add or update tests
 6. run validation/tests
 7. summarize what changed and any unresolved issues
 
-Do not implement unrelated future features in the same task.
+For a roadmap execution task, continue with the next ready acceptance criterion
+after each validated increment. Do not wait for a new phase prompt or routine
+technical approval. Choose architecture, algorithms, dependencies and ordering
+independently within project constraints. Preserve the existing review and merge
+gates; if blocked, continue non-conflicting work. Stop only on completion of the
+active scope, a genuine execution limitation or an unavoidable external decision.
+Keep the roadmap and core mission matrix current and leave a tested checkpoint.
+Do not implement unrelated or deferred features in the same task.
 
 In particular, do not start Android UI work while the current task concerns
 dataset extraction unless explicitly requested.
@@ -384,3 +395,10 @@ transfer mastery automatically. Supplemental isolated retrieval is allowed
 as assessment. See [docs/M4_CONTEXT_MORPHOLOGY.md](docs/M4_CONTEXT_MORPHOLOGY.md).
 Preserve existing gates, legacy practice and historical evidence until an
 explicitly reviewed opt-in implementation is ready.
+
+## Local private execution roots
+
+Use `$HOME/project/My/English` and `$HOME/konkeroo-private`; discover actual
+artifact paths and verify pins. Preserve unrelated working-tree changes,
+including `source/91.pdf`. Keep private data outside Git and use disposable
+learner stores for experiments. No fabricated owner or independent approvals.
