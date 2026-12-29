@@ -14,7 +14,13 @@ from tempfile import TemporaryDirectory
 
 from english_exam import m4_core_check, m4_exam_activity, m4_family
 from english_exam.m4_assessment import AnswerRubric
-from english_exam.m4_client_contracts import CatalogAdapter, RevisionContract
+from english_exam.m4_client_contracts import (
+    CatalogAdapter,
+    ClientSession,
+    ItemContract,
+    RevisionContract,
+    StaleRevisionError,
+)
 from english_exam.m4_context_catalog import load_previews, preview_manifest
 from english_exam.m4_context_dependencies import resolve as resolve_context_dependencies
 from english_exam.m4_context_evaluation import build_packet, locked_comparison
@@ -243,6 +249,53 @@ def _check_client_contract(store, revision):
     resumed = adapter.resume_session(request, client.contract().to_dict(), 1001)
     if resumed.phase != "submitted":
         raise ValueError("Client restart state mismatch")
+    interrupt_request = adapter.request("client-interrupt", due_limit=0, new_limit=1)
+    interrupted = adapter.start_session(interrupt_request, "client-session-4", 1000)
+    interrupted.open_item("client-event-4")
+    interrupted.attempt("typed", "unknown")
+    restarted = adapter.resume_session(interrupt_request, interrupted.contract().to_dict(), 1001)
+    if restarted.phase != "ready" or restarted.open_item("client-event-4") is None:
+        raise ValueError("Client interruption recovery mismatch")
+    try:
+        CatalogAdapter(
+            store,
+            RevisionContract(
+                revision.content_sha256,
+                "f" * 64,
+                revision.review_sha256,
+                revision.audit_sha256,
+            ),
+        )
+    except StaleRevisionError:
+        pass
+    else:
+        raise ValueError("Client accepted a stale catalog revision")
+    legacy_unit = next((unit for unit in catalog.units if not unit.rubric_available), None)
+    if legacy_unit is not None:
+        legacy_request = adapter.request("client-legacy", due_limit=0, new_limit=0)
+        legacy = ClientSession(
+            store,
+            legacy_request,
+            "client-session-5",
+            1000,
+            planned=(
+                ItemContract(
+                    legacy_unit.artifact_sha256,
+                    legacy_unit.unit_id,
+                    "new",
+                ),
+            ),
+        )
+        legacy_content = legacy.open_item("client-event-legacy")
+        if legacy_content is None or legacy_content.choices_available:
+            raise ValueError("Legacy client content mismatch")
+        legacy.attempt("mental")
+        legacy_feedback = legacy.reveal()
+        if legacy_feedback.typed_match is not None:
+            raise ValueError("Legacy client recorded typed evidence")
+        legacy_assessment = legacy.submit("good", 1000)
+        if legacy_assessment.attempt_mode != "mental":
+            raise ValueError("Legacy client assessment mismatch")
     due_request = adapter.request("client-check", due_limit=1, new_limit=0)
     early = adapter.start_session(due_request, "client-session-2", 1599).contract().planned
     due = adapter.start_session(due_request, "client-session-3", 1600).contract().planned
@@ -256,6 +309,9 @@ def _check_client_contract(store, revision):
         "rubric_units": sum(item.rubric_available for item in catalog.units),
         "choice_units": sum(item.choices_available for item in catalog.units),
         "session_transitions": True,
+        "interruption_recovery": True,
+        "stale_revision_rejected": True,
+        "legacy_flow_checked": legacy_unit is not None,
     }
 
 

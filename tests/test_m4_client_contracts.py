@@ -306,6 +306,9 @@ def test_pipeline_client_contract_check_runs_on_synthetic_store(files, store):
     assert result["activity_types"] == ["CONTEXT_COMPLETION", "MEANING_RECALL"]
     assert result["rubric_units"] == 2 and result["choice_units"] == 1
     assert result["session_transitions"] is True
+    assert result["interruption_recovery"] is True
+    assert result["stale_revision_rejected"] is True
+    assert result["legacy_flow_checked"] is True
 
 
 def test_contract_matched_attempt_and_incorrect_choice_are_separate(files, store):

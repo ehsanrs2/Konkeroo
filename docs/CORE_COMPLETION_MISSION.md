@@ -658,6 +658,8 @@ exactly 600 seconds. `m4_core_pipeline` now runs this client contract check as
 part of its private validation report. A disposable-output pipeline run passed
 (`PRIVATE_CHECKPOINT_PASSED`) with 797 catalog units, 55 rubric/choice units,
 40 context bindings, 247 exam questions, 25 family forms, 3 phrases, 14 probes
-and an unchanged scheduled queue. The real private root and learner histories were not
+and an unchanged scheduled queue. The pipeline client check also exercises
+interruption recovery, stale-revision rejection and an unreviewed legacy unit
+flow on the real eligible snapshot. The real private root and learner histories were not
 modified. This is an incremental R7 contract; cross-activity client catalogs
 (contextual, exam, phrase, family) remain open.
