@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 from english_exam import m4_core_check, m4_exam_activity, m4_family
 from english_exam.m4_assessment import AnswerRubric
 from english_exam.m4_context_catalog import load_previews, preview_manifest
+from english_exam.m4_context_dependencies import resolve as resolve_context_dependencies
 from english_exam.m4_context_evaluation import build_packet, locked_comparison
 from english_exam.m4_core_check import CONTENT_PIN, V1_PIN, V2_PIN, pinned_json
 from english_exam.m4_evidence import EvidenceEventStore
@@ -205,6 +206,7 @@ def _check_bound_session(root, store, units, catalog, exams):
 
 def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) -> dict:
     """Validate inputs, run integration checks, then build or reuse evaluations."""
+    context_dependencies = resolve_context_dependencies(root)
     discovered = _discover(root)
     output_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     os.chmod(output_dir, 0o700)
@@ -375,6 +377,7 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
             "sha256": _digest(package_path.read_bytes()),
         },
         "preview_check": preview_check,
+        "context_dependencies": context_dependencies,
         "version": VERSION,
         "status": "PRIVATE_CHECKPOINT_PASSED",
         "inputs": discovered,
@@ -432,6 +435,7 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
             "Assistant labels cannot approve lessons. Estimates assume representative sampling within each stratum.",
             "Scheduler replay uses fixed synthetic feedback, not learner outcomes.",
             "The command validates and evaluates pinned inputs; it does not regenerate source-derived knowledge artifacts.",
+            "Missing rebuildable contextual inputs are restored byte-identically from pinned sources; authored sidecars fail closed.",
         ],
     }
     report_path, report_state = _write_or_reuse(

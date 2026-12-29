@@ -1,6 +1,6 @@
 # Konkeroo core completion mission
 
-Status as of 2026-12-26. Starting revision `290da8511e23669f436dc34a1af371daba0558f0`.
+Status as of 2026-12-28. Starting revision `290da8511e23669f436dc34a1af371daba0558f0`.
 The checkout had a pre-existing change to `source/91.pdf`. Preserve it.
 
 See the shared contextual storage checkpoint below for current validation.
@@ -612,14 +612,19 @@ The blind Tatoeba evaluation remains separate from these authored cards.
 | Exposure | PARTIAL | display_v1 before rendering, interrupted Reading suppresses inference in restart test | Shared V2 and shared context clients covered. Standalone, historical and external exposure unknown. First word occurrence retained per learner across snapshots. No unseen claims |
 | Scheduling and workload | PARTIAL | budget prefix test and m4_scheduler replay | Nine simulations over real unit types, simulated backlog. At 600 seconds with five due, 11 of 15 fit at 570 estimated seconds. Calibrate durations and evaluate prerequisites |
 | Assessment and knowledge projections | PARTIAL | V2 separate outcome counts and delayed recall tests | Exam, phrase and family outcomes persisted, add confidence calibration and sense-level longitudinal reports |
-| Incremental processing | PARTIAL | m4_core_pipeline private output reuse | V5 and owner package generated, add dependency rebuilds for missing upstream artifacts |
+| Incremental processing | PARTIAL | m4_core_pipeline private output reuse and m4_context_dependencies pinned rebuilds | V5 and owner package generated; missing rebuildable contextual artifacts restore byte-identically, while authored sidecars fail closed |
 | End-to-end local workflow | COMPLETE | V2 CLI and pipeline projection checks | Separate disposable processes exercised Reading then Cloze, both with phrase practice and alternating form and inference |
 | Application interface | PARTIAL | Python session API and CLI | Define stable client request and response contracts before mobile integration |
 | Release, Android production and efficacy studies | DEFERRED_OUT_OF_SCOPE | Outside private pilot | Separate scope required |
 
-Next implement a dependency registry for missing derived contextual inputs,
-starting with versioned bank reconstruction from pinned inputs and byte
-comparison. Preserve historical files and fail closed on missing source pins.
+Next implement independent validation of the reconstructed contextual dependency graph,
+including source-pin provenance checks and broader historical revision fixtures.
 
-Local validation passed 1,064 tests, Ruff lint and format, offline lock and
+The dependency registry now reconstructs missing rebuildable contextual artifacts from
+pinned inputs, compares canonical output bytes to the published digest, preserves
+historical revisions with exclusive 0600 writes, and fails closed for missing or
+mismatched source pins and missing authored sidecars. The registry CLI returned
+`RESOLVED` with all four private contextual artifacts present.
+
+Local validation passed 1,076 tests, Ruff lint and format, offline lock and
 whitespace checks. Private report r14 reused the pinned V5 curriculum.
