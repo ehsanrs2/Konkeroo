@@ -24,6 +24,7 @@ CONTEXT_REVIEW_PIN = "888f3421df4c680f805fa106ccb698f17e3281bf9c7429c3956cb72425
 BANK_PIN = "aa7855a83eee4021c99a31f1144603f81c242a7acb874808a56c011d90892808"
 FOLLOWUP_PIN = "df3d051b3405acff097953ef315e07150ebf976736ba5d3e14607ee5bdb4c4f5"
 TRANSFER_PIN = "b404e9f72254e418ecf5a1c3d9dd55b42f8cb1de370ddf625142ccd227142edb"
+VALID_KINDS = frozenset(("immutable", "authored", "derived"))
 
 
 def _digest(data: bytes) -> str:
@@ -38,6 +39,7 @@ def _encoded(value) -> bytes:
 class SourcePin:
     paths: tuple[str, ...]
     sha256: str
+    kind: str = "immutable"
 
 
 @dataclass(frozen=True)
@@ -47,6 +49,7 @@ class DerivedArtifact:
     sha256: str
     inputs: tuple[tuple[str, SourcePin], ...]
     build: Callable[[dict[str, tuple[Path, str]]], bytes] | None = None
+    kind: str = "derived"
 
 
 def _build_affix_profile(inputs: dict[str, tuple[Path, str]]) -> bytes:
@@ -79,13 +82,18 @@ ARTIFACTS = (
         (
             (
                 "lexical",
-                SourcePin(("lexical/konkeroo_lexical_candidates_private_v1.json",), LEXICAL_PIN),
+                SourcePin(
+                    ("lexical/konkeroo_lexical_candidates_private_v1.json",),
+                    LEXICAL_PIN,
+                    "immutable",
+                ),
             ),
             (
                 "affix_review",
                 SourcePin(
                     ("morphology/konkeroo_affix_review_private_rebuild_r1.json",),
                     AFFIX_REVIEW_PIN,
+                    "authored",
                 ),
             ),
         ),
@@ -104,6 +112,7 @@ ARTIFACTS = (
                         "corpus/konkeroo_m4_sense_reviewed.sqlite3",
                     ),
                     CONTENT_PIN,
+                    "immutable",
                 ),
             ),
             (
@@ -111,6 +120,7 @@ ARTIFACTS = (
                 SourcePin(
                     ("lexical/konkeroo_unit_lexical_candidates_private_v1.json",),
                     UNIT_PROFILE_PIN,
+                    "derived",
                 ),
             ),
             (
@@ -118,6 +128,7 @@ ARTIFACTS = (
                 SourcePin(
                     ("morphology/konkeroo_affix_candidates_private_rebuild_r1.json",),
                     AFFIX_PROFILE_PIN,
+                    "derived",
                 ),
             ),
             (
@@ -125,6 +136,7 @@ ARTIFACTS = (
                 SourcePin(
                     ("contextual/konkeroo_context_lesson_review_private_rebuild_r1.json",),
                     CONTEXT_REVIEW_PIN,
+                    "authored",
                 ),
             ),
         ),
@@ -140,9 +152,12 @@ ARTIFACTS = (
                 SourcePin(
                     ("contextual/konkeroo_context_lesson_bank_private_rebuild_r1.json",),
                     BANK_PIN,
+                    "derived",
                 ),
             ),
         ),
+        None,
+        "authored",
     ),
     DerivedArtifact(
         "context_transfer",
@@ -154,11 +169,70 @@ ARTIFACTS = (
                 SourcePin(
                     ("contextual/konkeroo_context_lesson_bank_private_rebuild_r1.json",),
                     BANK_PIN,
+                    "derived",
                 ),
             ),
         ),
+        None,
+        "authored",
     ),
 )
+
+
+def _validate_registry(artifacts: tuple[DerivedArtifact, ...]) -> None:
+    names = set()
+    paths = set()
+    for artifact in artifacts:
+        if artifact.name in names:
+            raise ValueError(f"Duplicate artifact name: {artifact.name}")
+        if artifact.path in paths:
+            raise ValueError(f"Duplicate artifact path: {artifact.path}")
+        if artifact.kind not in VALID_KINDS:
+            raise ValueError(f"Invalid artifact kind: {artifact.kind}")
+        if not artifact.path or Path(artifact.path).is_absolute():
+            raise ValueError(f"Unsafe artifact path: {artifact.path}")
+        if artifact.kind == "derived" and artifact.build is None:
+            raise ValueError(f"Derived artifact has no builder: {artifact.name}")
+        if artifact.kind != "derived" and artifact.build is not None:
+            raise ValueError(f"Non-derived artifact has a builder: {artifact.name}")
+        names.add(artifact.name)
+        paths.add(artifact.path)
+        for input_name, spec in artifact.inputs:
+            if not input_name or spec.kind not in VALID_KINDS:
+                raise ValueError(f"Invalid input declaration: {artifact.name}/{input_name}")
+            if not spec.paths or any(not path or Path(path).is_absolute() for path in spec.paths):
+                raise ValueError(f"Unsafe input path: {artifact.name}/{input_name}")
+    _check_cycles(artifacts)
+
+
+def _check_cycles(artifacts: tuple[DerivedArtifact, ...]) -> None:
+    by_path = {artifact.path: artifact for artifact in artifacts}
+    graph = {
+        artifact.name: [
+            by_path[relative].name
+            for _, spec in artifact.inputs
+            for relative in spec.paths
+            if relative in by_path
+        ]
+        for artifact in artifacts
+    }
+    visiting: list[str] = []
+    visited: set[str] = set()
+
+    def visit(name: str) -> None:
+        if name in visiting:
+            cycle = visiting[visiting.index(name) :] + [name]
+            raise ValueError(f"Dependency cycle: {' -> '.join(cycle)}")
+        if name in visited:
+            return
+        visiting.append(name)
+        for dependency in graph[name]:
+            visit(dependency)
+        visiting.pop()
+        visited.add(name)
+
+    for name in graph:
+        visit(name)
 
 
 def _source(
@@ -225,6 +299,7 @@ def resolve(
     if root.is_symlink():
         raise ValueError("Unsafe private root")
     selected = ARTIFACTS if artifacts is None else artifacts
+    _validate_registry(selected)
     outcomes: dict[str, dict] = {}
     available: dict[str, tuple[Path, str]] = {}
     pending: list[tuple[DerivedArtifact, bytes, str]] = []
@@ -308,6 +383,14 @@ def resolve(
     return {
         "version": VERSION,
         "status": "RESOLVED",
+        "registry": {
+            "artifact_count": len(selected),
+            "kinds": {
+                kind: sum(artifact.kind == kind for artifact in selected)
+                for kind in sorted(VALID_KINDS)
+            },
+            "cycle_check": "passed",
+        },
         "artifacts": [outcomes[artifact.name] for artifact in selected],
     }
 

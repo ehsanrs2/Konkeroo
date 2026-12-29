@@ -617,14 +617,17 @@ The blind Tatoeba evaluation remains separate from these authored cards.
 | Application interface | PARTIAL | Python session API and CLI | Define stable client request and response contracts before mobile integration |
 | Release, Android production and efficacy studies | DEFERRED_OUT_OF_SCOPE | Outside private pilot | Separate scope required |
 
-Next implement independent validation of the reconstructed contextual dependency graph,
-including source-pin provenance checks and broader historical revision fixtures.
-
 The dependency registry now reconstructs missing rebuildable contextual artifacts from
 pinned inputs, compares canonical output bytes to the published digest, preserves
 historical revisions with exclusive 0600 writes, and fails closed for missing or
-mismatched source pins and missing authored sidecars. The registry CLI returned
-`RESOLVED` with all four private contextual artifacts present.
+mismatched source pins and missing authored sidecars. Its schema explicitly classifies
+immutable, authored and derived inputs, rejects duplicate/unsafe declarations and
+cycles, and reports category counts plus a passed cycle check. An interruption
+recovery test confirms already committed historical output is reusable while pending
+artifacts remain absent until a successful rerun. A disposable copy of the private
+root reconstructed the affix profile and context bank while preserving the authored
+follow-up and transfer sidecars; the real private root was not modified.
 
-Local validation passed 1,076 tests, Ruff lint and format, offline lock and
-whitespace checks. Private report r14 reused the pinned V5 curriculum.
+Local validation passed 1,079 tests (726 M4 and 353 non-M4), Ruff lint and format,
+offline lock and whitespace checks. Private report r14 reused the pinned V5
+curriculum.

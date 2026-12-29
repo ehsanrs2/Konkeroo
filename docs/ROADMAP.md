@@ -1,8 +1,8 @@
 # Konkeroo — executable project roadmap
 
-**Baseline:** 2026-12-29, main `4cb7ab9caa1ca276896e01a8fbc1c6a8933663c0` (PR #222 merged
-2026-12-28). Main CI: [1026 passed, 38 source-dependent skips](https://github.com/ehsanrs2/Konkeroo/actions/runs/52263331871);
-Codex reports 1064 local tests and private pipeline r14. These are software
+**Baseline:** 2026-12-29, main `6302fb4973d3188d40b15bd5ca25c7e438181493` (PR #223 merged
+2026-12-29). Main CI: [1026 passed, 38 source-dependent skips](https://github.com/ehsanrs2/Konkeroo/actions/runs/52263331871);
+Codex reports 1,079 local tests and private pipeline r14. These are software
 and reported private integration results, not independent educational validation.
 
 This is the canonical forward plan and execution order, not a delivery date
@@ -58,7 +58,7 @@ over examples in the roadmap.
 | Context evidence | 535 preserved candidate rows, 162 shortlist references across 43/62 drafts; 160 locked assistant-provisional blind judgments; 40 bound pending R1 contextual lessons, 25 morphology analyses, 14 probes, three provisional phrase patterns in curriculum V5 | Independent judgments, reviewed candidate translations, real owner decisions activating pending contexts |
 | Runtime | V2 CLI, schema 3 shared storage, migration/rollback/replay, due-first adaptive queue, time-budget prefix, activity diversity, separate exam/phrase/family/context outcomes and partial exposure tracking | Validated mastery for new modes, calibrated time costs, complete exposure history, stable application interface |
 | Motivation | Adventure assets, local participation awards, weekly goals, quests, personal best, optional XP/Level default off | Integrated product experience, retention-based awards without valid evidence, efficacy |
-| Integration | Pinned private curriculum V5, repeatable validation/evaluation pipeline and disposable real restart workflows | Upstream reconstruction of missing artifacts, comprehensive client contract, real authorized context scheduling |
+| Integration | Pinned private curriculum V5, repeatable validation/evaluation pipeline, disposable real restart workflows, and pinned contextual dependency reconstruction | Comprehensive client contract, real authorized context scheduling |
 
 The affix ledger's 62 drafts/25 exercises and the runtime R1 bank's 40 lessons/14
 probes are distinct sets. Never add their counts or imply review eligibility.
@@ -77,7 +77,7 @@ source of truth and must be updated alongside this summary.
 | ID | Workstream | Baseline | Dependencies | Exit gate |
 | --- | --- | --- | --- | --- |
 | R0 | Engineering, provenance and reproducibility safeguards | COMPLETE (current baseline) | None | Maintain clean required CI, private data isolation, immutable sources, explicit versions and migration safety |
-| R1 | Artifact dependency and incremental generation | PARTIAL | R0 | Registry of immutable/authored/derived inputs; detect missing/stale/cycles; rebuild supported contextual artifacts from authoritative pins; deterministic compare, safe reuse and interruption recovery; real pipeline in disposable outputs |
+| R1 | Artifact dependency and incremental generation | COMPLETE (current scoped registry) | R0 | Registry of immutable/authored/derived inputs; detect missing/stale/cycles; rebuild supported contextual artifacts from authoritative pins; deterministic compare, safe reuse and interruption recovery; real pipeline in disposable outputs |
 | R2 | Exam source knowledge and reconciliation | PARTIAL | R0, R1 where needed | All 430 questions accounted for with provenance; resolve supported blocked alignments or explicitly exclude, preserve 1405/no official key and conflicts; source-linked skill/exam activities without fabricated answer authority |
 | R3 | Lexical identity and curriculum evidence | PARTIAL | R1, R2 | Distinct lemma/POS/sense/form/derivation/phrase/theme identities; source-linked priority with role/year/range, usefulness, technical vocabulary and prerequisites; coverage/exclusion audit and fixed-budget comparison without holdout leakage |
 | R4 | Context-first content and assessment resources | PARTIAL | R1, R3 | Versioned study/retrieval examples, Persian translations, naturalness and sense/POS checks, alternatives, rubrics and feedback; compact review package; pending contexts remain isolated |
@@ -103,15 +103,13 @@ before proving a working vertical slice.
 
 ## 4. Execution priority and autonomous loop
 
-Immediate next step: R1, as recorded at the end of Phase V in the core mission:
-implement a dependency registry and versioned contextual bank reconstruction
-from pinned inputs with byte comparison. If the authoritative authored inputs
-are missing, report the precise gap; do not invent historical bytes. Reuse
-existing builders/validators and distinguish reproducible derived artifacts
-from original human/assistant-authored decisions.
+The scoped R1 registry is complete: it classifies immutable, authored and derived
+artifacts, validates declarations, rejects dependency cycles, reconstructs supported
+derived contextual artifacts from pinned inputs, compares exact bytes, safely reuses
+history, and recovers after interrupted writes. If authoritative authored inputs are
+missing, it still fails closed without inventing historical bytes.
 
-After that, pick the highest-impact ready acceptance criterion, not a fixed
-phase number. Advance R3/R4 content readiness, R5/R6 activity and learner
+Next, pick the highest-impact ready acceptance criterion, not a fixed phase number. Advance R3/R4 content readiness, R5/R6 activity and learner
 integration, and R7 client contracts in parallel where safe. Keep R8 a
 continuously exercised vertical slice, rather than postponing integration until
 all content is complete. Resolve R2 source exceptions in bounded batches; do

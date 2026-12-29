@@ -288,6 +288,7 @@ def test_authored_missing_artifact_blocks_pending_writes(synthetic, monkeypatch)
         sha256="1" * 64,
         inputs=(("bank", deps.SourcePin((artifact.path,), artifact.sha256)),),
         build=None,
+        kind="authored",
     )
     monkeypatch.setattr(deps, "ARTIFACTS", (artifact, authored))
     with pytest.raises(ValueError, match="Missing authored contextual input"):
@@ -305,10 +306,87 @@ def test_missing_authored_artifact_fails_closed(synthetic, monkeypatch):
         sha256="2" * 64,
         inputs=(("bank", deps.SourcePin((artifact.path,), artifact.sha256)),),
         build=None,
+        kind="authored",
     )
     monkeypatch.setattr(deps, "ARTIFACTS", (artifact, authored))
     with pytest.raises(ValueError, match="Missing authored contextual input"):
         deps.resolve(root, root)
+
+
+def test_registry_declares_immutable_authored_and_derived_kinds():
+    registered = {artifact.name: artifact for artifact in deps.ARTIFACTS}
+    assert registered["affix_profile"].kind == "derived"
+    assert registered["context_bank"].kind == "derived"
+    assert registered["context_followup"].kind == "authored"
+    assert registered["context_transfer"].kind == "authored"
+    assert registered["context_bank"].inputs[0][1].kind == "immutable"
+    assert registered["context_bank"].inputs[1][1].kind == "derived"
+    assert registered["context_bank"].inputs[3][1].kind == "authored"
+
+
+def test_rejects_dependency_cycle(tmp_path):
+    root = tmp_path / "private"
+    root.mkdir()
+    a = deps.DerivedArtifact(
+        "a",
+        "derived/a.json",
+        _digest(b"a"),
+        (("b", deps.SourcePin(("derived/b.json",), _digest(b"b"), "derived")),),
+        lambda inputs: b"a",
+    )
+    b = deps.DerivedArtifact(
+        "b",
+        "derived/b.json",
+        _digest(b"b"),
+        (("a", deps.SourcePin(("derived/a.json",), _digest(b"a"), "derived")),),
+        lambda inputs: b"b",
+    )
+    with pytest.raises(ValueError, match=r"Dependency cycle: a -> b -> a"):
+        deps.resolve(root, root, artifacts=(a, b))
+    assert not (root / a.path).exists()
+    assert not (root / b.path).exists()
+
+
+def test_rebuild_recovers_after_interruption(tmp_path, monkeypatch):
+    root = tmp_path / "private"
+    root.mkdir()
+    source = root / "source.bin"
+    source.write_bytes(b"source")
+    source_pin = _digest(source.read_bytes())
+    intermediate = deps.DerivedArtifact(
+        "intermediate",
+        "derived/intermediate.json",
+        _digest(b"middle"),
+        (("source", deps.SourcePin(("source.bin",), source_pin)),),
+        lambda inputs: b"middle",
+    )
+    final = deps.DerivedArtifact(
+        "final",
+        "derived/final.json",
+        _digest(b"final"),
+        (("intermediate", deps.SourcePin((intermediate.path,), intermediate.sha256, "derived")),),
+        lambda inputs: b"final",
+    )
+    original = deps.write_versioned
+    writes = 0
+
+    def interrupt_before_second_write(base, payload):
+        nonlocal writes
+        writes += 1
+        if writes == 2:
+            raise RuntimeError("simulated interruption")
+        return original(base, payload)
+
+    monkeypatch.setattr(deps, "write_versioned", interrupt_before_second_write)
+    with pytest.raises(RuntimeError, match="simulated interruption"):
+        deps.resolve(root, root, artifacts=(final, intermediate))
+    assert (root / intermediate.path).read_bytes() == b"middle"
+    assert not (root / final.path).exists()
+
+    monkeypatch.setattr(deps, "write_versioned", original)
+    report = deps.resolve(root, root, artifacts=(final, intermediate))
+    assert [entry["state"] for entry in report["artifacts"]] == ["RECONSTRUCTED", "PRESENT"]
+    assert (root / final.path).read_bytes() == b"final"
 
 
 def test_rebuilds_missing_dependencies_in_topological_order(tmp_path):
@@ -352,6 +430,11 @@ def test_cli_reports_and_never_leaks_content(synthetic, monkeypatch, capsys):
     captured = capsys.readouterr()
     output = json.loads(captured.out)
     assert output["status"] == "RESOLVED"
+    assert output["registry"] == {
+        "artifact_count": 1,
+        "cycle_check": "passed",
+        "kinds": {"authored": 0, "derived": 1, "immutable": 0},
+    }
     assert "refill" not in captured.out
     (root / artifact.path).unlink()
     (root / "konkeroo_m4_sense_reviewed.sqlite3").unlink()
