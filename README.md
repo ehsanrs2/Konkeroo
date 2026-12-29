@@ -13,9 +13,11 @@ and [engineering workflow](docs/WORKFLOW.md). Read it before adding a new milest
 
 ## Current phase
 
-The immediate goal is a trustworthy, reproducible dataset pipeline. Extraction,
-normalization, correction, provenance tracking, and validation come before the
-Android application.
+The current goal is a reproducible, integrated educational knowledge and
+intelligent learning core. PR #222 merged the private curriculum V5 and local
+learning workflow. See the [executable roadmap](docs/ROADMAP.md) and
+[core mission](docs/CORE_COMPLETION_MISSION.md) for current acceptance gates,
+private pipeline commands and remaining work. Production Android remains downstream.
 
 ## High-level architecture
 

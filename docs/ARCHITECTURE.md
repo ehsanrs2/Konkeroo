@@ -1,6 +1,24 @@
 # System architecture
 
-**Status:** dataset infrastructure implemented for two fixtures; remaining layers are planned. Distinguish `Implemented`, `Planned`, and `Decision pending` below.
+**Current status (2026-12-29):** PR #222 is merged. The private core integrates
+exam/lexical evidence, curriculum V5, V2 CLI, shared schema 3 learner storage,
+due-first adaptive scheduling, time budgets and separate contextual, exam,
+phrase and family evidence. Read the [current roadmap](ROADMAP.md) and
+[mission acceptance matrix](CORE_COMPLETION_MISSION.md) for verified scope.
+Upstream artifact rebuilds, stable client contracts and content review remain open.
+
+Current responsibility boundaries: immutable inputs -> pinned derived knowledge
+and review sidecars -> versioned private curriculum -> eligible activity planner
+and assessment -> learner evidence/replay -> separate scheduler, analytics and
+motivation projections. Future clients should consume stable contracts without
+reimplementing domain rules or exposing answers before retrieval. Keep pending
+previews separate from scheduled credit; preserve private-data and review gates.
+
+## Historical architecture snapshot
+
+The following original architecture notes describe earlier fixture milestones and
+planned layers, not the current implementation status. Retained for provenance;
+current roadmap and mission evidence supersede their historical status labels.
 
 ## Logical data flow
 
