@@ -628,7 +628,7 @@ artifacts remain absent until a successful rerun. A disposable copy of the priva
 root reconstructed the affix profile and context bank while preserving the authored
 follow-up and transfer sidecars; the real private root was not modified.
 
-Local validation passed 1,088 tests (735 M4 and 353 non-M4), Ruff lint and format,
+Local validation passed 1,089 tests (736 M4 and 353 non-M4), Ruff lint and format,
 offline lock and whitespace checks. Private report r14 reused the pinned V5
 curriculum.
 
@@ -642,7 +642,7 @@ submission, abort and restart; an unsubmitted raw response is discarded across
 restart. Stale content, catalog or curriculum mapping revisions fail closed with
 `StaleRevisionError`, and unknown contract versions are rejected. The existing
 V2 CLI and legacy session path remain unchanged. Focused tests passed (54
-including V2 regressions); the full M4 suite passed 735 tests.
+including V2 regressions); the full M4 suite passed 736 tests.
 
 `CatalogAdapter` adds a read-only, terminal-independent view over the pinned
 eligible curriculum: a serializable `CatalogContract` with activity types and
@@ -654,6 +654,10 @@ units, without prompt or answer text in the serialized contract. The same
 disposable store ran a real client cycle through the adapter: open item, typed
 attempt, four reviewed choices, reveal, idempotent submit, conflicting
 resubmission rejection, restart to the next item, and the `again` review due at
-exactly 600 seconds. The real private root and learner histories were not
+exactly 600 seconds. `m4_core_pipeline` now runs this client contract check as
+part of its private validation report. A disposable-output pipeline run passed
+(`PRIVATE_CHECKPOINT_PASSED`) with 797 catalog units, 55 rubric/choice units,
+40 context bindings, 247 exam questions, 25 family forms, 3 phrases, 14 probes
+and an unchanged scheduled queue. The real private root and learner histories were not
 modified. This is an incremental R7 contract; cross-activity client catalogs
 (contextual, exam, phrase, family) remain open.

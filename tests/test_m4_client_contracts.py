@@ -295,3 +295,14 @@ def test_evidence_changes_next_eligible_session_and_abort_is_terminal(files, sto
     assert after_due.phase == "aborted"
     with pytest.raises(ValueError, match="Session is aborted"):
         after_due.open_item("event-9")
+
+
+def test_pipeline_client_contract_check_runs_on_synthetic_store(files, store):
+    from english_exam.m4_core_pipeline import _check_client_contract
+
+    request = _request(files)
+    result = _check_client_contract(store, request.revision)
+    assert result["units"] == 3
+    assert result["activity_types"] == ["CONTEXT_COMPLETION", "MEANING_RECALL"]
+    assert result["rubric_units"] == 2 and result["choice_units"] == 1
+    assert result["session_transitions"] is True

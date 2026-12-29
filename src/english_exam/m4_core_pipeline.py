@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 
 from english_exam import m4_core_check, m4_exam_activity, m4_family
 from english_exam.m4_assessment import AnswerRubric
+from english_exam.m4_client_contracts import CatalogAdapter, RevisionContract
 from english_exam.m4_context_catalog import load_previews, preview_manifest
 from english_exam.m4_context_dependencies import resolve as resolve_context_dependencies
 from english_exam.m4_context_evaluation import build_packet, locked_comparison
@@ -204,6 +205,60 @@ def _check_bound_session(root, store, units, catalog, exams):
     }
 
 
+def _check_client_contract(store, revision):
+    """Exercise the terminal-independent client contracts on the pinned store."""
+    adapter = CatalogAdapter(store, revision)
+    catalog = adapter.contract()
+    if not catalog.units:
+        raise ValueError("Client catalog is empty")
+    request = adapter.request("client-check", due_limit=0, new_limit=1)
+    client = adapter.start_session(request, "client-session-1", 1000)
+    planned = client.contract().planned
+    if len(planned) != 1:
+        raise ValueError("Client session planning mismatch")
+    content = client.open_item("client-event-1")
+    if (
+        content is None
+        or content.choices_available
+        != catalog.find(content.artifact_sha256, content.unit_id).choices_available
+    ):
+        raise ValueError("Client content availability mismatch")
+    client.attempt("typed", "unknown")
+    if content.choices_available:
+        choices = client.choices()
+        client.choose(choices[0].choice_id)
+    feedback = client.reveal()
+    if feedback.typed_match != "unknown":
+        raise ValueError("Client typed outcome mismatch")
+    assessment = client.submit("again", 1000)
+    if client.submit("again", 1000) != assessment:
+        raise ValueError("Client submission is not idempotent")
+    try:
+        client.submit("good", 1000)
+    except ValueError as exc:
+        if str(exc) != "Submission already fixed":
+            raise
+    else:
+        raise ValueError("Client accepted a conflicting resubmission")
+    resumed = adapter.resume_session(request, client.contract().to_dict(), 1001)
+    if resumed.phase != "submitted":
+        raise ValueError("Client restart state mismatch")
+    due_request = adapter.request("client-check", due_limit=1, new_limit=0)
+    early = adapter.start_session(due_request, "client-session-2", 1599).contract().planned
+    due = adapter.start_session(due_request, "client-session-3", 1600).contract().planned
+    if early or [(item.artifact_sha256, item.unit_id) for item in due] != [
+        (content.artifact_sha256, content.unit_id)
+    ]:
+        raise ValueError("Client evidence did not change the next session")
+    return {
+        "units": len(catalog.units),
+        "activity_types": list(catalog.activity_types),
+        "rubric_units": sum(item.rubric_available for item in catalog.units),
+        "choice_units": sum(item.choices_available for item in catalog.units),
+        "session_transitions": True,
+    }
+
+
 def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) -> dict:
     """Validate inputs, run integration checks, then build or reuse evaluations."""
     context_dependencies = resolve_context_dependencies(root)
@@ -289,6 +344,15 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
 
             curriculum_features(catalog, units, store)
             preview_check = _check_bound_session(root, store, units, catalog, exams)
+            client_check = _check_client_contract(
+                store,
+                RevisionContract(
+                    CONTENT_PIN,
+                    V2_PIN,
+                    m4_core_check.REVIEW_PIN,
+                    m4_core_check.AUDIT_PIN,
+                ),
+            )
         finally:
             store.close()
     validate_exam_profile(
@@ -377,6 +441,7 @@ def run(root: Path, output_dir: Path, *, now: int, sessions: int, seeds: int) ->
             "sha256": _digest(package_path.read_bytes()),
         },
         "preview_check": preview_check,
+        "client_contract_check": client_check,
         "context_dependencies": context_dependencies,
         "version": VERSION,
         "status": "PRIVATE_CHECKPOINT_PASSED",
