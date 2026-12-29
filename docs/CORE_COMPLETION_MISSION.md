@@ -628,7 +628,7 @@ artifacts remain absent until a successful rerun. A disposable copy of the priva
 root reconstructed the affix profile and context bank while preserving the authored
 follow-up and transfer sidecars; the real private root was not modified.
 
-Local validation passed 1,089 tests (736 M4 and 353 non-M4), Ruff lint and format,
+Local validation passed 1,092 tests (739 M4 and 353 non-M4), Ruff lint and format,
 offline lock and whitespace checks. Private report r14 reused the pinned V5
 curriculum.
 
@@ -641,8 +641,8 @@ The client supports typed/mental/abstained attempts, choices, reveal, idempotent
 submission, abort and restart; an unsubmitted raw response is discarded across
 restart. Stale content, catalog or curriculum mapping revisions fail closed with
 `StaleRevisionError`, and unknown contract versions are rejected. The existing
-V2 CLI and legacy session path remain unchanged. Focused tests passed (54
-including V2 regressions); the full M4 suite passed 736 tests.
+V2 CLI and legacy session path remain unchanged. Focused tests passed (58
+including V2 regressions); the full M4 suite passed 739 tests.
 
 `CatalogAdapter` adds a read-only, terminal-independent view over the pinned
 eligible curriculum: a serializable `CatalogContract` with activity types and

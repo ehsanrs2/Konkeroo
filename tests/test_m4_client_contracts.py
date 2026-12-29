@@ -306,3 +306,46 @@ def test_pipeline_client_contract_check_runs_on_synthetic_store(files, store):
     assert result["activity_types"] == ["CONTEXT_COMPLETION", "MEANING_RECALL"]
     assert result["rubric_units"] == 2 and result["choice_units"] == 1
     assert result["session_transitions"] is True
+
+
+def test_contract_matched_attempt_and_incorrect_choice_are_separate(files, store):
+    request = _request(files)
+    client = ClientSession.start(store, request, "session-10", 100)
+    client.open_item("event-10")
+    client.attempt("typed", "خوش قول")
+    choices = client.choices()
+    client.choose(choices[0].choice_id)
+    feedback = client.reveal()
+    assert feedback.typed_match == "matched"
+    assert feedback.choice_outcome == "incorrect"
+    assessment = client.submit("hard", 100)
+    assert assessment.attempt_mode == "typed"
+    assert assessment.typed_match == "matched"
+    assert assessment.choice_outcome == "incorrect"
+
+
+def test_contract_interruption_after_reveal_discards_unsubmitted_feedback(files, store):
+    request = _request(files)
+    client = ClientSession.start(store, request, "session-11", 100)
+    client.open_item("event-11")
+    client.attempt("mental")
+    client.reveal()
+    assert client.phase == "revealed"
+    resumed = ClientSession.resume(store, request, client.contract().to_dict(), 101)
+    assert resumed.phase == "ready"
+    assert store.history("local") == ()
+    assert resumed.open_item("event-11") is not None
+    assert resumed.phase == "presented"
+
+
+def test_contract_abstained_choice_and_duplicate_open_rejection(files, store):
+    request = _request(files)
+    client = ClientSession.start(store, request, "session-12", 100)
+    client.open_item("event-12")
+    client.attempt("abstained")
+    with pytest.raises(ValueError, match="An item is already open"):
+        client.open_item("other-event")
+    client.choices()
+    client.choose(None)
+    feedback = client.reveal()
+    assert feedback.choice_outcome == "abstained"
