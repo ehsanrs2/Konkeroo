@@ -4,11 +4,12 @@ This directory is the canonical home for product intent, architecture, decisions
 
 | Document | Purpose |
 | --- | --- |
-| [Current Pedagogy v2 handoff](PEDAGOGY_V2_HANDOFF.md) | Latest runtime checkpoint, private transfer pins and executable next task (#105) |
+| [Core completion mission](CORE_COMPLETION_MISSION.md) | Detailed current acceptance matrix, implementation evidence, private pins and runnable demo |
+| [Historical Pedagogy v2 handoff](PEDAGOGY_V2_HANDOFF.md) | Earlier runtime checkpoint and transfer pins (#105) |
 | [Product vision](PRODUCT.md) | The problem, audience, learning principles, success criteria, and non-goals |
 | [Learning science and motivation](LEARNING_SCIENCE_AND_MOTIVATION.md) | Research evidence, proposed pedagogy, achievement rules, constructive competition and evaluation plan |
 | [Architecture](ARCHITECTURE.md) | System boundaries, data flow, domain contracts, and planned Android components |
-| [Roadmap](ROADMAP.md) | Dependencies, completed baselines, next work, and acceptance gates |
+| [Roadmap](ROADMAP.md) | Canonical autonomous execution order, scope, dependencies and acceptance gates |
 | [Answer-key corpus audit](ANSWER_KEY_CORPUS.md) | Source-format families, exceptions, and safe importer sequencing |
 | [Decision log](DECISIONS.md) | Accepted decisions, alternatives, and unresolved choices |
 | [Data governance](DATA_GOVERNANCE.md) | Provenance, publishing policy, Git LFS exposure, and release safety |
@@ -17,7 +18,7 @@ This directory is the canonical home for product intent, architecture, decisions
 
 ## Historical snapshot — 2026-11-09
 
-For current execution status, read the [Pedagogy v2 handoff](PEDAGOGY_V2_HANDOFF.md) and [roadmap](ROADMAP.md); the snapshot below is retained for historical context.
+For current execution status, read the [roadmap](ROADMAP.md) and [core mission](CORE_COMPLETION_MISSION.md); the snapshot below is retained for historical context.
 
 - GitHub `main` at documentation baseline: `e81f20d9bb59bd6344f10c77756f0411bdaa17a5`.
 - Implemented in `main`: deterministic 1396 English-question staging; independent native 1395 answer-key staging.
