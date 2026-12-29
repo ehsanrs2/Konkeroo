@@ -614,7 +614,7 @@ The blind Tatoeba evaluation remains separate from these authored cards.
 | Assessment and knowledge projections | PARTIAL | V2 separate outcome counts and delayed recall tests | Exam, phrase and family outcomes persisted, add confidence calibration and sense-level longitudinal reports |
 | Incremental processing | PARTIAL | m4_core_pipeline private output reuse and m4_context_dependencies pinned rebuilds | V5 and owner package generated; missing rebuildable contextual artifacts restore byte-identically, while authored sidecars fail closed |
 | End-to-end local workflow | COMPLETE | V2 CLI and pipeline projection checks | Separate disposable processes exercised Reading then Cloze, both with phrase practice and alternating form and inference |
-| Application interface | PARTIAL | m4_client_contracts versioned session/content/assessment/feedback/progress contracts; CLI regression | Client transitions, reveal, stale revision and restart tested; complete terminal-independent catalog adapter remains open |
+| Application interface | PARTIAL | m4_client_contracts versioned session/content/assessment/feedback/progress/catalog contracts and CatalogAdapter; CLI regression | Client transitions, reveal, stale revision, restart and read-only catalog metadata tested; cross-activity client catalog (context/exam/phrase/family) remains open |
 | Release, Android production and efficacy studies | DEFERRED_OUT_OF_SCOPE | Outside private pilot | Separate scope required |
 
 The dependency registry now reconstructs missing rebuildable contextual artifacts from
@@ -628,7 +628,7 @@ artifacts remain absent until a successful rerun. A disposable copy of the priva
 root reconstructed the affix profile and context bank while preserving the authored
 follow-up and transfer sidecars; the real private root was not modified.
 
-Local validation passed 1,079 tests (726 M4 and 353 non-M4), Ruff lint and format,
+Local validation passed 1,088 tests (735 M4 and 353 non-M4), Ruff lint and format,
 offline lock and whitespace checks. Private report r14 reused the pinned V5
 curriculum.
 
@@ -639,8 +639,21 @@ independent of terminal I/O. Contracts cover revision pins, planned items, promp
 content, reviewed choices, revealed feedback, assessment evidence and progress.
 The client supports typed/mental/abstained attempts, choices, reveal, idempotent
 submission, abort and restart; an unsubmitted raw response is discarded across
-restart. Stale content or catalog revisions fail closed with `StaleRevisionError`,
-and unknown contract versions are rejected. The existing V2 CLI and legacy
-session path remain unchanged. Focused tests passed (51 including V2 regressions);
-the full M4 suite passed 732 tests. This is an incremental R7 contract, not a
-claim that the complete application-facing adapter is finished.
+restart. Stale content, catalog or curriculum mapping revisions fail closed with
+`StaleRevisionError`, and unknown contract versions are rejected. The existing
+V2 CLI and legacy session path remain unchanged. Focused tests passed (54
+including V2 regressions); the full M4 suite passed 735 tests.
+
+`CatalogAdapter` adds a read-only, terminal-independent view over the pinned
+eligible curriculum: a serializable `CatalogContract` with activity types and
+per-unit identity, concept kind, source count, prompt digest and rubric/choice
+availability, without exposing prompt text or answers. Session start/resume
+through the adapter re-checks revision pins. A disposable private-store check
+exposed 797 eligible units across five activity types with 55 rubric/choice
+units, without prompt or answer text in the serialized contract. The same
+disposable store ran a real client cycle through the adapter: open item, typed
+attempt, four reviewed choices, reveal, idempotent submit, conflicting
+resubmission rejection, restart to the next item, and the `again` review due at
+exactly 600 seconds. The real private root and learner histories were not
+modified. This is an incremental R7 contract; cross-activity client catalogs
+(contextual, exam, phrase, family) remain open.

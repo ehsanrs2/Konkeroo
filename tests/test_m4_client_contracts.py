@@ -7,6 +7,8 @@ import pytest
 
 from english_exam.m4_assessment import AnswerRubric, Choice
 from english_exam.m4_client_contracts import (
+    CatalogAdapter,
+    CatalogContract,
     ClientSession,
     RevisionContract,
     SessionContract,
@@ -238,3 +240,58 @@ def test_legacy_terminal_session_remains_available(files):
         )
     finally:
         store.close()
+
+
+def test_catalog_adapter_exposes_pinned_metadata_without_answers(files, store):
+    request = _request(files)
+    adapter = CatalogAdapter(store, request.revision)
+    contract = adapter.contract()
+    assert CatalogContract.from_dict(json.loads(contract.to_json())) == contract
+    assert contract.revision == request.revision
+    assert contract.activity_types == ("CONTEXT_COMPLETION", "MEANING_RECALL")
+    units = {(item.artifact_sha256, item.unit_id): item for item in contract.units}
+    assert set(units) == {(A, "a"), (A, "b"), (A, "c")}
+    assert units[(A, "a")].rubric_available and units[(A, "a")].choices_available
+    assert units[(A, "b")].rubric_available and not units[(A, "b")].choices_available
+    assert not units[(A, "c")].rubric_available and not units[(A, "c")].choices_available
+    encoded = contract.to_json()
+    assert "خوش‌قول" not in encoded
+    assert "Synthetic cue" not in encoded
+
+
+def test_catalog_adapter_rejects_stale_mapping_and_checks_session_request(files, store):
+    request = _request(files)
+    adapter = CatalogAdapter(store, request.revision)
+    session = adapter.start_session(adapter.request("local"), "session-5", 100)
+    assert session.phase == "ready"
+    resumed = adapter.resume_session(adapter.request("local"), session.contract().to_dict(), 101)
+    assert resumed.contract().revision == request.revision
+    with pytest.raises(StaleRevisionError, match="Session revision mismatch"):
+        adapter.start_session(
+            replace(request, revision=replace(request.revision, review_sha256="f" * 64)),
+            "session-6",
+            100,
+        )
+    with pytest.raises(StaleRevisionError, match="Curriculum mapping revision mismatch"):
+        CatalogAdapter(store, replace(request.revision, audit_sha256="f" * 64))
+
+
+def test_evidence_changes_next_eligible_session_and_abort_is_terminal(files, store):
+    request = _request(files)
+    client = ClientSession.start(store, request, "session-7", 100)
+    client.open_item("event-7")
+    client.attempt("abstained")
+    feedback = client.reveal()
+    assert feedback.typed_match is None
+    client.submit("again", 100)
+    next_request = replace(request, due_limit=1, new_limit=0)
+    before_due = ClientSession.start(store, next_request, "session-8", 699)
+    assert before_due.contract().planned == ()
+    after_due = ClientSession.start(store, next_request, "session-9", 700)
+    assert [
+        (item.artifact_sha256, item.unit_id, item.category) for item in after_due.contract().planned
+    ] == [(A, "a", "review")]
+    after_due.abort()
+    assert after_due.phase == "aborted"
+    with pytest.raises(ValueError, match="Session is aborted"):
+        after_due.open_item("event-9")

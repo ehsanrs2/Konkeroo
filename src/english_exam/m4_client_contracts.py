@@ -376,6 +376,200 @@ class ProgressContract:
 
 
 @dataclass(frozen=True)
+class CatalogUnitContract:
+    artifact_sha256: str
+    unit_id: str
+    cluster_id: str
+    kind: str
+    source_count: int
+    unit_type: str
+    prompt_sha256: str
+    rubric_available: bool
+    choices_available: bool
+
+    def __post_init__(self) -> None:
+        _digest(self.artifact_sha256)
+        _digest(self.prompt_sha256)
+        for value in (self.unit_id, self.cluster_id, self.unit_type):
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError("Invalid catalog unit identity")
+        m4_events._identifier(self.unit_id)
+        m4_events._identifier(self.cluster_id)
+        if self.kind not in ("vocabulary", "collocation", "grammar", "skill", "semantic_relation"):
+            raise ValueError("Invalid catalog concept kind")
+        if type(self.source_count) is not int or self.source_count < 0:
+            raise ValueError("Invalid source count")
+        if type(self.rubric_available) is not bool or type(self.choices_available) is not bool:
+            raise ValueError("Expected boolean catalog availability")
+        if self.choices_available and not self.rubric_available:
+            raise ValueError("Choices require a rubric")
+
+    def to_dict(self) -> dict:
+        return {
+            "version": CONTRACT_VERSION,
+            "artifact_sha256": self.artifact_sha256,
+            "unit_id": self.unit_id,
+            "cluster_id": self.cluster_id,
+            "kind": self.kind,
+            "source_count": self.source_count,
+            "unit_type": self.unit_type,
+            "prompt_sha256": self.prompt_sha256,
+            "rubric_available": self.rubric_available,
+            "choices_available": self.choices_available,
+        }
+
+    @classmethod
+    def from_unit(
+        cls,
+        unit: m4_events.UnitMetadata,
+        *,
+        rubric_available: bool,
+        choices_available: bool,
+    ) -> CatalogUnitContract:
+        return cls(
+            unit.artifact_sha256,
+            unit.unit_id,
+            unit.cluster_id,
+            unit.kind,
+            unit.source_count,
+            unit.unit_type,
+            unit.prompt_sha256,
+            rubric_available,
+            choices_available,
+        )
+
+    @classmethod
+    def from_dict(cls, value: dict) -> CatalogUnitContract:
+        _version(value.get("version"))
+        return cls(
+            value["artifact_sha256"],
+            value["unit_id"],
+            value["cluster_id"],
+            value["kind"],
+            value["source_count"],
+            value["unit_type"],
+            value["prompt_sha256"],
+            value["rubric_available"],
+            value["choices_available"],
+        )
+
+
+@dataclass(frozen=True)
+class CatalogContract:
+    revision: RevisionContract
+    activity_types: tuple[str, ...]
+    units: tuple[CatalogUnitContract, ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.activity_types, tuple) or any(
+            not isinstance(item, str) or not item.strip() for item in self.activity_types
+        ):
+            raise ValueError("Invalid catalog activity types")
+        if len(set(self.activity_types)) != len(self.activity_types):
+            raise ValueError("Duplicate catalog activity type")
+        if not isinstance(self.units, tuple) or not all(
+            isinstance(item, CatalogUnitContract) for item in self.units
+        ):
+            raise ValueError("Invalid catalog units")
+        keys = {(item.artifact_sha256, item.unit_id) for item in self.units}
+        if len(keys) != len(self.units):
+            raise ValueError("Duplicate catalog unit")
+        if set(self.activity_types) != {item.unit_type for item in self.units}:
+            raise ValueError("Catalog activity types mismatch")
+
+    def find(self, artifact_sha256: str, unit_id: str) -> CatalogUnitContract | None:
+        return next(
+            (
+                item
+                for item in self.units
+                if (item.artifact_sha256, item.unit_id) == (artifact_sha256, unit_id)
+            ),
+            None,
+        )
+
+    def to_dict(self) -> dict:
+        return {
+            "version": CONTRACT_VERSION,
+            "revision": self.revision.to_dict(),
+            "activity_types": list(self.activity_types),
+            "units": [item.to_dict() for item in self.units],
+        }
+
+    def to_json(self) -> str:
+        return json.dumps(self.to_dict(), ensure_ascii=False, sort_keys=True)
+
+    @classmethod
+    def from_dict(cls, value: dict) -> CatalogContract:
+        _version(value.get("version"))
+        return cls(
+            RevisionContract.from_dict(value["revision"]),
+            tuple(value["activity_types"]),
+            tuple(CatalogUnitContract.from_dict(item) for item in value["units"]),
+        )
+
+
+class CatalogAdapter:
+    """Read-only, terminal-independent view of the pinned eligible catalog.
+
+    The adapter exposes unit identities, activity types and rubric/choice
+    availability without revealing prompts or answers. Opening content still
+    goes through ClientSession and the existing pinned store lifecycle.
+    """
+
+    def __init__(self, store: EvidenceEventStore, revision: RevisionContract):
+        self._store = store
+        self._revision = revision
+        self._units = _check_revision(store, revision)
+
+    @property
+    def revision(self) -> RevisionContract:
+        return self._revision
+
+    def contract(self) -> CatalogContract:
+        units = tuple(
+            CatalogUnitContract.from_unit(
+                unit,
+                rubric_available=self._store.has_rubric(*unit.key),
+                choices_available=self._store.has_choices(*unit.key),
+            )
+            for unit in self._units
+        )
+        activity_types = tuple(sorted({unit.unit_type for unit in self._units}))
+        return CatalogContract(self._revision, activity_types, units)
+
+    def request(
+        self,
+        learner_id: str,
+        *,
+        due_limit: int = 20,
+        new_limit: int = 10,
+        diversify_activity_types: bool = True,
+    ) -> SessionRequest:
+        return SessionRequest(
+            learner_id,
+            self._revision,
+            due_limit,
+            new_limit,
+            diversify_activity_types,
+        )
+
+    def start_session(self, request: SessionRequest, session_id: str, now: int) -> ClientSession:
+        if request.revision != self._revision:
+            raise StaleRevisionError("Session revision mismatch")
+        return ClientSession.start(self._store, request, session_id, now)
+
+    def resume_session(
+        self,
+        request: SessionRequest,
+        state: SessionContract | dict,
+        now: int,
+    ) -> ClientSession:
+        if request.revision != self._revision:
+            raise StaleRevisionError("Session revision mismatch")
+        return ClientSession.resume(self._store, request, state, now)
+
+
+@dataclass(frozen=True)
 class SessionContract:
     session_id: str
     learner_id: str
@@ -472,6 +666,19 @@ class SessionContract:
         )
 
 
+def _check_revision(
+    store: EvidenceEventStore, revision: RevisionContract
+) -> tuple[m4_events.UnitMetadata, ...]:
+    if store.snapshot_sha256 != revision.content_sha256:
+        raise StaleRevisionError("Content snapshot revision mismatch")
+    if store.catalog_sha256 != revision.catalog_sha256:
+        raise StaleRevisionError("Rubric catalog revision mismatch")
+    try:
+        return store.adaptive_catalog(revision.review_sha256, revision.audit_sha256)
+    except ValueError as exc:
+        raise StaleRevisionError("Curriculum mapping revision mismatch") from exc
+
+
 class ClientSession:
     """A serializable application session over the existing private event store.
 
@@ -490,7 +697,7 @@ class ClientSession:
         index: int = 0,
     ):
         m4_events._identifier(session_id)
-        self._check_revision(store, request.revision)
+        _check_revision(store, request.revision)
         if type(now) is not int or now < 0:
             raise ValueError("Expected nonnegative UTC epoch seconds")
         self._store = store
@@ -523,13 +730,6 @@ class ClientSession:
         self._feedback: FeedbackContract | None = None
         self._last_submission: AssessmentContract | None = None
         self._attempt_mode: Mode | None = None
-
-    @staticmethod
-    def _check_revision(store: EvidenceEventStore, revision: RevisionContract) -> None:
-        if store.snapshot_sha256 != revision.content_sha256:
-            raise StaleRevisionError("Content snapshot revision mismatch")
-        if store.catalog_sha256 != revision.catalog_sha256:
-            raise StaleRevisionError("Rubric catalog revision mismatch")
 
     @classmethod
     def start(
