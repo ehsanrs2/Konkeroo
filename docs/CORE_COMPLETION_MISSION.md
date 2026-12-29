@@ -614,7 +614,7 @@ The blind Tatoeba evaluation remains separate from these authored cards.
 | Assessment and knowledge projections | PARTIAL | V2 separate outcome counts and delayed recall tests | Exam, phrase and family outcomes persisted, add confidence calibration and sense-level longitudinal reports |
 | Incremental processing | PARTIAL | m4_core_pipeline private output reuse and m4_context_dependencies pinned rebuilds | V5 and owner package generated; missing rebuildable contextual artifacts restore byte-identically, while authored sidecars fail closed |
 | End-to-end local workflow | COMPLETE | V2 CLI and pipeline projection checks | Separate disposable processes exercised Reading then Cloze, both with phrase practice and alternating form and inference |
-| Application interface | PARTIAL | Python session API and CLI | Define stable client request and response contracts before mobile integration |
+| Application interface | PARTIAL | m4_client_contracts versioned session/content/assessment/feedback/progress contracts; CLI regression | Client transitions, reveal, stale revision and restart tested; complete terminal-independent catalog adapter remains open |
 | Release, Android production and efficacy studies | DEFERRED_OUT_OF_SCOPE | Outside private pilot | Separate scope required |
 
 The dependency registry now reconstructs missing rebuildable contextual artifacts from
@@ -631,3 +631,16 @@ follow-up and transfer sidecars; the real private root was not modified.
 Local validation passed 1,079 tests (726 M4 and 353 non-M4), Ruff lint and format,
 offline lock and whitespace checks. Private report r14 reused the pinned V5
 curriculum.
+
+## Stable client contract increment
+
+`m4_client_contracts` adds a versioned, JSON-serializable request/session layer
+independent of terminal I/O. Contracts cover revision pins, planned items, prompt
+content, reviewed choices, revealed feedback, assessment evidence and progress.
+The client supports typed/mental/abstained attempts, choices, reveal, idempotent
+submission, abort and restart; an unsubmitted raw response is discarded across
+restart. Stale content or catalog revisions fail closed with `StaleRevisionError`,
+and unknown contract versions are rejected. The existing V2 CLI and legacy
+session path remain unchanged. Focused tests passed (51 including V2 regressions);
+the full M4 suite passed 732 tests. This is an incremental R7 contract, not a
+claim that the complete application-facing adapter is finished.
